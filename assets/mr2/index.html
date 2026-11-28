@@ -215,7 +215,7 @@ img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
       </div>
     </div></div>
   </div>
-  <div id="award"><div class="en serif">Awakened · 1 of 12</div><div class="ja jaf">めざめた　1 / 12</div></div>
+  <div id="award"><div class="en serif">Awakened</div><div class="ja jaf">めざめた</div></div>
   <div id="hint"></div>
   <div id="btns"><button class="btn ghost" id="flipB">↻ Flip · うら</button><button class="btn" id="doneB">Done ✓</button></div>
   <div class="lb" id="lbT"></div><div class="lb" id="lbB"></div>
@@ -246,7 +246,7 @@ if(GX){D=GX.D;
   document.querySelectorAll('img').forEach(function(im){var a=im.getAttribute('src')||'';
     if(a==='assets/nebula.webp')im.setAttribute('src','assets/'+AK+'-nebula.webp');
     if(a==='assets/creature.webp')im.setAttribute('src','assets/'+AK+'-creature.webp');});
-  if(typeof PRE!=='undefined'&&PRE.forEach){PRE.forEach(function(x,i){if(x==='assets/nebula.webp')PRE[i]='assets/'+GM+'-nebula.webp';if(x==='assets/creature.webp')PRE[i]='assets/'+GM+'-creature.webp';});}
+  if(typeof PRE!=='undefined'&&PRE.forEach){PRE.forEach(function(x,i){if(x==='assets/nebula.webp')PRE[i]='assets/'+AK+'-nebula.webp';if(x==='assets/creature.webp')PRE[i]='assets/'+AK+'-creature.webp';});}
   [['c1',0],['c2',1],['cm',2],['cmj',3],['c3',4]].forEach(function(p){document.querySelectorAll('.ct.'+p[0]).forEach(function(e){e.textContent=GX.t[p[1]]})});
   if(GM==='moonrabbitbg'){var nb=document.getElementById('cnebO');MOONC=document.createElement('img');MOONC.id='cmoon';MOONC.src='assets/moon.webp';MOONC.alt='';nb.parentNode.insertBefore(MOONC,nb);}
 }
@@ -255,10 +255,35 @@ function gFitText(){var cw=(document.getElementById('cardDrop')||document.body).
     var r=document.createRange();r.selectNodeContents(e);while(r.getBoundingClientRect().width>cw*0.74&&k<25){fs*=0.95;e.style.fontSize=fs+'px';k++;}});}
 var Q=function(id){return document.getElementById(id)};
 var stage=Q('stage'),qs=new URLSearchParams(location.search);
-var NAME=(qs.get('name')||'').trim()||'star';           /* from the app; never invented */
+var NAME=(qs.get('name')||'').trim()||'star';
+var MR_TX={
+  pegasus:{reg:'Greece', sky:'Pegasus constellation', w:['I have flown across the heavens to meet you, [name].','[name]、天をかけて会いに来たよ。'],
+    l:[['When the hero Perseus defeated Medusa, I sprang into the world.','英雄ペルセウスがメドゥーサをたおしたとき、ぼくは生まれた。'],['With the hero Bellerophon, I defeated the fire-breathing Chimera.','英雄ベレロフォンといっしょに、火をはく怪物キマイラをたおした。'],['But when he tried to fly to the home of the gods, he fell. I flew on, and Zeus placed me among the stars.','でも、神々の山へ行こうとして、彼は落ちてしまった。ぼくは飛びつづけ、ゼウスがぼくを星にした。']]},
+  dragon:{reg:'China', sky:'The Azure Dragon mansions', w:['I rose from the deep waters to meet you, [name].','[name]、深い水の底から会いにのぼってきたよ。'],
+    l:[['I am the Azure Dragon, guardian of the East and of spring.','ぼくは青龍。東の空と、春をまもっている。'],['Each spring I raise my head into the sky and bring the rain that helps the rice grow.','春になると空へ頭をもちあげて、お米をそだてる雨をふらせるんだ。'],['Each autumn I dive deep into the waters to rest.','秋になると、深い水の中へもぐって休むよ。']]},
+  kitsune:{reg:'Japan', sky:'Vulpecula, the Little Fox', w:['I followed the starlight all the way to you, [name].','[name]、星の光をたどって会いに来たよ。'],
+    l:[['I am a white fox, a messenger of Inari, the kami of rice.','わたしは白いきつね。お米の神さま、お稲荷さまのおつかい。'],['Every hundred years, I grew one more tail. Now I have nine.','百年ごとに、しっぽが一本ふえて、いまは九本。'],['With nine tails I can hear the whole world, and I keep my magic in my star jewel, the hoshi-no-tama.','九本のしっぽで世界中の音がきこえる。わたしの力は、この星の玉にしまってあるの。']]},
+  dokkaebi:{reg:'Korea', sky:'The Ghost mansion', w:['Ttukttak! I popped out to play with you, [name]!','トゥクタク！[name]、いっしょにあそぼう！'],
+    l:[['I am a Dokkaebi. On dark nights, my blue fires dance over the fields.','ぼくはトッケビ。暗い夜には、青い火が野原でおどるよ。'],['I love songs, dances and wrestling, and I can never say no to a contest!','歌もおどりもすもうも大すき。しょうぶをいどまれたら、ことわれないんだ！'],['Tap my club and say \u2018Gold, come out!\u2019 I help the kind and honest, and tease the greedy.','こん棒をふって『金、出てこい！』。正直でやさしい人をたすけて、よくばりな人はからかうよ。']]},
+  genie:{reg:'Middle East', sky:'Al-Jabb\u0101r (Orion)', w:['I have waited a thousand years to meet you, [name].','[name]、千年のあいだ、きみを待っていたよ。'],
+    l:[['For long, long years I slept inside an old brass lamp.','長い長いあいだ、ぼくは古いランプの中でねむっていた。'],['When young Aladdin rubbed it, I rose up in a cloud of smoke and built him a palace in one night.','アラジンがランプをこすると、けむりとともにあらわれて、一晩でごてんをたてたんだ。'],['My story is one of the Thousand and One Nights, told by Scheherazade night after night.','ぼくのお話は『千夜一夜物語』。シェヘラザードが毎晩語りつづけたお話のひとつだよ。']]},
+  quetzalcoatl:{reg:'Mexico', sky:'The Morning Star (Venus)', w:['I flew on the morning wind to meet you, [name].','[name]、朝の風にのって会いに来たよ。'],
+    l:[['I am the Feathered Serpent, god of the wind and of learning.','ぼくは羽をもつ蛇。風と、学びの神さまだよ。'],['When people had no food, I became a tiny ant and carried a grain of maize out of a mountain.','人びとに食べ物がなかったとき、小さなアリになって、山の中からトウモロコシのつぶを運んだ。'],['When I left the world, I rose into the sky as the Morning Star, the planet Venus.','この世界をはなれたとき、ぼくは明けの明星、金星になったんだ。']]},
+  boto:{reg:'Brazil', sky:'Delphinus, the Dolphin', w:['I swam up the great river to meet you, [name].','[name]、大きな川をのぼって会いに来たよ。'],
+    l:[['I am the Boto, the pink dolphin of the Amazon River.','ぼくはボト。アマゾン川のピンクのイルカ。'],['On festival nights I turn into a man in a white suit and hat, and I dance until dawn.','おまつりの夜には、白いスーツとぼうしの男の人にへんしんして、朝までおどるよ。'],['My hat hides my blowhole! Before the sun comes up, I slip back into the river.','ぼうしで頭のあなをかくしているんだ！日がのぼる前に、川へもどるよ。']]},
+  raven:{reg:'Haida Nation', sky:'Corvus, the Crow', w:['I brought a little light, just for you, [name].','[name]、きみのために、光をすこし持ってきたよ。'],
+    l:[['Long ago the world was dark. An old man kept all the light hidden in boxes inside boxes.','むかし、世界はまっ暗だった。おじいさんが、箱の中の箱の中に、光をぜんぶかくしていたんだ。'],['I turned myself into a baby, his grandson, and cried until he let me play with the boxes.','ぼくは赤ちゃんに、おじいさんのまごにへんしんして、箱であそばせてもらえるまでないたよ。'],['In the very last box was the light! I flew out through the smoke hole and gave the sun, moon and stars to the world.','さいごの箱に光があった！けむり出しのあなから飛び出して、太陽と月と星を世界にあげたんだ。']]},
+  moonrabbit:{reg:'Around the world', sky:'The full moon', w:['I hopped down from the moon to meet you, [name].','[name]、月からぴょんとおりて会いに来たよ。'],
+    l:[['Long ago, a hungry old traveller came by, and I had nothing to give him.','むかし、おなかをすかせたおじいさんが来たのに、ぼくには何もあげるものがなかった。'],['So I offered myself and jumped into his fire. But it was magic, and it did not burn me at all. The traveller was really a god.','だから、自分を食べてもらおうと火にとびこんだ。でもそれはまほうの火で、ぜんぜんあつくなかった。おじいさんは神さまだったんだ。'],['He drew me on the moon so everyone would remember. In Japan I make mochi, and in China I make medicine!','神さまは、みんながわすれないように、月にぼくの絵をかいた。日本ではおもちを、中国ではくすりをつくっているよ！']]},
+  anansi:{reg:'Ghana', sky:'The Pleiades', w:['I have a new story to spin with you, [name].','[name]、いっしょに新しいお話をつむごう。'],
+    l:[['Long ago, all the stories in the world belonged to Nyame, the Sky God.','むかし、世界中のお話は、空の神さまニャメのものだった。'],['He said I could have them if I caught the python, the leopard, the hornets and the fairy. With clever tricks, I caught them all!','ニシキヘビとヒョウとスズメバチと小人をつかまえたら、お話をくれるって。ちえを使って、ぜんぶつかまえたよ！'],['Now every story is mine, and that is why they are called Anansesem: spider stories.','だから今、お話はぜんぶぼくのもの。『アナンセセム』、クモのお話ってよばれているんだ。']]},
+  maui:{reg:'Polynesia', sky:'Te Matau a M\u0101ui (Scorpius)', w:['I paddled across the great ocean to meet you, [name].','[name]、大きな海をこえて会いに来たよ。'],
+    l:[['My brothers wouldn\u2019t take me fishing, so I hid in the bottom of their canoe.','お兄さんたちがつりにつれていってくれないから、カヌーのそこにかくれたんだ。'],['With my magic hook I pulled up a fish so huge it became an island: Te Ika-a-M\u0101ui, the North Island of Aotearoa.','まほうのつりばりで、島になるほど大きな魚をつりあげた。それがニュージーランドの北島だよ。'],['I also slowed the sun so the days would be long enough for everyone. Look for my hook in the sky!','みんなのために、太陽をゆっくりにもしたよ。空でぼくのつりばりをさがしてね！']]}
+};   /* 26.11.166: copied from the app at build time, so both say the same words */           /* from the app; never invented */
 var DEBUG=qs.has('debug'),SPEED=Math.max(1,+qs.get('speed')||1),START_ACT=+qs.get('act')||0;
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-var SEEN_KEY='sqMythPegasusSeen';
+var MID=(GM&&GM!=='pegasus'&&typeof GX!=='undefined'&&GX)?(GM==='moonrabbitbg'?'moonrabbit':GM):'pegasus';   /* 26.11.166: which Mythical this intro is for */
+var SEEN_KEY=MID==='pegasus'?'sqMythPegasusSeen':'sqMythSeen_'+MID;
 Q('nameNote').textContent='Name used: '+NAME+'  (demo: add ?name=… to the link)';
 
 /* ================= timing helpers (support fast-forward + skip) ================= */
@@ -302,7 +327,9 @@ var C=buildStars(Q('cStars'),Q('cLines'),Q('cGlows'),'rgba(220,230,255,.6)');
 Object.keys(C.els).forEach(function(n){C.els[n].style.transform='translate(-50%,-50%) scale(1)'});
 C.lines.forEach(function(l){l.style.strokeDashoffset=0});
 /* eye glint position (art coords, estimated; shown in ?debug) */
-var EYE={x:0.732,y:0.2865};
+(function(){var n=+qs.get('n');if(n>0&&n<=12){var a=Q('award');a.querySelector('.en').textContent='Awakened · '+n+' of 12';a.querySelector('.ja').textContent='めざめた　'+n+' / 12'}})();
+var EYES={pegasus:[0.732,0.2865],dragon:[0.66,0.11],kitsune:[0.79,0.30],dokkaebi:[0.55,0.32],genie:[0.58,0.075],quetzalcoatl:[0.60,0.07],boto:[0.50,0.235],raven:[0.69,0.22],moonrabbit:[0.54,0.29],anansi:[0.56,0.36],maui:[0.44,0.17]};
+var EYE={x:EYES[MID][0],y:EYES[MID][1]};
 ['glint','glintMark'].forEach(function(id){Q(id).style.left=EYE.x*100+'%';Q(id).style.top=EYE.y*100+'%'});
 
 /* ================= moon rays ================= */
@@ -311,23 +338,57 @@ var EYE={x:0.732,y:0.2865};
     h+='<polygon points="0,0 '+(r*Math.cos(a1)).toFixed(1)+','+(r*Math.sin(a1)).toFixed(1)+' '+(r*Math.cos(a2)).toFixed(1)+','+(r*Math.sin(a2)).toFixed(1)+'"/>'}
   Q('rays').innerHTML=h+'</g>';if(RM)Q('rays').querySelector('g').style.animation='none'})();
 
-/* ================= Greek key seal ================= */
-var seal=Q('seal'),u=7;
+/* ================= the seal (26.11.166: each Mythical has its own; Pegasus keeps the Greek key) ================= */
+var seal=Q('seal'),u=7,GOLD='rgba(217,187,114,.55)';
+var SEALS=(function(){   /* own scope, so these helper names can't clash with the page's */
+function poly(a){return 'M'+a.map(function(p){return p.join(',')}).join(' L')}
 var key=[[0,6],[0,0],[6,0],[6,6],[2,6],[2,2],[4,2],[4,4]].map(function(p){return [(p[0]-3)*u*1.6,(p[1]-3)*u*1.6]});
-var keyD='M'+key.map(function(p){return p.join(',')}).join(' L');
 function band(){var d='',s=4.2,R=52;
   for(var side=0;side<4;side++){for(var k=0;k<6;k++){var x0=-R+k*(2*R/6)+3,y0=-R-2;
     var pts=[[0,s*2],[0,0],[s*2,0],[s*2,s*1.4],[s*0.8,s*1.4],[s*0.8,s*0.7],[s*1.4,s*0.7]].map(function(p){return [x0+p[0],y0+p[1]]});
     var a=side*Math.PI/2,c=Math.cos(a),sn=Math.sin(a);
     d+='M'+pts.map(function(p){return (p[0]*c-p[1]*sn).toFixed(2)+','+(p[0]*sn+p[1]*c).toFixed(2)}).join(' L')}}return d}
-seal.innerHTML='<g id="sBorder"><rect x="-56" y="-56" width="112" height="112" fill="none" stroke="rgba(217,187,114,.55)" stroke-width=".6"/>'+
- '<rect x="-44" y="-44" width="88" height="88" fill="none" stroke="rgba(217,187,114,.45)" stroke-width=".5"/>'+
- '<path d="'+band()+'" fill="none" stroke="rgba(217,187,114,.55)" stroke-width=".9"/></g>'+
- '<path id="sShade" d="'+keyD+'" fill="none" stroke="rgba(10,12,25,.45)" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter"/>'+
- '<path id="sGuide" d="'+keyD+'" fill="none" stroke="rgba(246,224,160,.95)" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter"/>'+
+function sq(r,o){return '<rect x="'+(-r)+'" y="'+(-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" fill="none" stroke="'+GOLD+'" stroke-width="'+(o||.6)+'"/>'}
+function ring(r,o,da){return '<circle r="'+r+'" fill="none" stroke="'+GOLD+'" stroke-width="'+(o||.6)+'"'+(da?' stroke-dasharray="'+da+'"':'')+'/>'}
+function around(n,r,f){var h='';for(var i=0;i<n;i++){var a=i*2*Math.PI/n;h+=f(r*Math.cos(a),r*Math.sin(a),a*180/Math.PI)}return h}
+/* a row of small shapes along all 4 edges; points are rotated here (no nested transforms) */
+function edgeRow(R,step,shape,style,open){var d='';for(var side=0;side<4;side++){var a=side*Math.PI/2,c=Math.cos(a),sn=Math.sin(a),n=0;
+  for(var x=-R+step/2;x<R-step/4;x+=step,n++){var pts=(typeof shape==='function'?shape(n):shape);
+    d+='M'+pts.map(function(q){var X=x+q[0],Y=-R+q[1];return (X*c-Y*sn).toFixed(2)+','+(X*sn+Y*c).toFixed(2)}).join(' L')+(open?'':'Z')}}
+  return '<path d="'+d+'" '+style+'/>'}
+var star8=[];for(var i=0;i<16;i++){var a=-Math.PI/2+i*Math.PI/8,r=i%2?29:42;star8.push([+(r*Math.cos(a)).toFixed(2),+(r*Math.sin(a)).toFixed(2)])}star8.push(star8[0]);
+var spiral=[];for(var i=0;i<=120;i++){var a=i/120*Math.PI*2*2.6,r=6+i/120*34;spiral.push([+(r*Math.cos(a)).toFixed(2),+(r*Math.sin(a)).toFixed(2)])}
+return {
+  pegasus:{d:poly(key),st:key[0],round:false,b:sq(56)+sq(44,.5)+'<path d="'+band()+'" fill="none" stroke="'+GOLD+'" stroke-width=".9"/>'},
+  /* taiji: the S, then round the outside */
+  dragon:{d:'M0,-38 A19,19 0 0,1 0,0 A19,19 0 0,0 0,38 A38,38 0 0,1 0,-38',st:[0,-38],round:true,b:ring(50)+ring(46,.4)+'<circle cx="0" cy="-19" r="4" fill="'+GOLD+'"/><circle cx="0" cy="19" r="4" fill="none" stroke="'+GOLD+'" stroke-width=".8"/>'+around(8,50,function(x,y){return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.6" fill="'+GOLD+'"/>'})},
+  /* shide: the zigzag paper streamer, under a shimenawa rope */
+  kitsune:{d:poly([[-12,-40],[12,-40],[12,-16],[-8,-16],[-8,8],[12,8],[12,32],[-8,32]]),st:[-12,-40],round:false,b:'<path d="M-50,-50 Q0,-38 50,-50" fill="none" stroke="'+GOLD+'" stroke-width="2.2"/><path d="M-50,-50 Q0,-38 50,-50" fill="none" stroke="rgba(10,12,25,.6)" stroke-width=".8" stroke-dasharray="3 3"/>'+sq(56,.5)+'<circle cx="-32" cy="30" r="5" fill="none" stroke="'+GOLD+'" stroke-width=".7"/><circle cx="32" cy="30" r="5" fill="none" stroke="'+GOLD+'" stroke-width=".7"/>'},
+  /* the Dokkaebi club, inside a dancheong border */
+  dokkaebi:{d:'M-5,44 L-5,2 C-20,0 -24,-22 -14,-34 C-8,-46 8,-46 14,-34 C24,-22 20,0 5,2 L5,44',st:[-5,44],round:true,b:'<g fill="'+GOLD+'"><circle cx="-9" cy="-24" r="2.4"/><circle cx="9" cy="-24" r="2.4"/><circle cx="0" cy="-35" r="2.4"/><circle cx="0" cy="-12" r="2.4"/></g>'+sq(56,.5)+edgeRow(50,12.5,[[-4,0],[0,-4],[4,0],[0,4]],'fill="none" stroke="'+GOLD+'" stroke-width=".7"')+sq(44,.4)},
+  /* the 8-point star */
+  genie:{d:poly(star8),st:star8[0],round:false,b:ring(52)+ring(48,.4)+around(16,50,function(x,y){return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.2" fill="'+GOLD+'"/>'})},
+  /* the step fret (xicalcoliuhqui) */
+  quetzalcoatl:{d:poly([[-40,34],[-40,14],[-24,14],[-24,-2],[-8,-2],[-8,-18],[8,-18],[8,-36],[40,-36],[40,14],[20,14],[20,-6],[30,-6]]),st:[-40,34],round:false,b:sq(56)+sq(50,.4)+edgeRow(53,8,[[-1.5,-1.5],[1.5,-1.5],[1.5,1.5],[-1.5,1.5]],'fill="'+GOLD+'"')},
+  /* the Marajoara spiral */
+  boto:{d:poly(spiral),st:spiral[0],round:true,b:sq(56,.5)+edgeRow(50,10,[[-4,2],[-4,-2],[4,-2],[4,2]],'fill="none" stroke="'+GOLD+'" stroke-width=".7"',true)},
+  /* boxes inside boxes */
+  raven:{d:poly([[-38,-38],[38,-38],[38,38],[-38,38],[-38,-22],[22,-22],[22,22],[-22,22],[-22,-6],[6,-6],[6,6],[-6,6]]),st:[-38,-38],round:false,b:'<rect x="-54" y="-54" width="108" height="108" rx="14" fill="none" stroke="'+GOLD+'" stroke-width=".7"/><rect x="-49" y="-49" width="98" height="98" rx="11" fill="none" stroke="'+GOLD+'" stroke-width=".4"/>'},
+  /* the circle of the moon */
+  moonrabbit:{d:'M0,-38 A38,38 0 1,1 -0.01,-38',st:[0,-38],round:true,b:ring(52,.5)+around(24,47,function(x,y){return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.1" fill="'+GOLD+'"/>'})},
+  /* Ananse Ntontan, the spider web, with a kente border */
+  anansi:{d:poly([[0,-40],[40,0],[0,40],[-40,0],[0,-40],[0,-20],[20,0],[0,20],[-20,0],[0,-20]]),st:[0,-40],round:false,b:sq(56,.5)+edgeRow(51,7,function(n){var w=n%2?2.6:1.2;return [[-w,-2.5],[w,-2.5],[w,2.5],[-w,2.5]]},'fill="'+GOLD+'" opacity=".85"')},
+  /* the fish-hook (matau), with a tapa border */
+  maui:{d:'M8,-42 L8,8 C8,34 -30,34 -30,6 L-30,-8 L-20,0',st:[8,-42],round:true,b:sq(56,.5)+edgeRow(51,8,[[-4,3],[0,-3],[4,3]],'fill="'+GOLD+'" opacity=".75"')+sq(44,.4)}
+};
+})();
+var SL=SEALS[MID],keyD=SL.d,sCap=SL.round?'round':'square',sJoin=SL.round?'round':'miter';
+seal.innerHTML='<g id="sBorder">'+SL.b+'</g>'+
+ '<path id="sShade" d="'+keyD+'" fill="none" stroke="rgba(10,12,25,.45)" stroke-width="8" stroke-linecap="'+sCap+'" stroke-linejoin="'+sJoin+'"/>'+
+ '<path id="sGuide" d="'+keyD+'" fill="none" stroke="rgba(246,224,160,.95)" stroke-width="4.2" stroke-linecap="'+sCap+'" stroke-linejoin="'+sJoin+'"/>'+
  '<path id="sGlow" d="'+keyD+'" fill="none" stroke="rgba(255,230,160,.35)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'+
- '<path id="sLit" d="'+keyD+'" fill="none" stroke="#fff3c8" stroke-width="4.4" stroke-linecap="square" stroke-linejoin="miter"/>'+
- '<circle id="sStart" r="4.5" fill="#fff3c8" cx="'+key[0][0]+'" cy="'+key[0][1]+'"><animate attributeName="r" values="3.5;6;3.5" dur="1.4s" repeatCount="indefinite"/></circle>';
+ '<path id="sLit" d="'+keyD+'" fill="none" stroke="#fff3c8" stroke-width="4.4" stroke-linecap="'+sCap+'" stroke-linejoin="'+sJoin+'"/>'+
+ '<circle id="sStart" r="4.5" fill="#fff3c8" cx="'+SL.st[0]+'" cy="'+SL.st[1]+'"><animate attributeName="r" values="3.5;6;3.5" dur="1.4s" repeatCount="indefinite"/></circle>';
 var guide=Q('sGuide'),lit=Q('sLit'),sglow=Q('sGlow'),shade=Q('sShade'),L=lit.getTotalLength();
 [guide,lit,sglow,shade].forEach(function(p){p.style.strokeDasharray=L;p.style.strokeDashoffset=L});
 var samples=[];for(var i=0;i<=200;i++){var pt=lit.getPointAtLength(L*i/200);samples.push([pt.x,pt.y])}
@@ -435,13 +496,14 @@ async function run(){
   /* VII  he speaks */
   act(7);
   await wait(600);
-  await words('I have flown across the heavens to meet you, '+NAME+'.',NAME+'、天をかけて会いに来たよ。');
+  var TXM=MR_TX[MID];
+  await words(TXM.w[0].split('[name]').join(NAME),TXM.w[1].split('[name]').join(NAME));
   T(Q('art'),{transform:artT('translate(0,'+(-2*CAM)+'%) scale('+cam(1.12)+')')},9000);
-  await words('When the hero Perseus defeated Medusa, I sprang into the world.','英雄ペルセウスがメドゥーサをたおしたとき、ぼくは生まれた。',true);
+  await words(TXM.l[0][0],TXM.l[0][1],true);
   T(Q('art'),{transform:artT('translate('+(8*CAM)+'%,'+(6*CAM)+'%) scale('+cam(1.18)+')')},9000);
-  await words('With the hero Bellerophon, I defeated the fire-breathing Chimera.','英雄ベレロフォンといっしょに、火をはく怪物キマイラをたおした。',true);
+  await words(TXM.l[1][0],TXM.l[1][1],true);
   T(Q('moonW'),{opacity:.12},3000);T(Q('art'),{transform:artT('translate(0,'+(10*CAM)+'%) scale('+cam(1.04)+')')},9000);T(Q('skyW'),{transform:'translateY('+(3*CAM)+'%) scale(1)'},9000);
-  await words('But when he tried to fly to the home of the gods, he fell. I flew on, and Zeus placed me among the stars.','でも、神々の山へ行こうとして、彼は落ちてしまった。ぼくは飛びつづけ、ゼウスがぼくを星にした。',true);
+  await words(TXM.l[2][0],TXM.l[2][1],true);
   /* VIII  he launches; the card falls like a leaf */
   act(8);
   Q('txt').innerHTML='';
@@ -465,7 +527,7 @@ async function run(){
   /* IX  the live card in her hands */
   act(9);ffUntil=0;Q('skip').style.display='none';
   /* 26.11.156: inside the app, the card's own page takes over (same finger tilt as every card) */
-  if(window.parent&&window.parent!==window){try{window.parent.postMessage({sqmr:'card',m:GM||'pegasus'},'*');return}catch(e){}}
+  if(window.parent&&window.parent!==window){try{window.parent.postMessage({sqmr:'card',m:MID},'*');return}catch(e){}}
   cardMode();
 }
 
