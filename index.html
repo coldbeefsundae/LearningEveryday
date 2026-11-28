@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.165', errs = [], shown = false;
+  var V = '26.11.166', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -18820,14 +18820,16 @@ function mrParentHTML(){
   m.ord.forEach(function(x, n){ var f = mrInfo(x); h += '<div class="hint">'+(n+1)+'. '+f[1]+' '+esc(f[2])+(m.woke[x] ? ' · woke '+mrFmt(m.woke[x]) : (n === i ? ' · current' : ''))+'</div>'; });
   if(!i) h += '<div class="row" style="margin-top:6px"><button class="btn small" data-mr="shuf">🔀 Shuffle the middle</button></div>';
   h += '<h3>🎴 Mythical cards</h3><div class="hint">Each Mythical card has its own page, like the other cards: same finger tilt, ↻ Flip, tap to see it big. Slide a finger on the card to wake it. Looking never counts.</div>';
-  h += '<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small primary" data-mr="mcards">🎴 Open Mythical cards</button><button class="btn small" data-mr="pv:pegasus">▶ Pegasus awakening (intro)</button><button class="btn small" data-mr="snd">🔔 Play the wake sound</button></div>';
-  h += '<div class="hint">The intro ends by handing the card to its page. Intros for the other ten come next (build 2b).</div>';
+  h += '<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small primary" data-mr="mcards">🎴 Open Mythical cards</button><button class="btn small" data-mr="snd">🔔 Play the wake sound</button></div>';
+  h += '<h3>▶ Awakenings</h3><div class="hint">Each Mythical\'s full intro: its seal to trace, its words to her, its legend. It ends by handing the card to its page. Looking never counts.</div><div class="row" style="flex-wrap:wrap;gap:6px">';
+  MR_LIST.slice(0, MR_LIST.length-1).forEach(function(x){ h += '<button class="btn small" data-mr="pv:'+x[0]+'">▶ '+esc(MR_D[x[0]].t[0])+'</button>'; });
+  h += '</div>';
   return h;
 }
 function mrPreview(id){
   var o = document.createElement('div'); o.id = 'mrpv';
   o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#05060f';
-  o.innerHTML = '<iframe src="'+MR_PV+'?name='+encodeURIComponent(mrName())+'&m='+encodeURIComponent(id || 'pegasus')+(!id || id === 'pegasus' ? '&intro=1' : '')+'&v='+encodeURIComponent(appVersion())+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="fullscreen; autoplay"></iframe><button class="btn small" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2" data-mr="pvx">✖ Close</button>';
+  o.innerHTML = '<iframe src="'+MR_PV+'?name='+encodeURIComponent(mrName())+'&m='+encodeURIComponent(id === 'moonrabbit' ? 'moonrabbitbg' : (id || 'pegasus'))+'&intro=1'+'&v='+encodeURIComponent(appVersion())+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="fullscreen; autoplay"></iframe><button class="btn small" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2" data-mr="pvx">✖ Close</button>';
   document.body.appendChild(o);
 }
 document.addEventListener('click', function(e){
@@ -19010,7 +19012,7 @@ function mrDetail(id, o){
   h += '<div class="story say mrwords" data-mrsay="w:'+id+'">\u201c'+esc(mrNm(T.w[0]))+'\u201d <span class="spk">🔊</span><div class="mrja">'+esc(mrNm(T.w[1]))+'</div></div>';
   h += '<div class="qlabel" style="margin-top:12px">📜 The legend</div>';
   T.l.forEach(function(p, i){ h += '<div class="story say mrleg" data-mrsay="l'+i+':'+id+'">'+esc(p[0])+' <span class="spk">🔊</span><div class="mrja">'+esc(p[1])+'</div></div>'; });
-  h += '<div class="row" style="margin:10px 0 4px"><button class="btn llwatch" type="button" disabled title="Arrives in a later build">▶ Watch the legend · soon</button></div>';
+  h += '<div class="row" style="margin:10px 0 4px">'+(o.from ? '<button class="btn" type="button" data-mr="pv:'+id+'">▶ Watch the awakening</button>' : '')+'<button class="btn llwatch" type="button" disabled title="Arrives in a later build">▶ Watch the legend · soon</button></div>';
   h += '<div class="row" style="margin-top:14px"><button class="btn good" data-mrsay="all:'+id+'">🔊 Read it all</button><button class="btn small" data-mrsay="stop:'+id+'">⏹ Stop</button></div><div class="hint" style="margin-top:8px">Tip: tap any part with 🔊 to hear just that part.</div>';
   if(o.from) h += '<div class="hint" style="margin-top:6px">Japanese is a draft until Mom checks it.</div>';
   h += '</div></div>';
