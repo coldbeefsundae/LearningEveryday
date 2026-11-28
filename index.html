@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.160', errs = [], shown = false;
+  var V = '26.11.162', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -3223,6 +3223,27 @@ body[data-calm=on] .aursky i{opacity:.8}
 /* nebulas that were bigger than the inner frame: smaller, with a soft edge so no square shows */
 .mrc[data-mrid=dragon] .mrneb img,.mrc[data-mrid=genie] .mrneb img,.mrc[data-mrid=quetzalcoatl] .mrneb img,.mrc[data-mrid=moonrabbit] .mrneb img{-webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent 100%);mask-image:radial-gradient(closest-side,#000 78%,transparent 100%)}
 @media (prefers-reduced-motion:reduce){.mrneb img,.mrs i,.mrbsheen{animation:none}}
+/* 26.11.161: Calm corner (fixed colours so every look reads well) */
+.calmpanel{background:linear-gradient(160deg,#eaf3ff,#f1eaff)!important;color:#1e2142!important;border:1px solid #c9d5f5!important}
+.calmpanel .ptitle,.calmpanel .calmp,.calmpanel .calmn{color:#1e2142!important}
+.calmp{margin:2px 0 12px;font-weight:600;line-height:1.4}
+.calmbtn{background:#5b6bd6;color:#fff;border:0;font-weight:800;padding:.8em 1.2em;border-radius:999px;font-size:1.05em}
+.calmn{margin-top:10px;font-size:.92em;font-weight:600}
+.calm-ov{position:fixed;inset:0;z-index:var(--z-activity);display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1b2260,#0a0d2a 70%);color:#e9ecff;text-align:center;padding:20px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.calm-ov.show{display:flex}
+.calm-in{display:flex;flex-direction:column;align-items:center;gap:min(3vh,22px);max-width:560px;width:100%}
+.calm-time{font:700 min(12vw,8vh)/1 ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;color:#cfd6ff;font-variant-numeric:tabular-nums;opacity:.85}
+.calm-orb{position:relative;width:min(56vw,36vh);height:min(56vw,36vh);display:flex;align-items:center;justify-content:center}
+.calm-orb i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#cfe0ff,#7f95ff 55%,#5b6bd6);box-shadow:0 0 60px rgba(127,149,255,.55);animation:calmBreath 10s ease-in-out infinite}
+.calm-orb b{position:relative;font:700 clamp(18px,4.4vw,28px) system-ui,sans-serif;color:#10143a}
+@keyframes calmBreath{0%{transform:scale(.62)}40%{transform:scale(1)}100%{transform:scale(.62)}}
+.calm-words,.calm-h{font:600 clamp(17px,3.6vw,24px)/1.4 system-ui,sans-serif;color:#e9ecff;min-height:3.2em;max-width:30em}
+.calm-h{font-size:clamp(22px,5vw,34px);min-height:0;font-weight:800}
+.calm-done{font-size:min(22vw,14vh)}
+.calm-end{background:transparent;color:#aab4ee;border:1px solid #5560a8;border-radius:999px;padding:.6em 1.3em;font:600 16px system-ui,sans-serif;margin-top:6px}
+.calm-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.calm-opt{background:#e9ecff;color:#1e2142;border:0;border-radius:999px;padding:.8em 1.3em;font:800 17px system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){.calm-orb i{animation:none;transform:scale(.85)}}
 </style>
 </head>
 <body data-theme="grape" data-skin="hybrid">
@@ -4144,7 +4165,7 @@ document.addEventListener('visibilitychange', function(){
 var toastTimer, TOASTQ = null;
 /* 26.11.111: full-screen activities (Writing Desk, Kanji writing, Dressing Room, journal writer, big card, timer) are not interrupted.
    A toast that arrives meanwhile waits (only the newest one) and shows when the activity closes. Kit's quest nudge waits too. */
-function sqActivityOpen(){ return !!document.querySelector('.kw, .jw, #cbig, .tfs.show'); }
+function sqActivityOpen(){ return !!document.querySelector('.kw, .jw, #cbig, .tfs.show, .calm-ov.show'); }
 setInterval(function(){ if(TOASTQ && !sqActivityOpen()){ var q = TOASTQ; TOASTQ = null; toast(q[0], q[1]); } }, 800);
 function toast(msg, ms){
   var el = $('toast'); if(!msg){ TOASTQ = null; el.classList.remove('show'); return; }
@@ -4680,8 +4701,40 @@ function parInsights(){
   }
   /* 3. feelings */
   if(state.eco.journalOn !== false) h += '<h2 class="ish">\ud83d\udc9b Feelings</h2>' + insFeelings(wks);
+  try{ h += insCalm(wks); }catch(e){}   /* 26.11.162 */
   /* 4. before / after */
   return h + insBefore();
+}
+
+/* 26.11.162: Calm corner in Insights. Only the date, time and length she chose; nothing she wrote. */
+function insCalm(wks){
+  var from = wks[0], today = dateKey(), c = (state.calm && state.calm.log) || [], L = c.filter(function(x){ return x.d >= from && x.d <= today; });
+  var h = '<h2 class="ish">\ud83e\udee7 Calm corner</h2>';
+  if(!L.length) return h + '<div class="hint">She has not used the Calm corner in this period. When she does, you will see which days and what time of day here. It is her own idea, so a quiet note: using it is a healthy sign, not a problem.</div>';
+  var days = {}; L.forEach(function(x){ days[x.d] = (days[x.d] || 0) + 1; });
+  var nd = Object.keys(days).length;
+  h += '<div class="hint">She took <b>'+L.length+'</b> calm moment'+(L.length === 1 ? '' : 's')+' on <b>'+nd+'</b> day'+(nd === 1 ? '' : 's')+' in this period. It is her own idea and she chose each one.</div>';
+  var wc = wks.map(function(w){ return L.filter(function(x){ return weekKeyOf(x.d) === w; }).length; }), mxw = Math.max.apply(null, wc.concat([1]));
+  h += '<h3>By week</h3>' + insBars(wc, insWkLabels(wks), function(v){ return v; }, mxw);
+  var wd = [0,0,0,0,0,0,0]; L.forEach(function(x){ wd[parseKey(x.d).getDay()]++; });
+  var order = [1,2,3,4,5,6,0], mxd = Math.max.apply(null, wd.concat([1]));
+  h += '<h3>Which days</h3>' + insBars(order.map(function(i){ return wd[i]; }), order.map(function(i){ return DAY_NAMES[i]; }), function(v){ return v; }, mxd);
+  var top = order.filter(function(i){ return wd[i] === mxd; });
+  if(L.length >= 3 && mxd >= 2) h += '<div class="hint">Most often on <b>'+top.map(function(i){ return DAY_NAMES[i]; }).join(' and ')+'</b>. With only a few moments this is a hint, not a pattern.</div>';
+  var tm = L.filter(function(x){ return x.t != null; });
+  if(tm.length){
+    var B = [['\ud83c\udf05 Morning', 0, 720], ['\u2600\ufe0f Afternoon', 720, 1020], ['\ud83c\udf06 Evening', 1020, 1200], ['\ud83c\udf19 Bedtime', 1200, 1441]];
+    h += '<h3>What time of day</h3>';
+    B.forEach(function(b){ var n = tm.filter(function(x){ return x.t >= b[1] && x.t < b[2]; }).length; if(n) h += '<div class="prow"><div class="pn">'+b[0]+'<small>'+n+' of '+tm.length+'</small></div></div>'; });
+  }
+  var J = state.journal || {};
+  h += '<h3>Recent</h3>';
+  L.slice(0, 8).forEach(function(x){
+    var d = parseKey(x.d), mo = J[x.d] && J[x.d].m ? moodBy(J[x.d].m) : null, mins = Math.max(1, Math.round((x.ms || 0)/60000));
+    var tt = x.t != null ? ' at '+fmt12(pad(Math.floor(x.t/60))+':'+pad(x.t%60)) : '';
+    h += '<div class="prow"><div class="pn">'+DAY_NAMES[d.getDay()]+' '+(d.getMonth()+1)+'/'+d.getDate()+tt+'<small>'+(x.full ? 'stayed the full 5 minutes' : 'about '+mins+' min, said she felt ready')+(mo ? ' \u00b7 journal feeling that day: '+mo[1]+' '+esc(mo[2]) : '')+'</small></div></div>';
+  });
+  return h;
 }
 function insBefore(){
   var h = '<h3>Before and after your changes</h3>', ms = insMarks().slice(-8).reverse(), today = dateKey(), hs = '', shown = 0;
@@ -7493,6 +7546,7 @@ function renderProfile(){
   var best = null;
   CARDS.forEach(function(c){ if(state.cards[c.id] && (!best || RAR_ORDER.indexOf(c.k) < RAR_ORDER.indexOf(best.k))) best = c; });
   var h = '<div class="pgrid">';
+  try{ h += calmPanelHTML(); }catch(e){}   /* 26.11.161 */
   h += streakPanelHTML();
   h += awPanelHTML();
   h += helpPanelHTML();
@@ -18996,6 +19050,94 @@ window.addEventListener('message', function(e){
   if(parentUnlocked && window.__parCtx) mrDetail(id, {wake:true, from:'cards'}); else mrDetail(id, {wake:true});
 });
 
+
+/* ---------- 26.11.161: Calm corner (the "bad mood button", her idea) ----------
+   She taps it herself on the Me page. 5 quiet minutes: slow breathing circle, gentle words, soft calm music.
+   Never a punishment: no points lost, none gained, nothing is sent to anyone, she can stop any time. */
+var CALM = {on:false, end:0, tid:null, el:null, start:0, total:300000};
+var CALM_WORDS = [
+  'Breathe in slowly. Then let it out, even slower.',
+  'It is okay to feel this. Feelings pass, like clouds.',
+  'Where do you feel it in your body? Just notice it.',
+  'Let your shoulders drop. Let your hands go soft.',
+  'Feel your feet on the floor. You are safe here.',
+  'Listen for three sounds around you.',
+  'Asking for a calm moment is a really grown-up thing to do.',
+  'You do not have to fix anything right now. Just breathe.'
+];
+function calmLog(){ if(!state.calm || typeof state.calm !== 'object') state.calm = {n:0, log:[]}; if(!state.calm.log) state.calm.log = []; return state.calm; }
+function calmPanelHTML(){
+  var c = calmLog();
+  return '<div class="panel calmpanel"><div class="ptitle">🫧 Calm corner</div><p class="calmp">Having a hard moment? Tap the button for 5 quiet minutes of slow breathing and soft music. Just for you. No points are lost, and nobody is cross.</p>'+
+    '<button class="btn calmbtn" type="button" data-calm="go">🫧 I need a calm moment</button>'+
+    (c.n ? '<div class="calmn">You have taken '+c.n+' calm moment'+(c.n === 1 ? '' : 's')+'. Looking after your feelings is a strength. 💛</div>' : '')+'</div>';
+}
+function calmOpen(extra){
+  if(CALM.on) return;
+  try{ if(typeof Tfs !== 'undefined' && Tfs.id) return; }catch(e){}
+  CALM.on = true; CALM.total = 300000; CALM.start = Date.now(); CALM.end = CALM.start + CALM.total; CALM.last = -1; CALM.extra = !!extra;
+  if(!CALM.el){
+    var d = document.createElement('div'); d.className = 'calm-ov'; d.id = 'calmov';
+    document.body.appendChild(d); CALM.el = d;
+  }
+  CALM.el.innerHTML = '<div class="calm-in"><div class="calm-time" id="calmT">5:00</div><div class="calm-orb"><i></i><b id="calmBr">Breathe in</b></div><div class="calm-words" id="calmW"></div><button class="calm-end" type="button" data-calm="early">I feel ready</button></div>';
+  CALM.el.classList.add('show');
+  try{ if(navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function(l){ CALM.wl = l; }).catch(function(){}); }catch(e){}
+  try{ relaxStart(); }catch(e){}
+  calmTick(); CALM.tid = setInterval(calmTick, 250);
+}
+function calmTick(){
+  if(!CALM.on) return;
+  var now = Date.now(), left = Math.max(0, CALM.end - now), sec = Math.ceil(left/1000), el = $('calmT');
+  if(el) el.textContent = Math.floor(sec/60)+':'+(sec%60 < 10 ? '0' : '')+(sec%60);
+  var ph = ((now - CALM.start)%10000)/10000, br = $('calmBr'); if(br) br.textContent = ph < .4 ? 'Breathe in' : 'Breathe out';
+  var wi = Math.floor((now - CALM.start)/30000)%CALM_WORDS.length, w = $('calmW');
+  if(w && wi !== CALM.last){ CALM.last = wi; w.textContent = CALM_WORDS[wi]; }
+  if(left <= 0) calmFinish(true);
+}
+function calmStopAudio(){
+  if(CALM.tid){ clearInterval(CALM.tid); CALM.tid = null; }
+  try{ if(CALM.wl){ CALM.wl.release(); CALM.wl = null; } }catch(e){}
+  try{ relaxStop(); }catch(e){}
+}
+function calmFinish(done){
+  if(!CALM.on) return;
+  var spent = Math.min(CALM.total, Date.now() - CALM.start);
+  CALM.on = false; calmStopAudio();
+  var c = calmLog(); c.n = (c.n || 0) + 1; var nw = new Date(); c.log.unshift({d:dateKey(), ms:spent, full:!!done, t:nw.getHours()*60 + nw.getMinutes()}); c.log = c.log.slice(0, 300);
+  try{ save(); }catch(e){}
+  var nm = (state.name && String(state.name).trim()) || 'star';
+  if(done){ try{ toneAlways(523, 0, .9, 'sine', .22); toneAlways(659, .25, .9, 'sine', .2); toneAlways(784, .5, 1.4, 'sine', .2); }catch(e){} }
+  CALM.el.innerHTML = '<div class="calm-in"><div class="calm-done">🌤️</div><div class="calm-h">'+(done ? 'Well done, ' : 'Thank you for trying, ')+esc(nm)+'.</div><div class="calm-words">How do you feel now?</div>'+
+    '<div class="calm-row"><button class="calm-opt" type="button" data-calm="after:better">😌 Better</button><button class="calm-opt" type="button" data-calm="after:bit">🙂 A bit better</button><button class="calm-opt" type="button" data-calm="after:hard">😔 Still hard</button></div></div>';
+}
+function calmAfter(k){
+  var nm = (state.name && String(state.name).trim()) || 'star';
+  if(k === 'hard'){
+    CALM.el.innerHTML = '<div class="calm-in"><div class="calm-done">💛</div><div class="calm-h">That is okay, '+esc(nm)+'.</div><div class="calm-words">Some feelings take longer. You can breathe for 5 more minutes, or ask a grown-up for a hug or a chat.</div>'+
+      '<div class="calm-row"><button class="calm-opt" type="button" data-calm="more">🫧 5 more minutes</button><button class="calm-opt" type="button" data-calm="close">I will find a grown-up</button></div></div>';
+    return;
+  }
+  calmClose(); toast(k === 'better' ? '🌤️ Lovely. You looked after your feelings, '+nm+'.' : '🌱 Good job taking a moment, '+nm+'.');
+}
+function calmClose(){
+  if(CALM.el) CALM.el.classList.remove('show');
+  CALM.on = false; calmStopAudio();
+  try{ if(tab === 'profile') render(); }catch(e){}
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-calm]'); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  var a = b.getAttribute('data-calm'), p = a.split(':');
+  if(a === 'go') calmOpen();
+  else if(a === 'early') calmFinish(false);
+  else if(a === 'more'){ CALM.on = false; calmOpen(true); }
+  else if(a === 'close') calmClose();
+  else if(p[0] === 'after') calmAfter(p[1]);
+}, true);
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden && CALM.on){ try{ if(!Relax.on) relaxStart(); }catch(e){} try{ if(navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function(l){ CALM.wl = l; }).catch(function(){}); }catch(e){} calmTick(); }
+});
 
 try{ bankCatchUp(); }catch(e){}
 /* everything is defined now: draw the page once more so late modules (goal cards etc.) show up */
