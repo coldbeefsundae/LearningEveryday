@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.164', errs = [], shown = false;
+  var V = '26.11.165', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -3227,7 +3227,7 @@ body[data-calm=on] .aursky i{opacity:.8}
 .calmpanel{background:linear-gradient(160deg,#eaf3ff,#f1eaff)!important;color:#1e2142!important;border:1px solid #c9d5f5!important}
 .calmpanel .ptitle,.calmpanel .calmp,.calmpanel .calmn{color:#1e2142!important}
 .calmp{margin:2px 0 12px;font-weight:600;line-height:1.4}
-.calmbtn{background:#5b6bd6;color:#fff;border:0;font-weight:800;padding:.8em 1.2em;border-radius:999px;font-size:1.05em}
+.calmpanel .calmbtn,body[data-skin] .calmpanel .calmbtn{background:#5b6bd6!important;color:#fff!important;border:0!important;box-shadow:0 3px 0 #3f4bb0!important;font-weight:800;padding:.8em 1.2em;border-radius:999px;font-size:1.05em;text-shadow:none!important}   /* 26.11.165: same on every look */
 .calmn{margin-top:10px;font-size:.92em;font-weight:600}
 .calm-ov{position:fixed;inset:0;z-index:var(--z-activity);display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1b2260,#0a0d2a 70%);color:#e9ecff;text-align:center;padding:20px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .calm-ov.show{display:flex}
