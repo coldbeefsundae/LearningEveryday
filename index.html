@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.170', errs = [], shown = false;
+  var V = '26.11.171', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -18832,7 +18832,7 @@ function mrPreview(id){
   o.innerHTML = '<iframe src="'+MR_PV+'?name='+encodeURIComponent(mrName())+'&m='+encodeURIComponent(id === 'moonrabbit' ? 'moonrabbitbg' : (id || 'pegasus'))+'&intro=1'+'&v='+encodeURIComponent(appVersion())+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="fullscreen; autoplay"></iframe><button class="btn small" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2" data-mr="pvx">✖ Close</button>';
   document.body.appendChild(o);
 }
-/* 26.11.170: the legend film (24.3 s, painted scenes) in its own page */
+/* 26.11.171: the legend film (24.3 s, painted scenes) in its own page */
 var MR_FILM = 'assets/mr2/film.html';
 function mrFilm(id){
   if(!MR_TX[id] || $('mrfilm')) return;
@@ -18908,7 +18908,7 @@ var MR_SAY = [['Te Ika-a-M\u0101ui','Teh Eeka ah Mow-ee'],['M\u0101ui','Mow-ee']
 function mrSayEN(s){ s = String(s); MR_SAY.forEach(function(p){ s = s.split(p[0]).join(p[1]); }); return sayEN(s); }
 function mrName(){ return (state.name && String(state.name).trim()) || 'star'; }
 function mrNm(s){ return String(s).split('[name]').join(mrName()); }
-var MR_V2 = {'kitsune-creature':1, 'moonrabbit-creature':1};   /* 26.11.170: repainted (anatomy fixes), new names so old copies can't stick */
+var MR_V2 = {'kitsune-creature':1, 'moonrabbit-creature':1};   /* 26.11.171: repainted (anatomy fixes), new names so old copies can't stick */
 function mrImg(id, kind){ var n = id === 'pegasus' ? kind : id + '-' + kind; return MR_A + n + (MR_V2[n] ? '2' : '') + '.webp'; }
 function mrHexA(c, a){ var n = parseInt(c.slice(1), 16); return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')'; }
 /* 26.11.158: the whole picture (nebula, creature, stars) shrinks together, so the nebula and the creature still match */
@@ -19012,7 +19012,7 @@ function mrLoop(){
   requestAnimationFrame(mrLoop);
 }
 function mrStart(){ if(!MRL.run){ MRL.run = true; requestAnimationFrame(mrLoop); } mrFxStart(); }
-/* 26.11.170: living effects on each Mythical's card (card page only; off with Reduce Motion / Calm) */
+/* 26.11.171: living effects on each Mythical's card (card page only; off with Reduce Motion / Calm) */
 var MRFX = {run:false, last:0, list:[]};
 var MRFX_K = {
   pegasus:{k:'feather', n:16, c:'255,255,255'},
