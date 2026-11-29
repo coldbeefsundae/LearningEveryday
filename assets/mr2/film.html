@@ -26,8 +26,8 @@ var ALL = {"pegasus": {"name": "Pegasus", "f": {"s1": "pegasus-s1.b2fd0462.webp"
 var BASE = 'film/';
 var HOST = (function(){ try{ return parent.MR_FILM_HOST || null; }catch(e){ return null; } })();
 var REDUCE = Q.get('rm') === '1' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-/* fixed timings: every film is exactly 25.3 s (moon door 2.0 + 3 x (4.6 + 2.0) + 3.5) */
-var T_DIVE = 2000, T_SCENE = 4600, T_TR = 2000, T_XF = 700, T_CARD = 3500;
+/* fixed timings: every film is exactly 27.3 s (moon door 4.0 + 3 x (4.6 + 2.0) + 3.5) */
+var T_DIVE = 4000, T_SCENE = 4600, T_TR = 2000, T_XF = 700, T_CARD = 3500;
 function nm(s){ return String(s).split('[name]').join(NAME || 'you'); }
 
 var cv = document.getElementById('cv'), cx = cv.getContext('2d'), cap = document.getElementById('cap');
@@ -78,7 +78,7 @@ function drawL(L){
 
 
 /* ---------- the card itself (front / back), drawn to match the real card ---------- */
-var ASP = 5/7, RIM = 1, LIT = 0, MOONG = 0;
+var ASP = 5/7, RIM = 1, LIT = 0, MOONG = 0, EYES = 0;
 function rr(x, X, Y, W, H, R){ x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
 function rimPath(x, X, Y, W, H, R, p){
   var g = x.createLinearGradient(X, Y, X + W, Y + H); g.addColorStop(0, '#f6d2bf'); g.addColorStop(.5, '#c98d7f'); g.addColorStop(1, '#f1c3ae');
@@ -108,6 +108,11 @@ function drawCard(x, X, Y, W, H, side, a){
     for(var i = 0; i < 8; i++){ var an = -Math.PI/2 + i*Math.PI/4; moonDisc(x, cx0 + Math.cos(an)*rr0, cy0 + Math.sin(an)*rr0, W*.045, i, i < LIT); }
     var mr = W*.15; x.save(); x.globalCompositeOperation = 'lighter'; var g = x.createRadialGradient(cx0, cy0, 0, cx0, cy0, mr*(1.6 + MOONG*1.4)); g.addColorStop(0, 'rgba(255,236,210,' + (.25 + .6*MOONG) + ')'); g.addColorStop(1, 'rgba(255,236,210,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx0, cy0, mr*(1.6 + MOONG*1.4), 0, 6.283); x.fill(); x.restore();
     x.beginPath(); x.arc(cx0, cy0, mr, 0, 6.283); x.fillStyle = 'rgba(255,240,220,' + (.35 + .65*MOONG) + ')'; x.fill();
+    if(EYES > 0){   /* someone is looking out of the full moon */
+      var eh = mr*.16*EYES, ew = mr*.24, ey = cy0 - mr*.05;
+      [-1, 1].forEach(function(sd){ var ex = cx0 + sd*mr*.36; x.save(); x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(20,10,30,.85)'; x.beginPath(); x.ellipse(ex, ey, ew, Math.max(.5, eh), 0, 0, 6.283); x.fill();
+        x.globalCompositeOperation = 'lighter'; var eg = x.createRadialGradient(ex, ey, 0, ex, ey, ew*1.6); eg.addColorStop(0, 'rgba(255,214,120,' + (.95*EYES) + ')'); eg.addColorStop(.5, 'rgba(255,170,80,' + (.45*EYES) + ')'); eg.addColorStop(1, 'rgba(255,170,80,0)'); x.fillStyle = eg; x.beginPath(); x.ellipse(ex, ey, ew*1.6, Math.max(.5, eh*1.8), 0, 0, 6.283); x.fill(); x.restore(); });
+    }
     x.textAlign = 'center'; x.fillStyle = '#f1c3ae'; x.font = '800 ' + Math.round(W*.07) + 'px Nunito,system-ui,sans-serif'; x.fillText('STARQUEST', cx0, Y + H*.14);
     x.font = '700 ' + Math.round(W*.06) + 'px Nunito,system-ui,sans-serif'; x.fillText('Mythicals', cx0, Y + H*.86);
     x.font = '600 ' + Math.round(W*.045) + 'px "Hiragino Sans","Noto Sans JP",sans-serif'; x.fillText('神話の星たち', cx0, Y + H*.92);
@@ -232,7 +237,7 @@ function music(){
 }
 function musicStop(){ if(!MUS) return; try{ var a = MUS.ac; MUS.g.gain.cancelScheduledValues(a.currentTime); MUS.g.gain.setValueAtTime(MUS.g.gain.value, a.currentTime); MUS.g.gain.linearRampToValueAtTime(0, a.currentTime + .6); MUS.s.stop(a.currentTime + .7); }catch(e){} MUS = null; }
 
-var CLOSED = false;
+var CLOSED = false, dStopG = null;
 
 /* ---------- sound effects (made live, no files; quiet under the music; off when the app is muted) ---------- */
 var SAC = null, SOUT = null, BEDS = [];
@@ -272,11 +277,17 @@ var FX_SND = {
   waves: function(){ bed(noise(0, 2.2, .14, 'lowpass', 400, 1200, .7, 1.0)); bed(noise(2.0, 2.4, .12, 'lowpass', 500, 1000, .7, 1.1)); },
   rumble: function(){ noise(0, 2.6, .16, 'lowpass', 90, 200, .8, 1.0); tone(55, .2, 2.4, .08, 'sine', 70); noise(1.6, .9, .12, 'lowpass', 2200, 400, .7, .05); }
 };
+function drone(){ var a = sac(); if(!a) return function(){}; var t = a.currentTime, g = a.createGain(), f = a.createBiquadFilter(), os = [];
+  f.type = 'lowpass'; f.frequency.value = 900; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + 1.6);
+  [[110, 'sine'], [164.81, 'sine'], [220.6, 'triangle']].forEach(function(v, i){ var o = a.createOscillator(); o.type = v[1]; o.frequency.value = v[0]; var og = a.createGain(); og.gain.value = [1, .6, .25][i]; o.connect(og); og.connect(f); o.start(t); os.push(o); });
+  var lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = .35; lg.gain.value = 260; lfo.connect(lg); lg.connect(f.frequency); lfo.start(t); os.push(lfo);
+  f.connect(g); g.connect(SOUT);
+  return function(sec){ try{ var n = a.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(0, n + (sec || .8)); os.forEach(function(o){ o.stop(n + (sec || .8) + .05); }); }catch(e){} }; }
 function sfx(name){ try{ if(FX_SND[name]) FX_SND[name](); }catch(e){} }
 function bedsOut(){ var a = SAC; if(!a) return; BEDS.forEach(function(b){ try{ b.g.gain.cancelScheduledValues(a.currentTime); b.g.gain.setValueAtTime(b.g.gain.value, a.currentTime); b.g.gain.linearRampToValueAtTime(0, a.currentTime + .5); b.s.stop(a.currentTime + .55); }catch(e){} }); BEDS = []; }
 function sfxStop(){ var a = SAC; if(!a) return; BEDS.forEach(function(b){ try{ b.g.gain.cancelScheduledValues(a.currentTime); b.g.gain.setValueAtTime(b.g.gain.value, a.currentTime); b.g.gain.linearRampToValueAtTime(0, a.currentTime + .3); b.s.stop(a.currentTime + .35); }catch(e){} }); BEDS = []; try{ SOUT.gain.setTargetAtTime(0, a.currentTime, .1); }catch(e){} }
 function close(){
-  if(CLOSED) return; musicStop(); sfxStop(); CLOSED = true;
+  if(CLOSED) return; musicStop(); sfxStop(); CLOSED = true; try{ if(typeof dStopG === 'function') dStopG(.2); }catch(e){}
   cv.style.transition = cap.style.transition = fly.style.transition = 'opacity .3s'; cv.style.opacity = cap.style.opacity = fly.style.opacity = '0';
   document.getElementById('veil').style.opacity = '0'; hostHide(false);
   setTimeout(function(){ RUN = false; try{ if(HOST && HOST.close) HOST.close(); }catch(e){} }, 330);
@@ -291,20 +302,27 @@ async function play(){
   await whenReady('card', 2500); await whenReady('s1', 2500);
   music();
   var S = D.sc;
-  /* opening, the moon door (2.0 s): the card lifts off the page, turns, the moon fills, and opens */
+  /* opening, the moon door (4.0 s): the room goes quiet, the card drifts up, turns,
+     the moon slowly fills, something blinks inside it ... and the door opens */
   var veil = document.getElementById('veil'), R0 = hostRect(), RC = centreRect(), rc;
-  hostHide(true); flyDraw(R0, 'front', 1); veil.style.opacity = '1'; whoosh(.5, true);
-  await anim(450, function(k){ rc = lerpR(R0, RC, ease(k)); flyDraw(rc, 'front', 1); });
+  var dStop = drone(); dStopG = dStop;
+  hostHide(true); flyDraw(R0, 'front', 1); veil.style.transition = 'opacity 1.1s ease'; veil.style.opacity = '1';
+  noise(0, 1.4, .07, 'bandpass', 250, 900, 1.5, .9);
+  await anim(1000, function(k){ var e = ease(k); rc = lerpR(R0, RC, e); rc.y -= Math.sin(k*Math.PI)*innerHeight*.03; flyDraw(rc, 'front', 1); });
   var flipped = false;
-  await anim(400, function(k){ var sx = Math.abs(Math.cos(Math.PI*k)); if(k >= .5 && !flipped){ flipped = true; noise(0, .12, .05, 'bandpass', 1800, 900, 1, .01); } flyDraw(RC, k < .5 ? 'front' : 'back', sx); });
-  LIT = 0; MOONG = 0; var MOON_N = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5];
-  await anim(600, function(k){ var n = Math.min(8, Math.floor(k*8.5)); while(LIT < n){ tone(MOON_N[LIT], 0, .6, .05, 'triangle'); LIT++; } MOONG = ease(k); flyDraw(RC, 'back', 1); });
+  await anim(650, function(k){ var e = ease(k), sx = Math.abs(Math.cos(Math.PI*e)); if(e >= .5 && !flipped){ flipped = true; noise(0, .35, .05, 'bandpass', 1400, 700, 1.2, .1); } flyDraw(RC, e < .5 ? 'front' : 'back', sx); });
+  LIT = 0; MOONG = 0; EYES = 0; var MOON_N = [440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7];
+  await anim(1250, function(k){ var n = Math.min(8, Math.floor(k*8.4)); while(LIT < n){ tone(MOON_N[LIT], 0, 1.4, .045, 'sine'); tone(MOON_N[LIT]*1.5, .02, .8, .012); LIT++; } MOONG = ease(k); flyDraw(RC, 'back', 1); });
   LIT = 8; MOONG = 1;
+  /* a pair of eyes opens in the moon, blinks once ... */
+  tone(220, 0, 1.6, .05, 'sine', 330); tone(1318.5, .1, 1.2, .02);
+  await anim(500, function(k){ EYES = k < .45 ? ease(k/.45) : k < .62 ? 1 - ease((k - .45)/.17) : ease((k - .62)/.38); flyDraw(RC, 'back', 1); });
+  EYES = 1;
   A = layer('s1', S[0][0]); A.a = 1; spawn(D.fx[0][0], D.fx[0][1], 46);
-  cv.style.opacity = '1'; tone(1568, 0, 1.2, .05); sparkle(.05);
+  cv.style.opacity = '1'; dStop(1.2); whoosh(.9, true); tone(1568, .05, 1.6, .05); sparkle(.15);
   var mx = RC.x + RC.w/2, my = RC.y + RC.h*.48, far = Math.hypot(innerWidth, innerHeight);
-  await anim(550, function(k){ var e = easeIn(k); flyDraw(RC, 'back', 1, {x:mx, y:my, r:RC.w*.15 + e*far, bg:1, ca:1 - Math.max(0, (k - .45)/.55)}); });
-  flyDraw(null);
+  await anim(600, function(k){ var e = easeIn(k); EYES = 1 - Math.min(1, k*2.5); flyDraw(RC, 'back', 1, {x:mx, y:my, r:RC.w*.15 + e*far, bg:1, ca:1 - Math.max(0, (k - .4)/.6)}); });
+  flyDraw(null); EYES = 0;
   for(var i = 0; i < 3; i++){
     if(CLOSED) return;
     var c = D.cap[i];
