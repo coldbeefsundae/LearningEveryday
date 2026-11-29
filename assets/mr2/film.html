@@ -1,0 +1,225 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mythical legend</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{font-family:"Nunito","Fredoka","Segoe UI",system-ui,sans-serif;color:#fff}
+#cv{position:absolute;left:0;top:0;display:block}
+#cap{position:absolute;left:0;right:0;padding:14px 22px 16px;text-align:center;opacity:0;transition:opacity .6s;pointer-events:none}
+#cap.on{opacity:1}
+#cap.over{background:linear-gradient(transparent,rgba(0,0,0,.62) 38%)}
+#cap .yr{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#f5d7a8;font-weight:800;margin-bottom:4px}
+#cap .en{font-size:clamp(17px,2.6vw,26px);font-weight:800;line-height:1.3;text-shadow:0 2px 6px rgba(0,0,0,.7);max-width:900px;margin:0 auto}
+#cap .ja{font-size:clamp(13px,1.9vw,18px);opacity:.85;margin-top:5px;line-height:1.4;text-shadow:0 2px 6px rgba(0,0,0,.7);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif}
+#cap.big .en{font-size:clamp(20px,3.2vw,32px);color:#ffe9c9}
+#skip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:3;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 16px;font:800 15px/1 inherit;font-family:inherit;cursor:pointer}
+#veil{position:absolute;inset:0;background:#000;opacity:1;transition:opacity .5s;pointer-events:none}
+</style></head><body>
+<canvas id="cv"></canvas><div id="cap"><div class="yr"></div><div class="en"></div><div class="ja"></div></div>
+<div id="veil"></div><button id="skip" type="button">Skip ⏭</button>
+<script>
+(function(){
+'use strict';
+var Q = new URLSearchParams(location.search), ID = Q.get('m') || 'pegasus', NAME = Q.get('name') || '';
+var ALL = {"pegasus": {"name": "Pegasus", "f": {"s1": "pegasus-s1.b2fd0462.webp", "b1": "pegasus-b1.e1af968b.webp", "s2": "pegasus-s2.1edf73c3.webp", "b2": "pegasus-b2.ab4fb141.webp", "s3": "pegasus-s3.6bd7b997.webp", "b3": "pegasus-b3.5858df6c.webp", "card": "pegasus-card.4a6b6b9a.webp", "bcard": "pegasus-bcard.f9f54dc3.webp"}, "sc": [[[1.25, 70, 40], [1.05, 40, 45], [4, 27.3, 36.7]], [[1.8, 50.0, 50.0], [1.08, 40, 40], [3.5, 92.0, 0]], [[1.8, 100, 0], [1.05, 50, 40], [2.2, 92.2, 0]]], "fx": [["spray", "rgba(255,255,255,1)"], ["ember", "rgba(255,170,80,1)"], ["star", "rgba(255,226,150,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Greece", "en": "When the hero Perseus defeated Medusa, I sprang into the world.", "ja": "英雄ペルセウスがメドゥーサをたおしたとき、ぼくは生まれた。"}, {"yr": "", "en": "With the hero Bellerophon, I defeated the fire-breathing Chimera.", "ja": "英雄ベレロフォンといっしょに、火をはく怪物キマイラをたおした。"}, {"yr": "", "en": "But when he tried to fly to the home of the gods, he fell. I flew on, and Zeus placed me among the stars.", "ja": "でも、神々の山へ行こうとして、彼は落ちてしまった。ぼくは飛びつづけ、ゼウスがぼくを星にした。"}], "w": ["I have flown across the heavens to meet you, [name].", "[name]、天をかけて会いに来たよ。"], "music": "music/pegasus.mp3"}, "dragon": {"name": "Azure Dragon", "f": {"s1": "dragon-s1.eb1f1352.webp", "b1": "dragon-b1.c69c7e73.webp", "s2": "dragon-s2.2d68d19e.webp", "b2": "dragon-b2.68b0fe99.webp", "s3": "dragon-s3.f2b72ae5.webp", "b3": "dragon-b3.34f11b96.webp", "card": "dragon-card.e519a82c.webp", "bcard": "dragon-bcard.92b2f3d0.webp"}, "sc": [[[1.2, 30, 80], [1.05, 45, 30], [2.6, 41.9, 0]], [[1.5, 50.0, 0], [1.05, 50, 55], [4, 52.7, 100]], [[1.8, 50.0, 16.2], [1.05, 50, 55], [2.5, 66.7, 58.3]]], "fx": [["petal", "#f7b7cf"], ["rain", "rgba(255,255,255,1)"], ["leaf", "#d9532b"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · China", "en": "I am the Azure Dragon, guardian of the East and of spring.", "ja": "ぼくは青龍。東の空と、春をまもっている。"}, {"yr": "", "en": "Each spring I raise my head into the sky and bring the rain that helps the rice grow.", "ja": "春になると空へ頭をもちあげて、お米をそだてる雨をふらせるんだ。"}, {"yr": "", "en": "Each autumn I dive deep into the waters to rest.", "ja": "秋になると、深い水の中へもぐって休むよ。"}], "w": ["I rose from the deep waters to meet you, [name].", "[name]、深い水の底から会いにのぼってきたよ。"], "music": "music/dragon.mp3"}, "kitsune": {"name": "Kitsune", "f": {"s1": "kitsune-s1.2186768f.webp", "b1": "kitsune-b1.e203a751.webp", "s2": "kitsune-s2.0efcd81a.webp", "b2": "kitsune-b2.f076618b.webp", "s3": "kitsune-s3.762b0cdb.webp", "b3": "kitsune-b3.f95e28ea.webp", "card": "kitsune-card.02119761.webp", "bcard": "kitsune-bcard.d65cd734.webp"}, "sc": [[[1.15, 70, 50], [1.05, 30, 55], [4, 32.7, 56.7]], [[1.6, 0, 63.3], [1.1, 90, 50], [2.5, 100, 58.3]], [[1.6, 0, 50.0], [1.05, 45, 45], [3, 87.5, 5.0]]], "fx": [["ember", "rgba(255,226,150,1)"], ["snow", "rgba(255,255,255,1)"], ["firefly", "rgba(255,226,150,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Japan", "en": "I am a white fox, a messenger of Inari, the kami of rice.", "ja": "わたしは白いきつね。お米の神さま、お稲荷さまのおつかい。"}, {"yr": "", "en": "Every hundred years, I grew one more tail. Now I have nine.", "ja": "百年ごとに、しっぽが一本ふえて、いまは九本。"}, {"yr": "", "en": "With nine tails I can hear the whole world, and I keep my magic in my star jewel, the hoshi-no-tama.", "ja": "九本のしっぽで世界中の音がきこえる。わたしの力は、この星の玉にしまってあるの。"}], "w": ["I followed the starlight all the way to you, [name].", "[name]、星の光をたどって会いに来たよ。"], "music": "music/kitsune.mp3"}, "dokkaebi": {"name": "Dokkaebi", "f": {"s1": "dokkaebi-s1.730cb7a9.webp", "b1": "dokkaebi-b1.91e3126c.webp", "s2": "dokkaebi-s2.f0d39099.webp", "b2": "dokkaebi-b2.e9ab7417.webp", "s3": "dokkaebi-s3.7a1f046d.webp", "b3": "dokkaebi-b3.cae40f96.webp", "card": "dokkaebi-card.4dcc075f.webp", "bcard": "dokkaebi-bcard.96ce2127.webp"}, "sc": [[[1.2, 20, 60], [1.05, 55, 40], [4, 43.3, 23.3]], [[1.8, 50.0, 0], [1.05, 50, 50], [3, 50.0, 42.5]], [[1.6, 23.3, 36.7], [1.05, 55, 50], [3, 68.0, 12.5]]], "fx": [["firefly", "rgba(140,200,255,1)"], ["spark", "rgba(255,226,150,1)"], ["spark", "rgba(255,226,150,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Korea", "en": "I am a Dokkaebi. On dark nights, my blue fires dance over the fields.", "ja": "ぼくはトッケビ。暗い夜には、青い火が野原でおどるよ。"}, {"yr": "", "en": "I love songs, dances and wrestling, and I can never say no to a contest!", "ja": "歌もおどりもすもうも大すき。しょうぶをいどまれたら、ことわれないんだ！"}, {"yr": "", "en": "Tap my club and say ‘Gold, come out!’ I help the kind and honest, and tease the greedy.", "ja": "こん棒をふって『金、出てこい！』。正直でやさしい人をたすけて、よくばりな人はからかうよ。"}], "w": ["Ttukttak! I popped out to play with you, [name]!", "トゥクタク！[name]、いっしょにあそぼう！"], "music": "music/dokkaebi.mp3"}, "genie": {"name": "Genie", "f": {"s1": "genie-s1.19a6e30a.webp", "b1": "genie-b1.887d5c24.webp", "s2": "genie-s2.186fda9a.webp", "b2": "genie-b2.3c9c2083.webp", "s3": "genie-s3.64b442f4.webp", "b3": "genie-b3.d26c24d7.webp", "card": "genie-card.7f4dbd98.webp", "bcard": "genie-bcard.b415750c.webp"}, "sc": [[[1.3, 50, 10], [1.05, 47, 50], [5, 46.2, 58.7]], [[1.6, 0, 76.7], [1.05, 50, 40], [4, 87.3, 36.7]], [[1.7, 50.0, 1.4], [1.05, 50, 50], [4, 46.0, 79.3]]], "fx": [["spark", "rgba(255,226,150,1)"], ["spark", "rgba(210,170,255,1)"], ["ember", "rgba(255,226,150,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Middle East", "en": "For long, long years I slept inside an old brass lamp.", "ja": "長い長いあいだ、ぼくは古いランプの中でねむっていた。"}, {"yr": "", "en": "When young Aladdin rubbed it, I rose up in a cloud of smoke and built him a palace in one night.", "ja": "アラジンがランプをこすると、けむりとともにあらわれて、一晩でごてんをたてたんだ。"}, {"yr": "", "en": "My story is one of the Thousand and One Nights, told by Scheherazade night after night.", "ja": "ぼくのお話は『千夜一夜物語』。シェヘラザードが毎晩語りつづけたお話のひとつだよ。"}], "w": ["I have waited a thousand years to meet you, [name].", "[name]、千年のあいだ、きみを待っていたよ。"], "music": "music/genie.mp3"}, "quetzalcoatl": {"name": "Quetzalcoatl", "f": {"s1": "quetzalcoatl-s1.e5c5a7e3.webp", "b1": "quetzalcoatl-b1.25b9cb42.webp", "s2": "quetzalcoatl-s2.76ff57ff.webp", "b2": "quetzalcoatl-b2.0df2180a.webp", "s3": "quetzalcoatl-s3.054aec04.webp", "b3": "quetzalcoatl-b3.42b57696.webp", "card": "quetzalcoatl-card.b3baace8.webp", "bcard": "quetzalcoatl-bcard.3d817fc7.webp"}, "sc": [[[1.2, 70, 15], [1.05, 40, 50], [3.5, 22.0, 100]], [[1.6, 36.7, 100], [1.08, 45, 35], [4, 43.3, 23.3]], [[1.5, 50.0, 100], [1.05, 50, 30], [3, 57.5, 0]]], "fx": [["leaf", "#5aa84a"], ["spark", "rgba(255,226,150,1)"], ["star", "rgba(255,255,255,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Mexico", "en": "I am the Feathered Serpent, god of the wind and of learning.", "ja": "ぼくは羽をもつ蛇。風と、学びの神さまだよ。"}, {"yr": "", "en": "When people had no food, I became a tiny ant and carried a grain of maize out of a mountain.", "ja": "人びとに食べ物がなかったとき、小さなアリになって、山の中からトウモロコシのつぶを運んだ。"}, {"yr": "", "en": "When I left the world, I rose into the sky as the Morning Star, the planet Venus.", "ja": "この世界をはなれたとき、ぼくは明けの明星、金星になったんだ。"}], "w": ["I flew on the morning wind to meet you, [name].", "[name]、朝の風にのって会いに来たよ。"], "music": "music/quetzalcoatl.mp3"}, "boto": {"name": "Boto", "f": {"s1": "boto-s1.b3c5eaeb.webp", "b1": "boto-b1.061b72f3.webp", "s2": "boto-s2.6b24465c.webp", "b2": "boto-b2.08547161.webp", "s3": "boto-s3.5dd89b1d.webp", "b3": "boto-b3.4b2273ee.webp", "card": "boto-card.12a9f1fe.webp", "bcard": "boto-bcard.ac61794f.webp"}, "sc": [[[1.15, 30, 40], [1.05, 45, 60], [4, 43.3, 83.3]], [[1.6, 50.0, 100], [1.05, 50, 45], [3.5, 57.0, 0]], [[1.6, 63.3, 0], [1.05, 60, 60], [3, 83.0, 98.0]]], "fx": [["spray", "rgba(255,255,255,1)"], ["firefly", "rgba(255,226,150,1)"], ["spray", "rgba(255,255,255,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Brazil", "en": "I am the Boto, the pink dolphin of the Amazon River.", "ja": "ぼくはボト。アマゾン川のピンクのイルカ。"}, {"yr": "", "en": "On festival nights I turn into a man in a white suit and hat, and I dance until dawn.", "ja": "おまつりの夜には、白いスーツとぼうしの男の人にへんしんして、朝までおどるよ。"}, {"yr": "", "en": "My hat hides my blowhole! Before the sun comes up, I slip back into the river.", "ja": "ぼうしで頭のあなをかくしているんだ！日がのぼる前に、川へもどるよ。"}], "w": ["I swam up the great river to meet you, [name].", "[name]、大きな川をのぼって会いに来たよ。"], "music": "music/boto.mp3"}, "raven": {"name": "Raven", "f": {"s1": "raven-s1.f97288a6.webp", "b1": "raven-b1.c86e4872.webp", "s2": "raven-s2.f1437ca2.webp", "b2": "raven-b2.63e2bd9c.webp", "s3": "raven-s3.31c37b3d.webp", "b3": "raven-b3.5164f8c1.webp", "card": "raven-card.42fe6eb1.webp", "bcard": "raven-bcard.e4fef179.webp"}, "sc": [[[1.2, 85, 40], [1.05, 45, 50], [4.5, 52.6, 56.4]], [[1.6, 23.3, 100], [1.05, 50, 50], [4, 66.0, 76.7]], [[1.6, 76.7, 0], [1.05, 50, 40], [3, 65.0, 5.0]]], "fx": [["ember", "rgba(255,226,150,1)"], ["ember", "rgba(255,170,80,1)"], ["star", "rgba(255,255,255,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Haida Nation", "en": "Long ago the world was dark. An old man kept all the light hidden in boxes inside boxes.", "ja": "むかし、世界はまっ暗だった。おじいさんが、箱の中の箱の中に、光をぜんぶかくしていたんだ。"}, {"yr": "", "en": "I turned myself into a baby, his grandson, and cried until he let me play with the boxes.", "ja": "ぼくは赤ちゃんに、おじいさんのまごにへんしんして、箱であそばせてもらえるまでないたよ。"}, {"yr": "", "en": "In the very last box was the light! I flew out through the smoke hole and gave the sun, moon and stars to the world.", "ja": "さいごの箱に光があった！けむり出しのあなから飛び出して、太陽と月と星を世界にあげたんだ。"}], "w": ["I brought a little light, just for you, [name].", "[name]、きみのために、光をすこし持ってきたよ。"], "music": "music/raven.mp3"}, "moonrabbit": {"name": "Moon Rabbit", "f": {"s1": "moonrabbit-s1.b1ab0822.webp", "b1": "moonrabbit-b1.6ff62de9.webp", "s2": "moonrabbit-s2.b8004679.webp", "b2": "moonrabbit-b2.8394f9ff.webp", "s3": "moonrabbit-s3.c442f8ad.webp", "b3": "moonrabbit-b3.37c921f9.webp", "card": "moonrabbit-card.1b411304.webp", "bcard": "moonrabbit-bcard.a62c4b95.webp"}, "sc": [[[1.2, 20, 30], [1.05, 55, 55], [4, 100, 99.3]], [[1.6, 63.3, 100], [1.05, 50, 50], [2.5, 75.0, 0]], [[1.5, 80.0, 100], [1.05, 50, 35], [2.6, 66.2, 9.4]]], "fx": [["firefly", "rgba(255,226,150,1)"], ["firefly", "rgba(255,226,150,1)"], ["star", "rgba(255,255,255,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Around the world", "en": "Long ago, a hungry old traveller came by, and I had nothing to give him.", "ja": "むかし、おなかをすかせたおじいさんが来たのに、ぼくには何もあげるものがなかった。"}, {"yr": "", "en": "So I offered myself and jumped into his fire. But it was magic, and it did not burn me at all. The traveller was really a god.", "ja": "だから、自分を食べてもらおうと火にとびこんだ。でもそれはまほうの火で、ぜんぜんあつくなかった。おじいさんは神さまだったんだ。"}, {"yr": "", "en": "He drew me on the moon so everyone would remember. In Japan I make mochi, and in China I make medicine!", "ja": "神さまは、みんながわすれないように、月にぼくの絵をかいた。日本ではおもちを、中国ではくすりをつくっているよ！"}], "w": ["I hopped down from the moon to meet you, [name].", "[name]、月からぴょんとおりて会いに来たよ。"], "music": "music/moonrabbit.mp3"}, "anansi": {"name": "Anansi", "f": {"s1": "anansi-s1.138673f3.webp", "b1": "anansi-b1.9a566201.webp", "s2": "anansi-s2.ead98d4a.webp", "b2": "anansi-b2.f8ecdf4e.webp", "s3": "anansi-s3.fe3c2b8d.webp", "b3": "anansi-b3.7bd4ce29.webp", "card": "anansi-card.29481706.webp", "bcard": "anansi-bcard.1e08afca.webp"}, "sc": [[[1.2, 60, 10], [1.05, 45, 60], [3.5, 33.2, 100]], [[1.6, 55.3, 0], [1.05, 52, 50], [3.5, 52.8, 50.0]], [[1.6, 50.0, 50.0], [1.05, 50, 45], [3, 72.5, 12.5]]], "fx": [["spark", "rgba(255,226,150,1)"], ["leaf", "#5aa84a"], ["firefly", "rgba(255,226,150,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Ghana", "en": "Long ago, all the stories in the world belonged to Nyame, the Sky God.", "ja": "むかし、世界中のお話は、空の神さまニャメのものだった。"}, {"yr": "", "en": "He said I could have them if I caught the python, the leopard, the hornets and the fairy. With clever tricks, I caught them all!", "ja": "ニシキヘビとヒョウとスズメバチと小人をつかまえたら、お話をくれるって。ちえを使って、ぜんぶつかまえたよ！"}, {"yr": "", "en": "Now every story is mine, and that is why they are called Anansesem: spider stories.", "ja": "だから今、お話はぜんぶぼくのもの。『アナンセセム』、クモのお話ってよばれているんだ。"}], "w": ["I have a new story to spin with you, [name].", "[name]、いっしょに新しいお話をつむごう。"], "music": "music/anansi.mp3"}, "maui": {"name": "Māui", "f": {"s1": "maui-s1.8d33fb33.webp", "b1": "maui-b1.257a1910.webp", "s2": "maui-s2.732a9380.webp", "b2": "maui-b2.d32ac7d6.webp", "s3": "maui-s3.5f7fb9d0.webp", "b3": "maui-b3.1fd9bcc9.webp", "card": "maui-card.ebb9d083.webp", "bcard": "maui-bcard.58afe16a.webp"}, "sc": [[[1.2, 10, 50], [1.05, 55, 60], [3, 57.5, 100]], [[1.6, 50.0, 100], [1.05, 50, 40], [2.4, 50.0, 0]], [[1.5, 50.0, 100], [1.05, 50, 40], [3, 100, 12.5]]], "fx": [["spray", "rgba(255,255,255,1)"], ["bubble", "rgba(255,255,255,1)"], ["spark", "rgba(255,226,150,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Polynesia", "en": "My brothers wouldn’t take me fishing, so I hid in the bottom of their canoe.", "ja": "お兄さんたちがつりにつれていってくれないから、カヌーのそこにかくれたんだ。"}, {"yr": "", "en": "With my magic hook I pulled up a fish so huge it became an island: Te Ika-a-Māui, the North Island of Aotearoa.", "ja": "まほうのつりばりで、島になるほど大きな魚をつりあげた。それがニュージーランドの北島だよ。"}, {"yr": "", "en": "I also slowed the sun so the days would be long enough for everyone. Look for my hook in the sky!", "ja": "みんなのために、太陽をゆっくりにもしたよ。空でぼくのつりばりをさがしてね！"}], "w": ["I paddled across the great ocean to meet you, [name].", "[name]、大きな海をこえて会いに来たよ。"], "music": "music/maui.mp3"}}, D = ALL[ID] || ALL.pegasus;
+var BASE = 'film/';
+var HOST = (function(){ try{ return parent.MR_FILM_HOST || null; }catch(e){ return null; } })();
+var REDUCE = Q.get('rm') === '1' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* fixed timings: every film is exactly 24.3 s */
+var T_DIVE = 1000, T_SCENE = 4600, T_TR = 2000, T_XF = 700, T_CARD = 3500;
+function nm(s){ return String(s).split('[name]').join(NAME || 'you'); }
+
+var cv = document.getElementById('cv'), cx = cv.getContext('2d'), cap = document.getElementById('cap');
+var DPR = Math.min(window.devicePixelRatio || 1, 2), FR = {x:0,y:0,w:0,h:0};
+function fit(){
+  var W = innerWidth, H = innerHeight, w, h;
+  if(W / H > 1.5){ h = H; w = H * 1.5; } else { w = W; h = W / 1.5; }
+  w = Math.round(w); h = Math.round(h);
+  FR = {x:Math.round((W - w) / 2), y:Math.round((H - h) / 2), w:w, h:h};
+  var below = (H - h) / 2 > 130;
+  if(below){ FR.y = Math.round(Math.max(0, (H - h) / 2 - 50)); }
+  cv.style.left = FR.x + 'px'; cv.style.top = FR.y + 'px'; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  var pw = Math.round(w * DPR), ph = Math.round(h * DPR), mx = 1400;
+  if(pw > mx){ ph = Math.round(ph * mx / pw); pw = mx; }
+  cv.width = pw; cv.height = ph;
+  cap.className = cap.className.replace(/\bover\b/g, '').trim();
+  if(below){ cap.style.top = (FR.y + h + 8) + 'px'; cap.style.bottom = 'auto'; }
+  else { cap.style.top = 'auto'; cap.style.bottom = (innerHeight - FR.y - h) + 'px'; cap.classList.add('over'); cap.style.left = FR.x + 'px'; cap.style.right = (innerWidth - FR.x - w) + 'px'; }
+  if(below){ cap.style.left = '0'; cap.style.right = '0'; }
+}
+fit(); addEventListener('resize', fit);
+
+/* images: tiny blurred copy first, real picture swaps in when it arrives */
+var IMG = {};
+function load(k, file, blur){
+  var o = {img:null, ok:false, blur:null};
+  var b = new Image(); b.onload = function(){ o.blur = b; }; b.src = BASE + blur;
+  var i = new Image(); i.decoding = 'async'; i.onload = function(){ o.img = i; o.ok = true; }; i.src = BASE + file;
+  IMG[k] = o; return o;
+}
+['s1','s2','s3'].forEach(function(k, n){ load(k, D.f[k], D.f['b' + (n + 1)]); });
+load('card', D.f.card, D.f.bcard);
+function ready(k){ return IMG[k] && IMG[k].ok; }
+
+/* two layers: A (showing) and B (coming in) */
+var A = null, B = null;
+function layer(k, p){ return {k:k, s:p[0], x:p[1], y:p[2], a:1}; }
+function drawL(L){
+  if(!L || L.a <= 0) return;
+  var o = IMG[L.k], im = o && (o.img || o.blur); if(!im) return;
+  var W = cv.width, H = cv.height, s = Math.max(W / im.width, H / im.height) * L.s;
+  var dw = im.width * s, dh = im.height * s;
+  var dx = (W - dw) * (L.x / 100), dy = (H - dh) * (L.y / 100);
+  cx.globalAlpha = L.a; cx.drawImage(im, dx, dy, dw, dh); cx.globalAlpha = 1;
+}
+
+/* living sparkle layer (off with Reduce Motion) */
+var PS = [], PK = null;
+function rnd(a, b){ return a + Math.random() * (b - a); }
+function spawn(kind, col, n){
+  PK = kind; PS = [];
+  if(REDUCE || !kind) return;
+  for(var i = 0; i < n; i++) PS.push(newP(kind, col, true));
+}
+function newP(kind, col, any){
+  var p = {k:kind, c:col, x:Math.random(), y:any ? Math.random() : 1.05, r:rnd(.002,.006), ph:Math.random() * 6.28, vx:rnd(-.01,.01), vy:-rnd(.01,.04)};
+  if(kind === 'rain'){ p.vy = rnd(.6,.9); p.vx = -.08; p.y = any ? Math.random() : -.05; p.r = rnd(.015,.03); }
+  if(kind === 'petal' || kind === 'leaf' || kind === 'snow'){ p.vy = rnd(.03,.07); p.vx = rnd(-.03,.03); p.y = any ? Math.random() : -.05; p.r = kind === 'snow' ? rnd(.002,.005) : rnd(.005,.009); }
+  if(kind === 'bubble'){ p.vy = -rnd(.04,.09); p.r = rnd(.004,.01); }
+  if(kind === 'ember'){ p.vy = -rnd(.05,.12); p.vx = rnd(-.02,.02); }
+  if(kind === 'firefly'){ p.vy = rnd(-.01,.01); p.vx = rnd(-.015,.015); }
+  if(kind === 'star' || kind === 'spray'){ p.vy = kind === 'spray' ? -rnd(.01,.03) : 0; p.vx = 0; }
+  return p;
+}
+function drawP(dt, t){
+  if(!PS.length) return;
+  var W = cv.width, H = cv.height;
+  for(var i = 0; i < PS.length; i++){
+    var p = PS[i]; p.x += p.vx * dt; p.y += p.vy * dt;
+    if(p.k === 'petal' || p.k === 'leaf' || p.k === 'snow') p.x += Math.sin(t / 900 + p.ph) * .0006;
+    if(p.k === 'firefly'){ p.x += Math.sin(t / 1300 + p.ph) * .0004; p.y += Math.cos(t / 1100 + p.ph) * .0004; }
+    if(p.y < -.08 || p.y > 1.08 || p.x < -.08 || p.x > 1.08) PS[i] = p = newP(p.k, p.c, false);
+    var X = p.x * W, Y = p.y * H, R = p.r * W, tw = .55 + .45 * Math.sin(t / 380 + p.ph);
+    cx.save();
+    if(p.k === 'rain'){ cx.strokeStyle = 'rgba(220,235,255,.45)'; cx.lineWidth = Math.max(1, W / 900); cx.beginPath(); cx.moveTo(X, Y); cx.lineTo(X + p.vx * R * 4, Y + R * 2); cx.stroke(); }
+    else if(p.k === 'petal' || p.k === 'leaf'){ cx.translate(X, Y); cx.rotate(t / 700 + p.ph); cx.fillStyle = p.c; cx.globalAlpha = .85; cx.beginPath(); cx.ellipse(0, 0, R, R * .55, 0, 0, 6.283); cx.fill(); }
+    else if(p.k === 'bubble'){ cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = Math.max(1, W / 1000); cx.beginPath(); cx.arc(X, Y, R, 0, 6.283); cx.stroke(); }
+    else { var g = cx.createRadialGradient(X, Y, 0, X, Y, R * 3); g.addColorStop(0, p.c); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.globalAlpha = (p.k === 'snow' ? .9 : tw); cx.globalCompositeOperation = p.k === 'snow' ? 'source-over' : 'lighter'; cx.fillStyle = g; cx.beginPath(); cx.arc(X, Y, R * 3, 0, 6.283); cx.fill(); }
+    cx.restore();
+  }
+}
+
+/* ending stars over the black card */
+var ENDST = [];
+for(var i = 0; i < 70; i++) ENDST.push({x:Math.random(), y:Math.random(), r:rnd(.0008,.002), ph:Math.random() * 6.28});
+var ENDA = 0;
+
+var last = performance.now(), RUN = true;
+function frame(t){
+  if(!RUN) return;
+  var dt = Math.min(.05, (t - last) / 1000); last = t;
+  tick(t);
+  cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height);
+  drawL(A); drawL(B);
+  if(ENDA > 0){ var W = cv.width, H = cv.height; cx.save(); cx.globalCompositeOperation = 'lighter';
+    ENDST.forEach(function(s){ cx.globalAlpha = ENDA * (.4 + .6 * Math.abs(Math.sin(t / 700 + s.ph))); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(s.x * W, s.y * H, s.r * W, 0, 6.283); cx.fill(); }); cx.restore(); }
+  drawP(dt, t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* tweens; a tap jumps the current step to its end */
+var TW = [], SKIP = 0;
+function ease(k){ return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
+function easeIn(k){ return k * k * k; }
+function easeOut(k){ return 1 - Math.pow(1 - k, 3); }
+function tw(o, to, ms, e){
+  return new Promise(function(done){
+    var from = {}; for(var k in to) from[k] = o[k];
+    TW.push({o:o, from:from, to:to, ms:Math.max(1, ms), t0:performance.now(), e:e || ease, done:done, sk:SKIP});
+  });
+}
+function tick(t){
+  for(var i = TW.length - 1; i >= 0; i--){
+    var w = TW[i], k = Math.min(1, (t - w.t0) / w.ms);
+    if(w.sk !== SKIP) k = 1;
+    var v = w.e(k); for(var p in w.to) w.o[p] = w.from[p] + (w.to[p] - w.from[p]) * v;
+    if(k >= 1){ TW.splice(i, 1); w.done(); }
+  }
+}
+function wait(ms){ var o = {v:0}; return tw(o, {v:1}, ms); }
+function pan(L, p, ms, e){ if(REDUCE) return wait(ms); return tw(L, {s:p[0], x:p[1], y:p[2]}, ms, e); }
+function both(a, b){ return Promise.all([a, b]); }
+
+function setCap(c, big){
+  cap.classList.remove('on');
+  setTimeout(function(){
+    cap.querySelector('.yr').textContent = c.yr || '';
+    cap.querySelector('.en').textContent = c.en || '';
+    cap.querySelector('.ja').textContent = c.ja || '';
+    cap.classList.toggle('big', !!big);
+    cap.classList.add('on');
+  }, 250);
+}
+
+/* music slot: assets/mr2/film/music/<id>.mp3 (silent until a song is added) */
+var MUS = null;
+function music(){
+  var ac = null; try{ ac = HOST && HOST.ac ? HOST.ac() : null; }catch(e){ ac = null; }
+  if(!ac || !D.music) return;
+  fetch(BASE + D.music).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(function(b){ return new Promise(function(ok, no){ ac.decodeAudioData(b, ok, no); }); })
+    .then(function(buf){ if(!RUN) return; var g = ac.createGain(), s = ac.createBufferSource(); s.buffer = buf; g.gain.value = 0; g.gain.linearRampToValueAtTime(.9, ac.currentTime + .8); s.connect(g); g.connect(ac.destination); s.start(); MUS = {s:s, g:g, ac:ac}; })
+    .catch(function(){});
+}
+function musicStop(){ if(!MUS) return; try{ var a = MUS.ac; MUS.g.gain.cancelScheduledValues(a.currentTime); MUS.g.gain.setValueAtTime(MUS.g.gain.value, a.currentTime); MUS.g.gain.linearRampToValueAtTime(0, a.currentTime + .6); MUS.s.stop(a.currentTime + .7); }catch(e){} MUS = null; }
+
+var CLOSED = false;
+function close(){
+  if(CLOSED) return; CLOSED = true; musicStop();
+  document.getElementById('veil').style.opacity = '1';
+  setTimeout(function(){ RUN = false; try{ if(HOST && HOST.close) HOST.close(); }catch(e){} }, 520);
+}
+document.getElementById('skip').addEventListener('click', function(e){ e.stopPropagation(); close(); });
+document.addEventListener('pointerup', function(e){ if(e.target.id === 'skip') return; SKIP++; });
+addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); else if(e.key === ' ' || e.key === 'ArrowRight') SKIP++; });
+
+function whenReady(k, ms){ return new Promise(function(ok){ var t0 = Date.now(); (function c(){ if(ready(k) || Date.now() - t0 > ms) ok(); else setTimeout(c, 60); })(); }); }
+
+async function play(){
+  await whenReady('card', 2500); await whenReady('s1', 2500);
+  music();
+  var S = D.sc;
+  /* dive: from the card into the first picture (1.0 s) */
+  A = layer('card', [1.0, 50, 50]); A.a = 1;
+  document.getElementById('veil').style.opacity = '0'; ENDA = 1;
+  var dz = pan(A, D.dive, T_DIVE, easeIn);
+  await wait(T_DIVE - 450);
+  B = layer('s1', S[0][0]); B.a = 0; spawn(D.fx[0][0], D.fx[0][1], 46);
+  await both(tw(B, {a:1}, 450), dz); ENDA = 0; A = B; B = null;
+  for(var i = 0; i < 3; i++){
+    if(CLOSED) return;
+    var c = D.cap[i];
+    setCap(c, false);
+    await pan(A, S[i][1], T_SCENE, ease);
+    /* transition (2.0 s): move into the next picture */
+    var nk = i < 2 ? 's' + (i + 2) : 'card', np = i < 2 ? S[i + 1][0] : D.cardIn;
+    var out = pan(A, S[i][2], T_TR, easeIn);
+    await wait(T_TR - T_XF);
+    cap.classList.remove('on');
+    B = layer(nk, np); B.a = 0;
+    if(i < 2) spawn(D.fx[i + 1][0], D.fx[i + 1][1], 46); else spawn(null);
+    await both(tw(B, {a:1}, T_XF), out);
+    if(i === 2) ENDA = 1;
+    A = B; B = null;
+  }
+  if(CLOSED) return;
+  /* the card, and the Mythical's words to her (3.5 s) */
+  setCap({yr:D.name, en:'\u201c' + nm(D.w[0]) + '\u201d', ja:nm(D.w[1])}, true);
+  await pan(A, [1.0, 50, 50], T_CARD, easeOut);
+  close();
+}
+play();
+window.MRFILM = {id:ID, T:T_DIVE + 3 * T_SCENE + 3 * T_TR + T_CARD};
+})();
+</script></body></html>
