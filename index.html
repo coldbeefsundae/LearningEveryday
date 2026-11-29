@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.167', errs = [], shown = false;
+  var V = '26.11.170', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -3183,7 +3183,7 @@ body[data-calm=on] .aursky i{opacity:.8}
 .mrjaf{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif}
 .mrwin{left:11.33%;top:20.05%;width:77.34%;height:54.56%;border-radius:6%;overflow:hidden;background:#03050c}
 .mrcart{position:absolute;left:0;top:50%;width:100%;aspect-ratio:3/4;transform:translateY(-50%)}
-.mrcart>*{position:absolute;inset:0;width:100%;height:100%}
+.mrcart>*{position:absolute;inset:0;width:100%;height:100%}.mrcart>canvas.mrfx{pointer-events:none;mix-blend-mode:screen}
 .mrsky{object-fit:cover}
 .mrneb{opacity:.74}.mrneb img{width:100%;height:100%;object-fit:cover;animation:mrBreathe 7s ease-in-out infinite}
 @keyframes mrBreathe{0%,100%{opacity:.82}50%{opacity:1}}
@@ -18832,7 +18832,7 @@ function mrPreview(id){
   o.innerHTML = '<iframe src="'+MR_PV+'?name='+encodeURIComponent(mrName())+'&m='+encodeURIComponent(id === 'moonrabbit' ? 'moonrabbitbg' : (id || 'pegasus'))+'&intro=1'+'&v='+encodeURIComponent(appVersion())+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="fullscreen; autoplay"></iframe><button class="btn small" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2" data-mr="pvx">✖ Close</button>';
   document.body.appendChild(o);
 }
-/* 26.11.167: the legend film (24.3 s, painted scenes) in its own page */
+/* 26.11.170: the legend film (24.3 s, painted scenes) in its own page */
 var MR_FILM = 'assets/mr2/film.html';
 function mrFilm(id){
   if(!MR_TX[id] || $('mrfilm')) return;
@@ -18840,11 +18840,13 @@ function mrFilm(id){
   var rm = (typeof HL_RM !== 'undefined' && HL_RM) || (state.ui && state.ui.calm) ? 1 : 0;
   window.MR_FILM_HOST = {
     ac: function(){ return state.mute ? null : audio(); },
-    close: function(){ var o = $('mrfilm'); if(o) o.remove(); }
+    close: function(){ var o = $('mrfilm'); if(o) o.remove(); var d = $('dflip'); if(d) d.style.visibility = ''; },
+    rect: function(){ var d = $('dflip'); return d ? d.getBoundingClientRect() : null; },
+    hide: function(b){ var d = $('dflip'); if(d) d.style.visibility = b ? 'hidden' : ''; }
   };
   var o = document.createElement('div'); o.id = 'mrfilm';
-  o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000';
-  o.innerHTML = '<iframe src="'+MR_FILM+'?m='+encodeURIComponent(id)+'&name='+encodeURIComponent(mrName())+'&rm='+rm+'&v='+encodeURIComponent(appVersion())+'" title="Legend film" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay"></iframe>';
+  o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:transparent';
+  o.innerHTML = '<iframe src="'+MR_FILM+'?m='+encodeURIComponent(id)+'&name='+encodeURIComponent(mrName())+'&rm='+rm+'&v='+encodeURIComponent(appVersion())+'" title="Legend film" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent" allowtransparency="true" allow="autoplay"></iframe>';
   document.body.appendChild(o);
 }
 document.addEventListener('click', function(e){
@@ -18906,7 +18908,8 @@ var MR_SAY = [['Te Ika-a-M\u0101ui','Teh Eeka ah Mow-ee'],['M\u0101ui','Mow-ee']
 function mrSayEN(s){ s = String(s); MR_SAY.forEach(function(p){ s = s.split(p[0]).join(p[1]); }); return sayEN(s); }
 function mrName(){ return (state.name && String(state.name).trim()) || 'star'; }
 function mrNm(s){ return String(s).split('[name]').join(mrName()); }
-function mrImg(id, kind){ return MR_A + (id === 'pegasus' ? kind : id + '-' + kind) + '.webp'; }
+var MR_V2 = {'kitsune-creature':1, 'moonrabbit-creature':1};   /* 26.11.170: repainted (anatomy fixes), new names so old copies can't stick */
+function mrImg(id, kind){ var n = id === 'pegasus' ? kind : id + '-' + kind; return MR_A + n + (MR_V2[n] ? '2' : '') + '.webp'; }
 function mrHexA(c, a){ var n = parseInt(c.slice(1), 16); return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')'; }
 /* 26.11.158: the whole picture (nebula, creature, stars) shrinks together, so the nebula and the creature still match */
 var MR_SC = {dragon:.8, genie:.8, quetzalcoatl:.8, moonrabbit:.8};
@@ -18926,7 +18929,7 @@ function mrFrontHTML(id){
   if(id === 'moonrabbit') h += '<img class="mrmoon" src="'+MR_A+'moon.webp" alt="" draggable="false">';
   h += '<div class="mrneb"><img src="'+mrImg(id,'nebula')+'" alt="" draggable="false"></div>';
   h += '<div class="mrfg"><div class="mrglows">'+glows+'</div><img class="mrcre" src="'+mrImg(id,'creature')+'" alt="" draggable="false"><svg class="mrlines" viewBox="0 0 300 400" preserveAspectRatio="none">'+lines+'</svg><div class="mrstars">'+stars+'</div></div>';
-  h += '<div class="mrsheen"></div></div></div>';
+  h += '<canvas class="mrfx" aria-hidden="true"></canvas><div class="mrsheen"></div></div></div>';
   h += '<img class="mrframe" src="'+MR_A+'frame.webp" alt="" draggable="false">';
   for(var f = 0; f < 4; f++) h += '<img class="mrfoil" src="'+MR_A+'foil'+f+'.webp" alt="" draggable="false">';
   h += '<div class="mrbadge mrserif">MR</div>';
@@ -19008,7 +19011,86 @@ function mrLoop(){
   });
   requestAnimationFrame(mrLoop);
 }
-function mrStart(){ if(!MRL.run){ MRL.run = true; requestAnimationFrame(mrLoop); } }
+function mrStart(){ if(!MRL.run){ MRL.run = true; requestAnimationFrame(mrLoop); } mrFxStart(); }
+/* 26.11.170: living effects on each Mythical's card (card page only; off with Reduce Motion / Calm) */
+var MRFX = {run:false, last:0, list:[]};
+var MRFX_K = {
+  pegasus:{k:'feather', n:16, c:'255,255,255'},
+  dragon:{k:'rain', n:42, c:'200,230,255'},
+  kitsune:{k:'foxfire', n:7, c:'150,210,255'},
+  dokkaebi:{k:'foxfire', n:6, c:'90,160,255'},
+  genie:{k:'smoke', n:14, c:'200,160,255'},
+  quetzalcoatl:{k:'swirl', n:20, c:'120,230,160'},
+  boto:{k:'bubble', n:16, c:'210,240,255'},
+  raven:{k:'fall', n:22, c:'255,236,180'},
+  moonrabbit:{k:'dust', n:20, c:'255,240,200'},
+  anansi:{k:'dew', n:18, c:'255,255,240'},
+  maui:{k:'rays', n:14, c:'255,210,130'}
+};
+function mrFxOff(){ return (typeof HL_RM !== 'undefined' && HL_RM) || !!(state.ui && state.ui.calm); }
+function mrFxStart(){ if(MRFX.run || mrFxOff()) return; MRFX.run = true; MRFX.last = performance.now(); requestAnimationFrame(mrFxLoop); }
+function mrFxNew(f, any){
+  var R = Math.random, p = {x:R(), y:any ? R() : 1.05, ph:R()*6.283, r:.006 + R()*.012, vx:0, vy:-.03, a:0};
+  switch(f.k){
+    case 'feather': p.y = any ? R() : -.05; p.vy = .025 + R()*.03; p.vx = -.01 + R()*.02; p.r = .012 + R()*.012; break;
+    case 'rain': p.y = any ? R() : -.08; p.vy = .55 + R()*.35; p.vx = -.06; p.r = .03 + R()*.04; break;
+    case 'foxfire': p.x = .12 + R()*.76; p.y = .2 + R()*.7; p.vy = 0; p.r = .025 + R()*.02; break;
+    case 'smoke': p.x = .35 + R()*.3; p.vy = -.05 - R()*.05; p.r = .05 + R()*.05; break;
+    case 'swirl': p.ang = R()*6.283; p.rad = .15 + R()*.3; p.vy = 0; break;
+    case 'bubble': p.vy = -.05 - R()*.07; p.r = .006 + R()*.014; break;
+    case 'fall': p.y = any ? R() : -.05; p.vy = .03 + R()*.05; p.r = .004 + R()*.006; break;
+    case 'dust': p.vy = -.015 - R()*.025; p.vx = -.008 + R()*.016; p.r = .004 + R()*.008; break;
+    case 'dew': p.vy = 0; p.r = .006 + R()*.008; break;
+    case 'rays': p.ang = -1.9 + R()*1.3; p.w = .05 + R()*.08; p.vy = 0; break;
+  }
+  return p;
+}
+function mrFxLoop(t){
+  var cs = document.querySelectorAll('.dflip .mrfx');
+  if(!cs.length || mrFxOff()){ MRFX.run = false; cs.forEach(function(c){ var x = c.getContext('2d'); x && x.clearRect(0, 0, c.width, c.height); }); return; }
+  var dt = Math.min(.05, (t - MRFX.last)/1000); MRFX.last = t;
+  var lv = .45 + .55*Math.min(1, MRL.t*1.4);   /* gentle when resting, full when she touches the card */
+  cs.forEach(function(c){
+    var fr = c.closest('.mrfront'), id = fr && fr.getAttribute('data-mrid'), f = MRFX_K[id]; if(!f) return;
+    var w = c.clientWidth, h = c.clientHeight; if(!w || !h) return;
+    var W = Math.round(Math.min(w, 420)), H = Math.round(W*h/w);
+    if(c.width !== W || c.height !== H){ c.width = W; c.height = H; c._p = null; }
+    if(!c._p || c._id !== id){ c._id = id; c._p = []; for(var i = 0; i < f.n; i++) c._p.push(mrFxNew(f, true)); }
+    var x = c.getContext('2d'); x.clearRect(0, 0, W, H);
+    x.globalCompositeOperation = 'lighter';
+    var col = f.c, P = c._p;
+    if(f.k === 'rays'){   /* Maui: slow sun rays from the top corner */
+      var ox = W*.92, oy = -H*.04;
+      for(var i = 0; i < P.length; i++){ var p = P[i], a = p.ang + Math.sin(t/4000 + p.ph)*.06, al = (.05 + .05*Math.sin(t/1500 + p.ph))*lv;
+        x.fillStyle = 'rgba('+col+','+al.toFixed(3)+')';
+        x.beginPath(); x.moveTo(ox, oy); x.lineTo(ox + Math.cos(a - p.w)*H*1.4, oy - Math.sin(a - p.w)*H*1.4); x.lineTo(ox + Math.cos(a + p.w)*H*1.4, oy - Math.sin(a + p.w)*H*1.4); x.closePath(); x.fill(); }
+      x.globalCompositeOperation = 'source-over'; return;
+    }
+    for(var i = 0; i < P.length; i++){
+      var p = P[i];
+      p.a = Math.min(1, p.a + dt*.8);
+      if(f.k === 'swirl'){ p.ang += dt*(.25 + p.r*8); p.x = .5 + Math.cos(p.ang)*p.rad*.9; p.y = .5 + Math.sin(p.ang)*p.rad*1.1; }
+      else { p.x += p.vx*dt; p.y += p.vy*dt; }
+      if(f.k === 'feather' || f.k === 'fall') p.x += Math.sin(t/1100 + p.ph)*.0008;
+      if(f.k === 'smoke'){ p.x += Math.sin(t/1400 + p.ph)*.0012; p.r += dt*.02; }
+      if(f.k === 'bubble') p.x += Math.sin(t/600 + p.ph)*.0006;
+      if(f.k === 'foxfire'){ p.x += Math.sin(t/1700 + p.ph)*.0007; p.y += Math.cos(t/1300 + p.ph)*.0007; }
+      if(p.y < -.1 || p.y > 1.1 || p.x < -.1 || p.x > 1.1 || (f.k === 'smoke' && p.y < .25)){ P[i] = mrFxNew(f, false); continue; }
+      var X = p.x*W, Y = p.y*H, Rr = p.r*W, tw = .55 + .45*Math.sin(t/420 + p.ph), al = p.a*lv;
+      if(f.k === 'rain'){ x.strokeStyle = 'rgba('+col+','+(.35*al).toFixed(3)+')'; x.lineWidth = 1; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + p.vx*Rr*6, Y + Rr*2.2); x.stroke(); continue; }
+      if(f.k === 'bubble'){ x.strokeStyle = 'rgba('+col+','+(.55*al).toFixed(3)+')'; x.lineWidth = 1; x.beginPath(); x.arc(X, Y, Rr, 0, 6.283); x.stroke(); continue; }
+      if(f.k === 'feather'){ x.save(); x.translate(X, Y); x.rotate(Math.sin(t/900 + p.ph)*.8); x.fillStyle = 'rgba('+col+','+(.5*al).toFixed(3)+')'; x.beginPath(); x.ellipse(0, 0, Rr, Rr*.32, 0, 0, 6.283); x.fill(); x.restore(); continue; }
+      var a2 = f.k === 'smoke' ? .18*(1 - Math.max(0, (.95 - p.y))/.7) : f.k === 'foxfire' ? .55 + .3*Math.sin(t/180 + p.ph*3) : f.k === 'dew' ? Math.pow(Math.max(0, Math.sin(t/900 + p.ph*2)), 6) : tw*.8;
+      var g = x.createRadialGradient(X, Y, 0, X, Y, Rr*(f.k === 'smoke' ? 1 : 2.4));
+      g.addColorStop(0, 'rgba('+(f.k === 'foxfire' ? '235,250,255' : col)+','+(Math.max(0, a2)*al).toFixed(3)+')');
+      g.addColorStop(.35, 'rgba('+col+','+(Math.max(0, a2)*al*.55).toFixed(3)+')');
+      g.addColorStop(1, 'rgba('+col+',0)');
+      x.fillStyle = g; x.beginPath(); x.arc(X, Y, Rr*(f.k === 'smoke' ? 1 : 2.4), 0, 6.283); x.fill();
+    }
+    x.globalCompositeOperation = 'source-over';
+  });
+  requestAnimationFrame(mrFxLoop);
+}
 function mrTagHTML(id){ var X = MR_D[id], T = MR_TX[id]; return '<span class="tag rr r-MR">MR</span><button class="tag say" data-mrsay="reg:'+id+'">'+esc(T.reg)+' 🔊</button><span class="tag">'+esc(T.sky)+'</span><span class="tag">Mythical</span>'; }
 /* the card's own page (like every other card) */
 var MRV = {from:null, scroll:0};
