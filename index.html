@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.166', errs = [], shown = false;
+  var V = '26.11.167', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -18832,12 +18832,28 @@ function mrPreview(id){
   o.innerHTML = '<iframe src="'+MR_PV+'?name='+encodeURIComponent(mrName())+'&m='+encodeURIComponent(id === 'moonrabbit' ? 'moonrabbitbg' : (id || 'pegasus'))+'&intro=1'+'&v='+encodeURIComponent(appVersion())+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="fullscreen; autoplay"></iframe><button class="btn small" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2" data-mr="pvx">✖ Close</button>';
   document.body.appendChild(o);
 }
+/* 26.11.167: the legend film (24.3 s, painted scenes) in its own page */
+var MR_FILM = 'assets/mr2/film.html';
+function mrFilm(id){
+  if(!MR_TX[id] || $('mrfilm')) return;
+  stopSpeak();
+  var rm = (typeof HL_RM !== 'undefined' && HL_RM) || (state.ui && state.ui.calm) ? 1 : 0;
+  window.MR_FILM_HOST = {
+    ac: function(){ return state.mute ? null : audio(); },
+    close: function(){ var o = $('mrfilm'); if(o) o.remove(); }
+  };
+  var o = document.createElement('div'); o.id = 'mrfilm';
+  o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000';
+  o.innerHTML = '<iframe src="'+MR_FILM+'?m='+encodeURIComponent(id)+'&name='+encodeURIComponent(mrName())+'&rm='+rm+'&v='+encodeURIComponent(appVersion())+'" title="Legend film" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay"></iframe>';
+  document.body.appendChild(o);
+}
 document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('[data-mr]'); if(!b) return;
   e.preventDefault(); e.stopPropagation();
   var p = b.getAttribute('data-mr').split(':'), m = mrSt(), a = p[0], v = p.slice(1).join(':');
   if(a === 'pvx'){ var o = $('mrpv'); if(o) o.remove(); return; }
   if(a === 'pv'){ mrPreview(v); return; }
+  if(a === 'lg'){ mrFilm(v); return; }
   if(a === 'mcards'){ var ps0 = parScroller(); MRV.mscroll = ps0 ? ps0.scrollTop : 0; mrCardsPage(); return; }
   if(a === 'mcard'){ var ps1 = parScroller(); MRV.scroll = ps1 ? ps1.scrollTop : 0; mrDetail(v, {wake:true, from:'cards'}); return; }
   if(a === 'mback'){ stopSpeak(); mrCardsPage(MRV.scroll); return; }
@@ -19012,7 +19028,7 @@ function mrDetail(id, o){
   h += '<div class="story say mrwords" data-mrsay="w:'+id+'">\u201c'+esc(mrNm(T.w[0]))+'\u201d <span class="spk">🔊</span><div class="mrja">'+esc(mrNm(T.w[1]))+'</div></div>';
   h += '<div class="qlabel" style="margin-top:12px">📜 The legend</div>';
   T.l.forEach(function(p, i){ h += '<div class="story say mrleg" data-mrsay="l'+i+':'+id+'">'+esc(p[0])+' <span class="spk">🔊</span><div class="mrja">'+esc(p[1])+'</div></div>'; });
-  h += '<div class="row" style="margin:10px 0 4px">'+(o.from ? '<button class="btn" type="button" data-mr="pv:'+id+'">▶ Watch the awakening</button>' : '')+'<button class="btn llwatch" type="button" disabled title="Arrives in a later build">▶ Watch the legend · soon</button></div>';
+  h += '<div class="row" style="margin:10px 0 4px">'+(o.from ? '<button class="btn" type="button" data-mr="pv:'+id+'">▶ Watch the awakening</button>' : '')+'<button class="btn llwatch" type="button" data-mr="lg:'+id+'">▶ Watch the legend</button></div>';
   h += '<div class="row" style="margin-top:14px"><button class="btn good" data-mrsay="all:'+id+'">🔊 Read it all</button><button class="btn small" data-mrsay="stop:'+id+'">⏹ Stop</button></div><div class="hint" style="margin-top:8px">Tip: tap any part with 🔊 to hear just that part.</div>';
   if(o.from) h += '<div class="hint" style="margin-top:6px">Japanese is a draft until Mom checks it.</div>';
   h += '</div></div>';
