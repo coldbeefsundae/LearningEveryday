@@ -257,17 +257,48 @@ function setCap(c, big){
   }, 250);
 }
 
-/* music slot: assets/mr2/film/music/<id>.mp3 (silent until a song is added) */
-var MUS = null;
+/* 26.11.176: the Mythicals' own songs live with the other music in assets/music/ (names are case-sensitive on GitHub).
+   Timing matches the Living Legendary cards: 1.5 s fade in, 1.5 s crossfade if a song is shorter than the film,
+   1.5 s fade out as the card flies home, 0.5 s fade out if she closes early. Silent if a file is missing or muted. */
+var MUSF = {pegasus:'mr_Pegasus.be4ad412', dragon:'mr_dragon.b9a2c051', kitsune:'mr_Kitsune.beaee3ee', dokkaebi:'mr_Dokkaebi.1d040f01',
+  genie:'mr_genie.fbc86d70', quetzalcoatl:'mr_Quetzlcoatl.7dd01cc9', boto:'mr_Boto.a45dcf98', raven:'mr_Raven.350ffe50',
+  moonrabbit:'mr_rabbit.1284ed35', anansi:'mr_anansi.a02e183a', maui:'mr_Maui.c3019ceb'};
+var MUS = null, MUSB = null, MUSW = [];
+(function(){   /* fetch and decode while the pictures load, so the song is ready when the film starts */
+  var ac = null; try{ ac = HOST && HOST.ac ? HOST.ac() : null; }catch(e){ ac = null; }
+  if(!ac || !MUSF[ID]) return;
+  fetch('../music/' + MUSF[ID] + '.mp3').then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(function(b){ return new Promise(function(ok, no){ ac.decodeAudioData(b, ok, no); }); })
+    .then(function(buf){ MUSB = buf; MUSW.forEach(function(f){ f(); }); MUSW = []; })
+    .catch(function(){});
+})();
 function music(){
   var ac = null; try{ ac = HOST && HOST.ac ? HOST.ac() : null; }catch(e){ ac = null; }
-  if(!ac || !D.music) return;
-  fetch(BASE + D.music).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
-    .then(function(b){ return new Promise(function(ok, no){ ac.decodeAudioData(b, ok, no); }); })
-    .then(function(buf){ if(!RUN) return; var g = ac.createGain(), s = ac.createBufferSource(); s.buffer = buf; g.gain.value = 0; g.gain.linearRampToValueAtTime(.9, ac.currentTime + .8); s.connect(g); g.connect(ac.destination); s.start(); MUS = {s:s, g:g, ac:ac}; })
-    .catch(function(){});
+  if(!ac || !MUSF[ID]) return;
+  function go(){
+    if(!RUN || CLOSED || MUS) return;
+    var buf = MUSB, XF = 1.5, need = 27.3 + 2, t = ac.currentTime + .05, M = ac.createGain(), src = [];
+    M.gain.value = .9; M.connect(ac.destination);
+    var at = t, n = 0;
+    while(n < 6){
+      var s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.connect(g); g.connect(M);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + XF);
+      var more = (at - t) + buf.duration < need && buf.duration > XF*3;
+      if(more){ g.gain.setValueAtTime(1, at + buf.duration - XF); g.gain.linearRampToValueAtTime(0, at + buf.duration); }
+      s.start(at); src.push(s); n++;
+      if(!more) break;
+      at += buf.duration - XF;
+    }
+    MUS = {src:src, g:M, ac:ac};
+  }
+  if(MUSB) go(); else MUSW.push(go);
 }
-function musicStop(){ if(!MUS) return; try{ var a = MUS.ac; MUS.g.gain.cancelScheduledValues(a.currentTime); MUS.g.gain.setValueAtTime(MUS.g.gain.value, a.currentTime); MUS.g.gain.linearRampToValueAtTime(0, a.currentTime + .6); MUS.s.stop(a.currentTime + .7); }catch(e){} MUS = null; }
+function musicStop(sec){
+  MUSW = []; if(!MUS) return; var fd = sec || .5;
+  try{ var a = MUS.ac, now = a.currentTime; MUS.g.gain.cancelScheduledValues(now); MUS.g.gain.setValueAtTime(MUS.g.gain.value, now); MUS.g.gain.linearRampToValueAtTime(0, now + fd);
+    MUS.src.forEach(function(s){ try{ s.stop(now + fd + .05); }catch(e){} }); }catch(e){}
+  MUS = null;
+}
 
 var CLOSED = false, dStopG = null;
 
@@ -386,6 +417,7 @@ async function play(){
   /* where the card sits on screen right now */
   var cr = cv.getBoundingClientRect(), chh = cr.height*.84, cww = chh*ASP;
   var RS = {x:cr.left + (cr.width - cww)/2, y:cr.top + (cr.height - chh)/2, w:cww, h:chh}, RH = hostRect();
+  musicStop(1.5);   /* fades over the flight home and the tink */
   flyDraw(RS, 'front', 1); cv.style.opacity = '0'; cap.classList.remove('on'); PS = []; veil.style.transition = 'opacity .7s'; veil.style.opacity = '0';
   noise(0, .7, .1, 'bandpass', 1800, 400, 1.2, .2);
   await anim(800, function(k){ flyDraw(lerpR(RS, RH, ease(k)), 'front', 1); });
