@@ -284,7 +284,8 @@ var DEBUG=qs.has('debug'),SPEED=Math.max(1,+qs.get('speed')||1),START_ACT=+qs.ge
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var MID=(GM&&GM!=='pegasus'&&typeof GX!=='undefined'&&GX)?(GM==='moonrabbitbg'?'moonrabbit':GM):'pegasus';   /* 26.11.166: which Mythical this intro is for */
 var SEEN_KEY=MID==='pegasus'?'sqMythPegasusSeen':'sqMythSeen_'+MID;
-Q('nameNote').textContent='Name used: '+NAME+'  (demo: add ?name=… to the link)';
+var HER=qs.has('her');if(HER){SEEN_KEY='sqMythHer_'+MID;try{document.getElementById('reset').style.display='none'}catch(e){}}   /* 26.11.173: her real awakening: own first-viewing key, no demo reset */
+Q('nameNote').textContent='Name used: '+NAME+'  (demo: add ?name=… to the link)';if(HER)Q('nameNote').style.display='none';
 
 /* ================= timing helpers (support fast-forward + skip) ================= */
 var curAct=0,ffUntil=0,pend=[];
