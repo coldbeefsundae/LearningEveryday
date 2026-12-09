@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.176', errs = [], shown = false;
+  var V = '26.11.178', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -3292,6 +3292,41 @@ body[data-calm=on] .mrglow,body[data-calm=on] .mrtr-card{animation:none}
 .mbico{font-size:34px;line-height:1}
 .mbsub{margin-top:2px;line-height:1.4}
 .mbbtns{margin-top:10px;gap:8px;flex-wrap:wrap}
+
+/* 26.11.178: one MR look everywhere: midnight indigo + antique gold (LL is black + gold, SSSR is solid gold) */
+:root{--mr-ink:#0b1030;--mr-ind:#1c2656;--mr-gold:#d9b25f;--mr-gold2:#f3dfa6}
+.rc.r-MR,.r-MR{background:linear-gradient(135deg,var(--mr-ind),var(--mr-ink))!important;color:var(--mr-gold2)!important;box-shadow:inset 0 0 0 1.5px var(--mr-gold),0 0 8px rgba(120,140,255,.35)!important;border-color:var(--mr-gold)!important}
+.fchip.fchip-mr{background:linear-gradient(135deg,var(--mr-ind),var(--mr-ink));color:var(--mr-gold2);border-color:var(--mr-gold)}
+.fchip.fchip-mr.on{box-shadow:0 0 0 2px var(--mr-gold),0 0 12px rgba(255,214,120,.5)}
+.rgroup-mr{display:flex;align-items:center;gap:8px;color:var(--mr-ind)}
+.rgroup-mr small{opacity:.7}
+.mrmore{margin-left:auto;border:0;background:none;color:#6b5a2a;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.mrtbox{position:relative}
+.mrt{position:relative;aspect-ratio:2/3;border-radius:7%/4.7%;overflow:hidden;background:radial-gradient(120% 80% at 50% 30%,var(--mr-ind),var(--mr-ink));box-shadow:0 0 0 1.5px var(--mr-gold),0 3px 10px rgba(11,16,48,.45),0 0 14px rgba(120,140,255,.25)}
+.mrt img{width:100%;height:100%;object-fit:cover;display:block}
+.mrt-tag{position:absolute;left:6%;top:4%;font-size:10px;font-weight:900;letter-spacing:.06em;padding:1px 6px;border-radius:99px;background:rgba(11,16,48,.75);color:var(--mr-gold2);box-shadow:inset 0 0 0 1px var(--mr-gold)}
+.mrt-lock{box-shadow:0 0 0 1px rgba(217,178,95,.45),0 3px 10px rgba(11,16,48,.35)}
+.mrt-st{position:absolute;inset:0;width:100%;height:100%}
+.mrt-st line{stroke:rgba(243,223,166,.22);stroke-width:.6}
+.mrt-st circle{fill:rgba(255,246,220,.45)}
+.mrt-fin{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:rgba(243,223,166,.55)}
+.mrt-fin b{position:absolute;font-size:16px;margin-left:4px}
+.mrpagehead{margin:4px 0 10px}
+.mrban{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:10px 14px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;background:linear-gradient(135deg,var(--mr-ind),var(--mr-ink));color:#fff6dc;box-shadow:inset 0 0 0 1.5px var(--mr-gold),0 4px 14px rgba(11,16,48,.3)}
+.mrban img{width:40px;height:40px;object-fit:contain}
+.mrban span{flex:1;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.3}
+.mrban>b{font-size:22px;color:var(--mr-gold)}
+.mrban-go{animation:mrGlow 2.2s ease-in-out infinite}
+.navbtn .dot.mrdot{background:var(--mr-ink);border-color:var(--mr-gold)}
+.mrhp{border-color:var(--mr-gold)!important}
+.mrvol{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.mrvrow{display:flex;align-items:center;gap:6px}
+.mrvn{flex:1;min-width:0}
+.mrvv{min-width:3em;text-align:center}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.mbhint{margin-top:6px}
+@media (prefers-reduced-motion:reduce){.mrban-go{animation:none}}
+body[data-calm=on] .mrban-go{animation:none}
 </style>
 </head>
 <body data-theme="grape" data-skin="hybrid">
@@ -6102,6 +6137,7 @@ function hlFlipBind(el){
 }
 /* 26.11.78: Text size zooms the page. Measured screen pixels are divided by this before placing things inside the page. */
 function tsZoom(){ var t = document.body && document.body.getAttribute('data-ts'); return t === 'L' ? 1.12 : t === 'S' ? .92 : 1; }
+function cardBigFitMR(f){ return f && f.classList && (f.classList.contains('mrflip') || !!f.querySelector('.mrc')); }
 function cardBigFit(){
   /* 26.11.33: the whole card always fits on screen. Sideways (landscape) the card gets the full
      screen height and the Flip button sits beside it; upright it sits under the card. */
@@ -6113,8 +6149,9 @@ function cardBigFit(){
   var br = bar ? bar.getBoundingClientRect() : null, bw = br ? br.width/z : 0, bh = br ? br.height/z : 0;
   var availW = W - px(cs.paddingLeft) - px(cs.paddingRight) - (land && bar ? bw + gap : 0);
   var availH = H - px(cs.paddingTop) - px(cs.paddingBottom) - (!land && bar ? bh + gap : 0);
-  var k = Math.min(availW/250, availH/350) * .95;   /* 26.11.41: a little room, because the tilted card's near edge grows a few percent */
-  var dpr = window.devicePixelRatio || 1; k = Math.min(k, 1700/(350*dpr*z));   /* 26.11.94: all cards stop at ~1700 screen pixels tall (was LL only in 26.11.90). Card art is ~1008 px tall, so bigger only blurred it and used more memory */   /* 26.11.84: keep the card under ~2400 screen pixels tall so big tablets don't run out of graphics memory */
+  var cH = cardBigFitMR(f) ? 375 : 350;   /* 26.11.178: Mythicals are 2:3, a little taller */
+  var k = Math.min(availW/250, availH/cH) * .95;   /* 26.11.41: a little room, because the tilted card's near edge grows a few percent */
+  var dpr = window.devicePixelRatio || 1; k = Math.min(k, 1700/(cH*dpr*z));   /* 26.11.94: all cards stop at ~1700 screen pixels tall (was LL only in 26.11.90). Card art is ~1008 px tall, so bigger only blurred it and used more memory */   /* 26.11.84: keep the card under ~2400 screen pixels tall so big tablets don't run out of graphics memory */
   o.style.setProperty('--bs', Math.max(.5, k).toFixed(3));
 }
 function cardBigOpen(){
@@ -6945,10 +6982,10 @@ function mbHTML(){
   var h = '<div class="panel mbpanel" id="mbpanel"><div class="mbhead"><span class="mbico">🎧</span><div><b>Music break</b>';
   if(mbRunning()){
     h += '<div class="mbsub">Enjoy your music! <b id="mbLeft">'+mmss(I.s.end - Date.now())+'</b> left</div></div></div>';
-    h += '<div class="row mbbtns"><button class="btn primary" data-mb="open">🎵 Back to YouTube Music</button><button class="btn small" data-mb="stop">⏹ I\u2019m done</button></div>';
+    h += '<div class="row mbbtns"><a class="btn primary" href="'+mbAppHref()+'" data-mb="open">🎵 Back to YouTube Music</a><button class="btn small" data-mb="stop">⏹ I\u2019m done</button></div><div class="hint mbhint">If YouTube Music doesn\u2019t open, open it from the home screen. Your timer is running.</div>';
   } else if(I.ready > 0){
     h += '<div class="mbsub">You earned '+(I.ready === 1 ? 'a' : I.ready)+' '+c.min+'-minute music break'+(I.ready === 1 ? '' : 's')+'! Take '+(I.ready === 1 ? 'it' : 'one')+' whenever you like.</div></div></div>';
-    h += '<div class="row mbbtns"><button class="btn primary mbgo" data-mb="start">▶ Start my music break</button></div>';
+    h += '<div class="row mbbtns"><a class="btn primary mbgo" href="'+mbAppHref()+'" data-mb="start">▶ Start my music break</a></div>';
   } else if(I.left.length){
     var nm = I.left.map(function(t){ return t.kq ? kqName() : t.name; });
     h += '<div class="mbsub">'+(c.mode === 'all' ? 'Finish ' : 'Finish one of these big quests: ')+'<b>'+esc(nm.join(c.mode === 'all' ? ', ' : ' · '))+'</b>'+(c.mode === 'all' ? ' to unlock a '+c.min+'-minute music break.' : ', then you can take a '+c.min+'-minute music break.')+'</div></div></div>';
@@ -6977,14 +7014,19 @@ function mbOpenApp(){
 }
 document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('[data-mb]'); if(!b) return;
-  e.preventDefault(); e.stopPropagation();
+  e.stopPropagation();
   var a = b.getAttribute('data-mb'), c = mbCfg();
+  /* 26.11.178: start/open are real links: the tap itself opens YouTube Music; we only start the timer and
+     redraw a moment later, so the link is still there when Android follows it */
   if(a === 'start'){
-    var I = mbInfo(); if(I.ready <= 0 || mbRunning()) return;
+    var I = mbInfo(); if(I.ready <= 0 || mbRunning()){ e.preventDefault(); return; }
     I.s.used++; I.s.end = Date.now() + c.min*60000; I.s.noted = false; save();
-    mbWatch(); renderHome(); mbOpenApp(); return;
+    try{ if(Music.on) musicStop(); }catch(_){}
+    if(!/Android/i.test(navigator.userAgent)){ e.preventDefault(); window.open('https://music.youtube.com/', '_blank'); }
+    mbWatch(); setTimeout(function(){ if(tab === 'home') renderHome(); }, 600); return;
   }
-  if(a === 'open'){ mbOpenApp(); return; }
+  if(a === 'open'){ try{ if(Music.on) musicStop(); }catch(_){} if(!/Android/i.test(navigator.userAgent)){ e.preventDefault(); window.open('https://music.youtube.com/', '_blank'); } return; }
+  e.preventDefault();
   if(a === 'stop'){ var s = mbDay(); s.end = 0; s.noted = true; save(); renderHome(); try{ musicSync(); }catch(_){} return; }
   /* Parent */
   if(a === 'on') c.on = !c.on;
@@ -7187,13 +7229,15 @@ function renderCards(){
     var have = BY_RAR[k].filter(function(c){ return state.cards[c.id]; }).length;
     rc += '<span class="rc r-'+k+'">'+k+' '+have+'/'+BY_RAR[k].length+'</span>';
   });
+  var mrOn = false; try{ mrOn = !!mrSt().live; }catch(_){}
+  if(mrOn) rc = '<span class="rc r-MR">MR '+mrAwakeN()+'/12</span>' + rc;   /* 26.11.178: Mythicals are the top rarity */
   var left = Math.max(1, PITY_LIMIT - state.pity);
   var h = '<div class="chead">';
   h += '<div class="panel"><div class="qlabel">My Collection</div><h2 style="font-size:26px;font-weight:900;margin-top:4px">History Heroes</h2><div class="bigprog"><i style="width:'+pct+'%"></i></div><b style="font-size:18px">'+owned+' / '+total+'</b> <span class="hint">cards found ('+pct+'%)</span><div class="rarchips">'+rc+'</div></div>';
   h += '<div class="panel packpanel"><div class="packart packmini">'+packArtSVG()+'</div><div><h3>'+state.packs+' Card Pack'+(state.packs===1?'':'s')+'</h3><p>Each pack has '+CARDS_PER_PACK+' history cards. Get packs by finishing all your quests and by solving the Bonus Challenge!</p><div class="links"><button class="btn-light" data-act="openpack"'+(state.packs<1?' disabled':'')+'>🎴 Open a pack</button><button class="linkbtn" data-act="rates">Pull rates</button></div><p style="margin-top:8px;font-size:12px">'+(packCap()>0 ? (packsLeftToday()>0 ? '📅 Packs left to open today: <b>'+packsLeftToday()+'</b> of '+packCap() : '🌙 Done for today! Saved packs open tomorrow.') : '')+'</p><p style="margin-top:4px;font-size:12px">Lucky guarantee: an S or SSR card within '+left+' pack'+(left===1?'':'s')+'.</p></div></div>';
   h += '</div>';
 
-  try{ h += mrHerPanel(); }catch(_){}   /* 26.11.173 */
+  try{ if(cardFilter.rar !== 'MR') h += mrBannerHTML(); }catch(_){}   /* 26.11.178: slim, only when there's something to do */
   h += promoMetersHTML();
   h += '<div class="row" style="margin:0 0 10px"><button class="btn" data-gl="book">🎴 My character cards</button></div>';
   var zoom = state.cardZoom || 'L';
@@ -7214,10 +7258,13 @@ function renderCards(){
     h += '<button class="fchip'+(cardFilter.region===r?' on':'')+'" data-region="'+r+'">'+REGIONS[r].flag+' '+REGIONS[r].name+' <small>'+have+'/'+list.length+'</small></button>';
   });
   h += '</div><div class="filters"><button class="fchip'+(cardFilter.rar==='ALL'?' on':'')+'" data-rar="ALL">Any rarity</button>';
+  if(mrOn) h += '<button class="fchip fchip-mr'+(cardFilter.rar==='MR'?' on':'')+'" data-rar="MR">🌕 MR</button>';
+  else if(cardFilter.rar === 'MR') cardFilter.rar = 'ALL';
   RAR_ORDER.forEach(function(k){ if(!BY_RAR[k].length) return; h += '<button class="fchip'+(cardFilter.rar===k?' on':'')+'" data-rar="'+k+'">'+k+'</button>'; });
   h += '</div><div class="cgrid z-'+zoom+'">';
   var lastReg = null, shown = 0;
-  CARDS_SORTED.forEach(function(c){
+  if(mrOn && (cardFilter.rar === 'MR' || (cardFilter.rar === 'ALL' && cardFilter.region === 'ALL'))){ var mg = mrGridHTML(cardFilter.rar === 'MR'); h += mg.h; shown += mg.n; }
+  if(cardFilter.rar !== 'MR') CARDS_SORTED.forEach(function(c){
     var has = !!state.cards[c.id];
     if(cardFilter.region !== 'ALL' && c.r !== cardFilter.region) return;
     if(cardFilter.rar !== 'ALL' && c.k !== cardFilter.rar) return;
@@ -7427,8 +7474,8 @@ function helpData(){
     {q:'Why is the first one short?', a:'Quiz answers and writing practice are counted from version 26.11.126 onward, so early ceremonies may show less in Brain Power. Quests, points, cards, kanji and feelings were already recorded.'}
   ]});
   try{ if(mrSt().live) kid.splice(Math.max(0, kid.length-1), 0, {t:'🌕 Mythicals', i:[
-    {q:'What are Mythicals?', a:'Twelve mythical creatures from around the world, asleep in the night sky: Pegasus, the Azure Dragon, Kitsune and more. They are the rarest cards of all (<b>MR</b>, Mythical Rarity). Find them at the top of your <b>Cards</b> tab.'},
-    {q:'How do I wake one?', a:'Tap <b>🌕 Open the moon</b> in the Cards tab. You will see three labours: finish all your quests on some days, do your Kanji quest on some days, and write a few pieces in the Writing tab. When all three bars are full, the Mythical wakes on the next <b>full moon</b>. Then tap <b>✦ Unseal ✦</b>, trace its seal and watch it wake!'},
+    {q:'What are Mythicals?', a:'Twelve mythical creatures from around the world, asleep in the night sky: Pegasus, the Azure Dragon, Kitsune and more. They are the rarest cards of all (<b>MR</b>, Mythical Rarity). In your <b>Cards</b> tab, tap the <b>🌕 MR</b> chip to see all twelve.'},
+    {q:'How do I wake one?', a:'Tap <b>🌕 MR</b> in the Cards tab, then <b>🌕 Open the moon</b>. You will see three labours: finish all your quests on some days, do your Kanji quest on some days, and write a few pieces in the Writing tab. When all three bars are full, the Mythical wakes on the next <b>full moon</b>. Then tap <b>✦ Unseal ✦</b>, trace its seal and watch it wake!'},
     {q:'What if I don’t finish before the full moon?', a:'Nothing is lost! It just waits for the next full moon, and everything you did still counts.'},
     {q:'What can I do with my Mythical cards?', a:'Tap one to open it. Slide your finger on the card to make the creature appear, press ↻ Flip, tap ▶ Watch the legend to see its story, or ▶ Watch the awakening again.'}
   ]}); }catch(_){}
@@ -7446,7 +7493,8 @@ function helpData(){
     {q:'How do I turn them on?', a:'Pick the first full moon, then press <b>🌕 Live for her</b>. Before that night she only sees “something is stirring in the stars”. <b>👀 See her screen</b> shows exactly what she sees, and Unseal there is only a preview.'},
     {q:'What does she have to do?', a:'Three labours per moon, counted automatically: days with every quest done, Kanji-quest days (any step of her weekly kanji plan, or a new ことわざ she met) and writing pieces. Normal is 12 / 8 / 3, Light is 8 / 5 / 2. Test scores never count. Use ✔ Count as done for holidays or sick weeks.'},
     {q:'What happens on the full moon?', a:'Dates are the evening of each full moon on this device. If the bars were full by that night, “Tonight’s the night” glows on her Cards tab (and stays until she unseals, if she misses the night). The first awakening can’t be skipped; the wake sound plays once as she wakes her card. If the bars weren’t full, she sees a kind message and the Mythical waits for the next full moon, with nothing lost.'},
-    {q:'Made a mistake?', a:'<b>↺ Undo the last awakening</b> in Parent → 🌕 Mythicals puts the last one back to sleep.'}
+    {q:'Made a mistake?', a:'<b>↺ Undo the last awakening</b> in Parent → 🌕 Mythicals puts the last one back to sleep.'},
+    {q:'A song is too loud or quiet?', a:'Parent → 🌕 Mythicals → 🔊 Song levels. Press − or + (steps of 0.05) and ▶ to hear the first 10 seconds. Sound effects in the films are already set 50% quieter.'}
   ]});
   return {kid:kid, par:par};
 }
@@ -7721,6 +7769,7 @@ function renderProfile(){
   var pct = nx ? Math.round((ri_.n - r.min)/(nx.min - r.min)*100) : 100;
   var best = null;
   CARDS.forEach(function(c){ if(state.cards[c.id] && (!best || RAR_ORDER.indexOf(c.k) < RAR_ORDER.indexOf(best.k))) best = c; });
+  try{ if(mrSt().live && mrAwakeN()) best = {k:'MR'}; }catch(_){}   /* 26.11.178 */
   var h = '<div class="pgrid">';
   try{ h += calmPanelHTML(); }catch(e){}   /* 26.11.161 */
   h += streakPanelHTML();
@@ -10007,7 +10056,7 @@ $('view-cards').addEventListener('click', function(e){
   if(b.hasAttribute('data-region')){ cardFilter.region = b.getAttribute('data-region'); Sound.tap(); renderCards(); return; }
   if(b.hasAttribute('data-zoom')){ state.cardZoom = b.getAttribute('data-zoom'); save(); Sound.tap(); renderCards(); return; }
   if(b.hasAttribute('data-own')){ cardFilter.own = b.getAttribute('data-own'); Sound.tap(); renderCards(); return; }
-  if(b.hasAttribute('data-rar')){ cardFilter.rar = b.getAttribute('data-rar'); Sound.tap(); renderCards(); return; }
+  if(b.hasAttribute('data-rar')){ cardFilter.rar = b.getAttribute('data-rar'); if(cardFilter.rar === 'MR'){ cardFilter.region = 'ALL'; try{ var mm = mrSt(); if(mm.newc){ /* keep NEW until she opens it */ } }catch(_){} } Sound.tap(); renderCards(); return; }
   if(b.hasAttribute('data-card')){ Sound.tap(); showCardDetail(b.getAttribute('data-card')); return; }
   if(b.hasAttribute('data-locked')){ var c = BY_ID[b.getAttribute('data-locked')]; Sound.untick(); toast('🔒 Not found yet. This is a '+c.k+' card from '+REGIONS[c.r].name+'!'); return; }
   var a = b.getAttribute('data-act');
@@ -18964,9 +19013,75 @@ function mrBar(ico, label, have, need, fxOn, key){
   return '<div class="prow"><div class="pe">'+ico+'</div><div class="pn">'+label+' <b>'+n+' / '+need+'</b>'+(fxOn ? ' <small style="display:inline">(counted as done by you)</small>' : (have >= need ? ' ✅' : ''))+
     '<div class="pbarw" style="margin-top:4px"><i style="width:'+pct+'%"></i></div></div><button class="btn small" data-mr="fx:'+key+'">'+(fxOn ? '↺ Undo' : '✔ Count as done')+'</button></div>';
 }
+/* ---------- 26.11.178: Mythicals inside her collection ---------- */
+function mrAwakeN(){ var m = mrSt(); return m.ord.filter(function(id){ return !!m.woke[id]; }).length; }
+function mrStarsSVG(id){
+  var D = MR_D[id] && MR_D[id].D; if(!D || !D.stars) return '';
+  var P = {}, h = '<svg class="mrt-st" viewBox="0 0 100 150" aria-hidden="true">';
+  D.stars.forEach(function(o){ P[o.n] = [o.x*100, o.y*150]; });
+  (D.lines || []).forEach(function(l){ var a = P[l[0]], b = P[l[1]]; if(a && b) h += '<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'"/>'; });
+  D.stars.forEach(function(o){ h += '<circle cx="'+(o.x*100).toFixed(1)+'" cy="'+(o.y*150).toFixed(1)+'" r="'+(1.2 + Math.max(0, 4.5 - (o.mag || 3))*.45).toFixed(2)+'"/>'; });
+  return h + '</svg>';
+}
+function mrGridHTML(full){
+  var m = mrSt(), n = mrAwakeN(), h = '', shown = 0;
+  if(full){ try{ h += '<div class="mrpagehead">'+mrHerPanel()+'</div>'; }catch(_){} }
+  h += '<div class="rgroup rgroup-mr">🌕 Mythicals <small>'+n+'/12</small>'+(full ? '' : '<button class="mrmore" data-rar="MR">Open the moon ›</button>')+'</div>';
+  m.ord.forEach(function(id, i){
+    var awake = !!m.woke[id];
+    if(cardFilter.own === 'HAVE' && !awake) return;
+    if(cardFilter.own === 'NEED' && awake) return;
+    shown++;
+    if(awake && MR_D[id]){
+      h += '<button class="cardtile mrtile" data-mr="hcard:'+id+'"><div class="tcgbox mrtbox"><div class="mrt"><img src="'+MR_A+id+'-thumb.webp" alt="'+esc(mrHerNm(id))+'" draggable="false" loading="lazy"><span class="mrt-tag">MR</span></div>'+(m.newc === id ? '<span class="tbadge nw">NEW</span>' : '')+'</div></button>';
+    } else {
+      var fin = id === 'finale' || !MR_D[id];
+      h += '<button class="cardtile mrtile" data-mr="hlock:'+(fin ? 'finale' : 'x')+'"><div class="tcgbox mrtbox"><div class="mrt mrt-lock">'+(fin ? '<span class="mrt-fin">☾<b>?</b></span>' : mrStarsSVG(id))+'<span class="mrt-tag">MR</span></div></div></button>';
+    }
+  });
+  return {h:h, n:shown};
+}
+function mrBannerHTML(){
+  var m = mrSt(); if(!m.live) return '';
+  var T = mrTrial(), nm = mrHerNm(T.id), tx = '', glow = false;
+  if(T.phase === 'ready'){ tx = T.night === T.today ? 'The moon is full tonight! <b>'+esc(nm)+'</b> is ready to wake.' : '<b>'+esc(nm)+'</b> is waiting for you under the full moon.'; glow = true; }
+  else if(T.phase === 'soon' || T.phase === 'wait') tx = 'Something is stirring in the stars…';
+  else if((T.phase === 'open' || T.phase === 'done') && m.seen !== T.i+':'+T.start) tx = 'A new Mythical is sleeping in the stars…';
+  else return '';
+  return '<button class="mrban'+(glow ? ' mrban-go' : '')+'" data-mr="hview"><img src="'+MR_A+'moon.webp" alt="" draggable="false"><span>'+tx+'</span><b>›</b></button>';
+}
+/* song levels: you can tune them here instead of waiting for a build. 1 = as recorded. */
+var MR_MUSF = {pegasus:'mr_Pegasus.be4ad412', dragon:'mr_dragon.b9a2c051', kitsune:'mr_Kitsune.beaee3ee', dokkaebi:'mr_Dokkaebi.1d040f01',
+  genie:'mr_genie.fbc86d70', quetzalcoatl:'mr_Quetzlcoatl.7dd01cc9', boto:'mr_Boto.a45dcf98', raven:'mr_Raven.350ffe50',
+  moonrabbit:'mr_rabbit.1284ed35', anansi:'mr_anansi.a02e183a', maui:'mr_Maui.c3019ceb'};
+var MR_MUSV = {dokkaebi:.55, genie:.75, quetzalcoatl:.4, boto:.75, raven:.4, moonrabbit:1.1, anansi:.35, maui:1.15};
+function mrVol(id){ var v = (mrSt().vol || {})[id]; return typeof v === 'number' ? v : (MR_MUSV[id] || 1); }
+var MRST = null;
+function mrSongStop(){ if(!MRST) return; try{ var a = MRST.ac, now = a.currentTime; MRST.g.gain.cancelScheduledValues(now); MRST.g.gain.setValueAtTime(MRST.g.gain.value, now); MRST.g.gain.linearRampToValueAtTime(0, now + .5); MRST.s.stop(now + .55); }catch(_){} MRST = null; }
+function mrSongTest(id){
+  mrSongStop(); var a = state.mute ? null : audio(); if(!a){ toast('🔇 Sound is off'); return; }
+  var me = {ac:a}; MRST = me;
+  fetch('assets/music/' + MR_MUSF[id] + '.mp3').then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(function(b){ return new Promise(function(ok, no){ a.decodeAudioData(b, ok, no); }); })
+    .then(function(buf){ if(MRST !== me) return; var s = a.createBufferSource(), g = a.createGain(), t = a.currentTime + .05; s.buffer = buf; s.connect(g); g.connect(a.destination);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9*mrVol(id), t + 1.5); g.gain.setValueAtTime(.9*mrVol(id), t + 9.5); g.gain.linearRampToValueAtTime(0, t + 10);
+      s.start(t); s.stop(t + 10.1); me.s = s; me.g = g; })
+    .catch(function(){ if(MRST === me){ MRST = null; toast('Couldn\u2019t load that song. Is it on GitHub yet?'); } });
+}
+function mrVolHTML(){
+  var h = '<h3>🔊 Song levels</h3><div class="hint">Tune each legend film\u2019s song here. 1.00 is the song as recorded. ▶ plays the first 10 seconds at that level.</div><div class="mrvol">';
+  MR_LIST.forEach(function(x){ var id = x[0]; if(!MR_MUSF[id]) return; var v = mrVol(id);
+    h += '<div class="mrvrow"><span class="mrvn">'+esc(MR_D[id].t[0])+'</span><button class="btn small" data-mr="vol:'+id+':-">−</button><b class="mrvv">'+v.toFixed(2)+'</b><button class="btn small" data-mr="vol:'+id+':+">+</button><button class="btn small" data-mr="vtest:'+id+'">▶</button></div>'; });
+  return h + '</div><div class="row" style="margin-top:6px"><button class="btn small" data-mr="vreset">↺ Back to the starting levels</button></div>';
+}
+/* YouTube Music: a real link she taps (Android opens the app from a tapped link far more reliably than from script) */
+function mbAppHref(){
+  if(/Android/i.test(navigator.userAgent)) return 'intent://music.youtube.com/#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.google.android.apps.youtube.music;end';
+  return 'https://music.youtube.com/';
+}
 function mrParentHTML(){
   var m = mrSt(), today = dateKey(), sz = MR_SIZE[m.sz] || MR_SIZE.n, h = '';
-  h += m.live ? '<div class="okline">👧 <b>Live for her.</b> She sees the 🌕 Mythicals panel at the top of her Cards tab.</div>' : '<div class="okline">🔒 Hidden from her. Nothing here changes what she sees until you switch it on.</div>';
+  h += m.live ? '<div class="okline">👧 <b>Live for her.</b> Mythicals are the top rarity in her Cards tab (🌕 MR chip), with a slim banner when something is waiting.</div>' : '<div class="okline">🔒 Hidden from her. Nothing here changes what she sees until you switch it on.</div>';
   h += '<h3>👧 Show Mythicals to her</h3><div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small'+(m.live ? '' : ' primary')+'" data-mr="live:0">🔒 Hidden</button><button class="btn small'+(m.live ? ' primary' : '')+'" data-mr="live:1">🌕 Live for her</button><button class="btn small" data-mr="hprev">👀 See her screen</button></div>';
   h += '<div class="hint">Pick the first full moon below first. Before that night she sees a mysterious “something is stirring in the stars”, with no creature named. A small 🌕 on her Cards tab tells her when a trial opens or a Mythical is ready to wake.</div>';
   var moons = mrMoons(today, 6);
@@ -18999,6 +19114,7 @@ function mrParentHTML(){
   h += '<h3>▶ Awakenings</h3><div class="hint">Each Mythical\'s full intro: its seal to trace, its words to her, its legend. It ends by handing the card to its page. Looking never counts.</div><div class="row" style="flex-wrap:wrap;gap:6px">';
   MR_LIST.slice(0, MR_LIST.length-1).forEach(function(x){ h += '<button class="btn small" data-mr="pv:'+x[0]+'">▶ '+esc(MR_D[x[0]].t[0])+'</button>'; });
   h += '</div>';
+  try{ h += mrVolHTML(); }catch(_){}   /* 26.11.178 */
   return h;
 }
 function mrPreview(id, op){
@@ -19019,7 +19135,8 @@ function mrFilm(id){
     rect: function(){ var d = $('dflip'); return d ? d.getBoundingClientRect() : null; },
     hide: function(b){ var d = $('dflip'); if(d) d.style.visibility = b ? 'hidden' : ''; },
     stars: (MR_D[id] && MR_D[id].D && MR_D[id].D.stars) || [], lines: (MR_D[id] && MR_D[id].D && MR_D[id].D.lines) || [],   /* 26.11.175: her constellation for the opening */
-    lit: (function(){ var m = mrSt(); return MR_BK.map(function(_, i){ return !!m.woke[m.ord[i]]; }); })()
+    lit: (function(){ var m = mrSt(); return MR_BK.map(function(_, i){ return !!m.woke[m.ord[i]]; }); })(),
+    vol: mrVol(id)   /* 26.11.178: Parent → Song levels */
   };
   var o = document.createElement('div'); o.id = 'mrfilm';
   o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:transparent';
@@ -19044,13 +19161,18 @@ document.addEventListener('click', function(e){
   if(a === 'hcard'){ if(m.newc === v){ delete m.newc; save(); } mrDetail(v); return; }
   if(a === 'hpv'){ mrPreview(v, {her:1, n:m.ord.indexOf(v)+1}); return; }
   if(a === 'hprev'){ mrTrialOpen(true); return; }
-  if(a === 'snd'){ try{ var au = new Audio('assets/mr2/assets/mr-wake.mp3'); au.volume = 0.8; au.play(); }catch(_){} return; }
+  if(a === 'hview'){ cardFilter.rar = 'MR'; cardFilter.region = 'ALL'; Sound.tap(); renderCards(); try{ var g0 = document.querySelector('.mrpagehead'); if(g0) g0.scrollIntoView({behavior:'smooth', block:'start'}); }catch(_){} return; }
+  if(a === 'hlock'){ toast(v === 'finale' ? '🌙 The last Mythical will be your very own…' : '🌙 Still asleep in the stars. It wakes on a full moon.', 3200); return; }
+  if(a === 'vtest'){ mrSongTest(v); return; }
+  if(a === 'snd'){ try{ var au = new Audio('assets/mr2/assets/mr-wake.mp3'); au.volume = 0.4; au.play(); }catch(_){} return; }
   var i = Object.keys(m.woke).length;
   if(a === 'first') m.first = v || null;
   else if(a === 'sz') m.sz = v === 'l' ? 'l' : 'n';
   else if(a === 'fx'){ var f = m.fx[i] = m.fx[i] || {}; f[v] = f[v] ? 0 : 1; }
   else if(a === 'shuf'){ m.ord = null; mrSt(); }
   else if(a === 'live'){ m.live = v === '1'; }
+  else if(a === 'vol'){ var vp = v.split(':'), vid = vp[0]; m.vol = m.vol || {}; m.vol[vid] = Math.max(.05, Math.min(1.5, Math.round((mrVol(vid) + (vp[1] === '+' ? .05 : -.05))*100)/100)); }
+  else if(a === 'vreset'){ m.vol = {}; mrSongStop(); }
   else if(a === 'undo' && i > 0){ var uid = m.ord[i-1]; delete m.woke[uid]; delete m.newc; m.cur = null; m.seen = null; try{ localStorage.removeItem('sqMythHer_'+uid); }catch(_){} }
   save(); try{ mrDotSync(1); if(tab === 'cards') renderCards(); }catch(_){}
   var pm = parScroller(), st = pm ? pm.scrollTop : 0; showParentSection('myth', st);
@@ -19169,7 +19291,7 @@ function mrLoop(){
   MRL.t += (target - MRL.t)*.12; if(Math.abs(target - MRL.t) < .0005) MRL.t = target;
   var t = MRL.t, rv = mrSS(.28, .92, t);
   if(MRL.wake && !MRL.woke && rv > .85){ MRL.woke = true;   /* 26.11.157: no sound here; the wake sound is only for her real full-moon night */
-    if(MRL.snd){ MRL.snd = false; if(!state.mute){ try{ var wau = new Audio(MR_A + 'mr-wake.mp3'); wau.volume = .8; wau.play(); }catch(_){} } }   /* 26.11.173: played once, that night */
+    if(MRL.snd){ MRL.snd = false; if(!state.mute){ try{ var wau = new Audio(MR_A + 'mr-wake.mp3'); wau.volume = .4; wau.play(); }catch(_){} } }   /* 26.11.173: played once, that night */
     var hn = $('mrhint'); if(hn) hn.innerHTML = '✨ <b>'+esc(MR_D[MRL.wake].t[0])+'</b> is awake!'; }
   var p3 = Math.max(0, Math.min(1, .5 + cx*.55 + cy*.3))*3, inten = .3 + .7*Math.max(t, .25);
   var key = cx.toFixed(3)+'|'+cy.toFixed(3)+'|'+t.toFixed(4);
@@ -19234,6 +19356,10 @@ function mrFxNew(f, any){
 function mrFxLoop(t){
   var cs = document.querySelectorAll('.dflip .mrfx');
   if(!cs.length || mrFxOff()){ MRFX.run = false; cs.forEach(function(c){ var x = c.getContext('2d'); x && x.clearRect(0, 0, c.width, c.height); }); return; }
+  /* 26.11.178: phone speed: 30 frames a second is plenty for drifting particles, and nothing is drawn while
+     the app is in the background, a film is playing over the card, or the card shows its back */
+  var dfl = $('dflip');
+  if(document.hidden || (dfl && (dfl.style.visibility === 'hidden' || (HLF.el && HLF.el.classList.contains('bk')))) || t - MRFX.last < 31){ if(t - MRFX.last > 250) MRFX.last = t - 34; requestAnimationFrame(mrFxLoop); return; }
   var dt = Math.min(.05, (t - MRFX.last)/1000); MRFX.last = t;
   var lv = .45 + .55*Math.min(1, MRL.t*1.4);   /* gentle when resting, full when she touches the card */
   cs.forEach(function(c){
@@ -19419,7 +19545,6 @@ function mrHerPanel(){
   var h = '<div class="panel mrhp"><img class="mrhp-moon" src="'+MR_A+'moon.webp" alt="" draggable="false"><div class="mrhp-t"><div class="qlabel">🌕 Mythicals</div><div class="mrhp-st">'+st+'</div>';
   if(T.phase !== 'finale') h += '<button class="btn'+(glow ? ' mrglow' : '')+'" data-mr="htrial">'+btn+'</button>';
   h += '</div>';
-  if(T.awake) h += mrShelfHTML(false);
   return h + '</div>';
 }
 function mrTrialHTML(pv){
@@ -19449,7 +19574,6 @@ function mrTrialHTML(pv){
     else h += '<div class="hint mrtr-moonline">🌕 Next full moon: <b>'+esc(mrFmt(T.next))+'</b></div>';
     if(pv && T.phase !== 'ready') h += '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn small" data-mr="pv:'+id+'">🧪 Preview the Unseal</button></div>';
   }
-  if(T.awake){ h += '<div class="qlabel" style="margin-top:16px">🎴 My Mythicals</div>'+mrShelfHTML(true); }
   h += '</div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" data-mr="'+(pv ? 'mmyth' : 'mclose')+'">'+(pv ? '← Back to Mythicals' : 'Close')+'</button></div>';
   return h;
 }
