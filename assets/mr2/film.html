@@ -78,7 +78,24 @@ function drawL(L){
 
 
 /* ---------- the card itself (front / back), drawn to match the real card ---------- */
-var ASP = 5/7, RIM = 1, LIT = 0, MOONG = 0, EYES = 0;
+var ASP = 2/3, RIM = 1, LIT = 0, MOONG = 0, CON = 0, GHOST = 0;   /* 26.11.175: real card shape; the eyes are gone */
+/* the painted astrolabe back + the real gold frame, so the card in the film is the card in her hand */
+var BKI = new Image(); BKI.src = 'assets/mr-back.webp';
+var FRI = new Image(); FRI.src = 'assets/frame.webp';
+var BK_S = [[50,17.39],[69.72,21.41],[83.02,31],[87.93,43.13],[83.02,55.17],[69.72,64.16],[50,68.09],[30.38,64.16],[16.98,55.17],[12.07,43.13],[16.98,31],[30.28,21.41]];
+var BK_M = {x:.4965, y:.4305, r:.209};
+var HS = (function(){ try{ var h = parent.MR_FILM_HOST; return h && h.stars ? h : null; }catch(e){ return null; } })();
+var CST = (function(){   /* the creature's own constellation, fitted inside the moon (unit circle) */
+  if(!HS || !HS.stars || !HS.stars.length) return null;
+  var st = HS.stars, x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+  st.forEach(function(o){ x0 = Math.min(x0, o.x); x1 = Math.max(x1, o.x); y0 = Math.min(y0, o.y*1.5); y1 = Math.max(y1, o.y*1.5); });
+  var cx = (x0 + x1)/2, cy = (y0 + y1)/2, sp = Math.max(.001, Math.hypot(x1 - x0, y1 - y0)/2), byN = {};
+  var pts = st.map(function(o){ var p = {x:(o.x - cx)/sp*.72, y:(o.y*1.5 - cy)/sp*.72, m:o.mag || 3, c:o.c || '#fff6dc'}; byN[o.n] = p; return p; });
+  var order = pts.slice().sort(function(a, b){ return a.m - b.m; });   /* brightest stars light first */
+  order.forEach(function(p, i){ p.k = i/Math.max(1, order.length); });
+  var ln = (HS.lines || []).map(function(l){ return [byN[l[0]], byN[l[1]]]; }).filter(function(l){ return l[0] && l[1]; });
+  return {pts:pts, ln:ln, n:order.length};
+})();
 function rr(x, X, Y, W, H, R){ x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
 function rimPath(x, X, Y, W, H, R, p){
   var g = x.createLinearGradient(X, Y, X + W, Y + H); g.addColorStop(0, '#f6d2bf'); g.addColorStop(.5, '#c98d7f'); g.addColorStop(1, '#f1c3ae');
@@ -101,23 +118,38 @@ function drawCard(x, X, Y, W, H, side, a){
     var ms = D.ms || 1, w2 = W*ms, h2 = H*ms, ox = X + (W - w2)/2, oy = Y + (H - h2)/2;
     if(CNEB.complete && CNEB.naturalWidth) x.drawImage(CNEB, ox, oy, w2, h2);
     if(CCRE.complete && CCRE.naturalWidth) x.drawImage(CCRE, ox, oy, w2, h2);
-    var ft = Math.round(W*.068); x.font = '800 ' + ft + 'px Nunito,Fredoka,system-ui,sans-serif'; x.textAlign = 'center'; x.fillStyle = '#f6d2bf'; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 6;
-    x.fillText(D.name, X + W/2, Y + H*.9);
+    var ft = Math.round(W*.068); x.font = '600 ' + ft + 'px Georgia,"Times New Roman",serif'; x.textAlign = 'center'; x.fillStyle = '#f3dfa6'; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 6;
+    x.fillText(D.name, X + W/2, Y + H*.81);
   } else {
-    var cx0 = X + W/2, cy0 = Y + H*.48, rr0 = W*.31;
-    for(var i = 0; i < 8; i++){ var an = -Math.PI/2 + i*Math.PI/4; moonDisc(x, cx0 + Math.cos(an)*rr0, cy0 + Math.sin(an)*rr0, W*.045, i, i < LIT); }
-    var mr = W*.15; x.save(); x.globalCompositeOperation = 'lighter'; var g = x.createRadialGradient(cx0, cy0, 0, cx0, cy0, mr*(1.6 + MOONG*1.4)); g.addColorStop(0, 'rgba(255,236,210,' + (.25 + .6*MOONG) + ')'); g.addColorStop(1, 'rgba(255,236,210,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx0, cy0, mr*(1.6 + MOONG*1.4), 0, 6.283); x.fill(); x.restore();
-    x.beginPath(); x.arc(cx0, cy0, mr, 0, 6.283); x.fillStyle = 'rgba(255,240,220,' + (.35 + .65*MOONG) + ')'; x.fill();
-    if(EYES > 0){   /* someone is looking out of the full moon */
-      var eh = mr*.16*EYES, ew = mr*.24, ey = cy0 - mr*.05;
-      [-1, 1].forEach(function(sd){ var ex = cx0 + sd*mr*.36; x.save(); x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(20,10,30,.85)'; x.beginPath(); x.ellipse(ex, ey, ew, Math.max(.5, eh), 0, 0, 6.283); x.fill();
-        x.globalCompositeOperation = 'lighter'; var eg = x.createRadialGradient(ex, ey, 0, ex, ey, ew*1.6); eg.addColorStop(0, 'rgba(255,214,120,' + (.95*EYES) + ')'); eg.addColorStop(.5, 'rgba(255,170,80,' + (.45*EYES) + ')'); eg.addColorStop(1, 'rgba(255,170,80,0)'); x.fillStyle = eg; x.beginPath(); x.ellipse(ex, ey, ew*1.6, Math.max(.5, eh*1.8), 0, 0, 6.283); x.fill(); x.restore(); });
+    if(BKI.complete && BKI.naturalWidth) x.drawImage(BKI, X, Y, W, H);
+    var lit = (HS && HS.lit) || [];
+    for(var i = 0; i < 12; i++){ if(!lit[i]) continue; var sx0 = X + W*BK_S[i][0]/100, sy0 = Y + H*BK_S[i][1]/100, sr = W*.03;
+      x.save(); x.globalCompositeOperation = 'lighter'; var sg = x.createRadialGradient(sx0, sy0, 0, sx0, sy0, sr*2.2); sg.addColorStop(0, 'rgba(255,248,220,1)'); sg.addColorStop(.3, 'rgba(255,220,140,.8)'); sg.addColorStop(1, 'rgba(255,200,110,0)'); x.fillStyle = sg; x.beginPath(); x.arc(sx0, sy0, sr*2.2, 0, 6.283); x.fill(); x.restore(); }
+    var cx0 = X + W*BK_M.x, cy0 = Y + H*BK_M.y, mr = W*BK_M.r;
+    x.save(); x.globalCompositeOperation = 'lighter'; var g = x.createRadialGradient(cx0, cy0, mr*.4, cx0, cy0, mr*(1.25 + MOONG*.9)); g.addColorStop(0, 'rgba(255,240,215,' + (.45*MOONG) + ')'); g.addColorStop(1, 'rgba(255,236,210,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx0, cy0, mr*(1.25 + MOONG*.9), 0, 6.283); x.fill(); x.restore();
+    if(CST && (CON > 0 || GHOST > 0)){
+      x.save(); x.beginPath(); x.arc(cx0, cy0, mr*.98, 0, 6.283); x.clip();
+      x.fillStyle = 'rgba(8,10,30,' + (.55*Math.min(1, CON*2)) + ')'; x.fillRect(cx0 - mr, cy0 - mr, mr*2, mr*2);   /* the moon dims so the stars show */
+      if(GHOST > 0 && CCRE.complete && CCRE.naturalWidth){   /* the friend's shape glows once inside the moon, no face */
+        var gw = mr*2.3, gh = gw*1.5; x.globalAlpha = .38*GHOST; x.globalCompositeOperation = 'lighter';
+        try{ x.filter = 'brightness(0) invert(1) blur(' + Math.max(1, Math.round(mr*.03)) + 'px)'; }catch(e){}
+        x.drawImage(CCRE, cx0 - gw/2, cy0 - gh/2, gw, gh); x.filter = 'none'; x.globalAlpha = 1; }
+      x.globalCompositeOperation = 'lighter';
+      var la = Math.max(0, Math.min(1, (CON - .45)/.5));
+      if(la > 0){ x.strokeStyle = 'rgba(255,236,190,' + (.7*la) + ')'; x.lineWidth = Math.max(1, mr*.018); x.beginPath();
+        CST.ln.forEach(function(l){ var ax = cx0 + l[0].x*mr, ay = cy0 + l[0].y*mr, bx = cx0 + l[1].x*mr, by = cy0 + l[1].y*mr; x.moveTo(ax, ay); x.lineTo(ax + (bx - ax)*la, ay + (by - ay)*la); }); x.stroke(); }
+      CST.pts.forEach(function(p){ var on = Math.max(0, Math.min(1, (CON*1.15 - p.k*.8)/.2)); if(on <= 0) return;
+        var px = cx0 + p.x*mr, py = cy0 + p.y*mr, pr = mr*(.028 + .022*Math.max(0, 4.5 - p.m)/2.5)*on;
+        var sg2 = x.createRadialGradient(px, py, 0, px, py, pr*2.6); sg2.addColorStop(0, 'rgba(255,255,250,1)'); sg2.addColorStop(.3, p.c); sg2.addColorStop(1, 'rgba(255,230,180,0)');
+        x.fillStyle = sg2; x.beginPath(); x.arc(px, py, pr*2.6, 0, 6.283); x.fill(); });
+      x.restore();
     }
-    x.textAlign = 'center'; x.fillStyle = '#f1c3ae'; x.font = '800 ' + Math.round(W*.07) + 'px Nunito,system-ui,sans-serif'; x.fillText('STARQUEST', cx0, Y + H*.14);
-    x.font = '700 ' + Math.round(W*.06) + 'px Nunito,system-ui,sans-serif'; x.fillText('Mythicals', cx0, Y + H*.86);
-    x.font = '600 ' + Math.round(W*.045) + 'px "Hiragino Sans","Noto Sans JP",sans-serif'; x.fillText('神話の星たち', cx0, Y + H*.92);
+    x.textAlign = 'center'; x.fillStyle = '#f3dfa6'; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 4;
+    x.font = '600 ' + Math.round(W*.056) + 'px Georgia,"Times New Roman",serif'; x.fillText('S T A R Q U E S T', X + W/2, Y + H*.868);
+    x.font = 'italic ' + Math.round(W*.031) + 'px Georgia,"Times New Roman",serif'; x.fillStyle = '#d9bb72'; x.fillText('Mythicals · 神話の星たち', X + W/2, Y + H*.905);
   }
-  x.restore(); rimPath(x, X, Y, W, H, R, side === 'front' ? RIM : 1); x.restore();
+  if(side === 'front' && RIM > 0 && FRI.complete && FRI.naturalWidth){ x.globalAlpha = a*RIM; x.drawImage(FRI, X, Y, W, H); x.globalAlpha = a; }   /* the real gold frame builds around them */
+  x.restore(); if(side === 'front' && !(FRI.complete && FRI.naturalWidth)) rimPath(x, X, Y, W, H, R, RIM); x.restore();
 }
 var fly = document.getElementById('fly'), fx2 = fly.getContext('2d');
 function flyFit(){ fly.width = Math.round(innerWidth*DPR); fly.height = Math.round(innerHeight*DPR); }
@@ -303,7 +335,7 @@ async function play(){
   music();
   var S = D.sc;
   /* opening, the moon door (4.0 s): the room goes quiet, the card drifts up, turns,
-     the moon slowly fills, something blinks inside it ... and the door opens */
+     the moon slowly fills, their constellation lights up inside it ... and the door opens */
   var veil = document.getElementById('veil'), R0 = hostRect(), RC = centreRect(), rc;
   var dStop = drone(); dStopG = dStop;
   hostHide(true); flyDraw(R0, 'front', 1); veil.style.transition = 'opacity 1.1s ease'; veil.style.opacity = '1';
@@ -311,18 +343,20 @@ async function play(){
   await anim(1000, function(k){ var e = ease(k); rc = lerpR(R0, RC, e); rc.y -= Math.sin(k*Math.PI)*innerHeight*.03; flyDraw(rc, 'front', 1); });
   var flipped = false;
   await anim(650, function(k){ var e = ease(k), sx = Math.abs(Math.cos(Math.PI*e)); if(e >= .5 && !flipped){ flipped = true; noise(0, .35, .05, 'bandpass', 1400, 700, 1.2, .1); } flyDraw(RC, e < .5 ? 'front' : 'back', sx); });
-  LIT = 0; MOONG = 0; EYES = 0; var MOON_N = [440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7];
-  await anim(1250, function(k){ var n = Math.min(8, Math.floor(k*8.4)); while(LIT < n){ tone(MOON_N[LIT], 0, 1.4, .045, 'sine'); tone(MOON_N[LIT]*1.5, .02, .8, .012); LIT++; } MOONG = ease(k); flyDraw(RC, 'back', 1); });
-  LIT = 8; MOONG = 1;
-  /* a pair of eyes opens in the moon, blinks once ... */
-  tone(220, 0, 1.6, .05, 'sine', 330); tone(1318.5, .1, 1.2, .02);
-  await anim(500, function(k){ EYES = k < .45 ? ease(k/.45) : k < .62 ? 1 - ease((k - .45)/.17) : ease((k - .62)/.38); flyDraw(RC, 'back', 1); });
-  EYES = 1;
+  /* 26.11.175: no eyes. The moon fills with light (0.9 s), then the friend's own constellation lights up inside it,
+     star by star, the lines draw, and their shape glows once (0.85 s). Then the door opens. */
+  MOONG = 0; CON = 0; GHOST = 0; var MOON_N = [440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
+  var bn = 0; await anim(900, function(k){ var n = Math.min(4, Math.floor(k*4.4)); while(bn < n){ tone(MOON_N[bn], 0, 1.4, .045, 'sine'); tone(MOON_N[bn]*1.5, .02, .8, .012); bn++; } MOONG = ease(k); flyDraw(RC, 'back', 1); });
+  MOONG = 1; var sn = 0, sTot = CST ? Math.min(8, CST.n) : 0;
+  tone(220, 0, 1.6, .035, 'sine', 330);
+  await anim(850, function(k){ CON = k; var n = Math.min(sTot, Math.floor(k*1.15*sTot)); while(sn < n){ tone(MOON_N[4 + sn], 0, 1.1, .03, 'sine'); sn++; }
+    GHOST = k < .55 ? 0 : Math.sin(Math.PI*Math.min(1, (k - .55)/.45)); flyDraw(RC, 'back', 1); });
+  CON = 1; GHOST = 0; tone(1318.5, .05, 1.2, .02);
   A = layer('s1', S[0][0]); A.a = 1; spawn(D.fx[0][0], D.fx[0][1], 46);
   cv.style.opacity = '1'; dStop(1.2); whoosh(.9, true); tone(1568, .05, 1.6, .05); sparkle(.15);
-  var mx = RC.x + RC.w/2, my = RC.y + RC.h*.48, far = Math.hypot(innerWidth, innerHeight);
-  await anim(600, function(k){ var e = easeIn(k); EYES = 1 - Math.min(1, k*2.5); flyDraw(RC, 'back', 1, {x:mx, y:my, r:RC.w*.15 + e*far, bg:1, ca:1 - Math.max(0, (k - .4)/.6)}); });
-  flyDraw(null); EYES = 0;
+  var mx = RC.x + RC.w*BK_M.x, my = RC.y + RC.h*BK_M.y, far = Math.hypot(innerWidth, innerHeight);
+  await anim(600, function(k){ var e = easeIn(k); flyDraw(RC, 'back', 1, {x:mx, y:my, r:RC.w*BK_M.r + e*far, bg:1, ca:1 - Math.max(0, (k - .4)/.6)}); });
+  flyDraw(null); CON = 0;
   for(var i = 0; i < 3; i++){
     if(CLOSED) return;
     var c = D.cap[i];
