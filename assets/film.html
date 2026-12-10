@@ -1,0 +1,633 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mythical legend</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{font-family:"Nunito","Fredoka","Segoe UI",system-ui,sans-serif;color:#fff}
+#cv{position:absolute;left:0;top:0;display:block;z-index:1;opacity:0}
+#fly{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#cap{position:absolute;z-index:2;left:0;right:0;padding:14px 22px 16px;text-align:center;opacity:0;transition:opacity .6s;pointer-events:none}
+#cap.on{opacity:1}
+#cap.over{background:linear-gradient(transparent,rgba(0,0,0,.62) 38%)}
+#cap .yr{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#f5d7a8;font-weight:800;margin-bottom:4px}
+#cap .en{font-size:clamp(17px,2.6vw,26px);font-weight:800;line-height:1.3;text-shadow:0 2px 6px rgba(0,0,0,.7);max-width:900px;margin:0 auto}
+#cap .ja{font-size:clamp(13px,1.9vw,18px);opacity:.85;margin-top:5px;line-height:1.4;text-shadow:0 2px 6px rgba(0,0,0,.7);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif}
+#cap.big .en{font-size:clamp(20px,3.2vw,32px);color:#ffe9c9}
+#skip{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:5;font:inherit;font-weight:800;border:0;border-radius:99px;padding:9px 14px;background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
+#hint{position:absolute;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;font-size:13px;color:#fff;opacity:.6;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+#veil{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .45s;pointer-events:none;z-index:0}
+</style></head><body>
+<canvas id="cv"></canvas><div id="cap"><div class="yr"></div><div class="en"></div><div class="ja"></div></div>
+<canvas id="fly"></canvas><div id="veil"></div><button id="skip" type="button">Skip ✕</button><div id="hint">tap = next part</div>
+<script>
+(function(){
+'use strict';
+var Q = new URLSearchParams(location.search), ID = Q.get('m') || 'pegasus', NAME = Q.get('name') || '';
+var ALL = {"pegasus": {"name": "Pegasus", "f": {"s1": "pegasus-s1.b2fd0462.webp", "b1": "pegasus-b1.e1af968b.webp", "s2": "pegasus-s2.1edf73c3.webp", "b2": "pegasus-b2.ab4fb141.webp", "s3": "pegasus-s3.6bd7b997.webp", "b3": "pegasus-b3.5858df6c.webp"}, "sc": [[[1.25, 70, 40], [1.05, 40, 45], [4, 27.3, 36.7]], [[1.8, 50.0, 50.0], [1.08, 40, 40], [3.5, 92.0, 0]], [[1.8, 100, 0], [1.05, 50, 40], [2.2, 92.2, 0]]], "fx": [["spray", "rgba(255,255,255,1)"], ["ember", "rgba(255,170,80,1)"], ["star", "rgba(255,226,150,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Greece", "en": "When the hero Perseus defeated Medusa, I sprang into the world.", "ja": "英雄ペルセウスがメドゥーサをたおしたとき、ぼくは生まれた。"}, {"yr": "", "en": "With the hero Bellerophon, I defeated the fire-breathing Chimera.", "ja": "英雄ベレロフォンといっしょに、火をはく怪物キマイラをたおした。"}, {"yr": "", "en": "But when he tried to fly to the home of the gods, he fell. I flew on, and Zeus placed me among the stars.", "ja": "でも、神々の山へ行こうとして、彼は落ちてしまった。ぼくは飛びつづけ、ゼウスがぼくを星にした。"}], "w": ["I have flown across the heavens to meet you, [name].", "[name]、天をかけて会いに来たよ。"], "music": "music/pegasus.mp3", "sfx": ["splash", "flame", "wings"], "ms": 1, "neb": "assets/nebula.webp", "cre": "assets/creature.webp", "cfx": ["spark", "rgba(255,255,255,1)"]}, "dragon": {"name": "Azure Dragon", "f": {"s1": "dragon-s1.eb1f1352.webp", "b1": "dragon-b1.c69c7e73.webp", "s2": "dragon-s2.2d68d19e.webp", "b2": "dragon-b2.68b0fe99.webp", "s3": "dragon-s3.f2b72ae5.webp", "b3": "dragon-b3.34f11b96.webp"}, "sc": [[[1.2, 30, 80], [1.05, 45, 30], [2.6, 41.9, 0]], [[1.5, 50.0, 0], [1.05, 50, 55], [4, 52.7, 100]], [[1.8, 50.0, 16.2], [1.05, 50, 55], [2.5, 66.7, 58.3]]], "fx": [["petal", "#f7b7cf"], ["rain", "rgba(255,255,255,1)"], ["leaf", "#d9532b"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · China", "en": "I am the Azure Dragon, guardian of the East and of spring.", "ja": "ぼくは青龍。東の空と、春をまもっている。"}, {"yr": "", "en": "Each spring I raise my head into the sky and bring the rain that helps the rice grow.", "ja": "春になると空へ頭をもちあげて、お米をそだてる雨をふらせるんだ。"}, {"yr": "", "en": "Each autumn I dive deep into the waters to rest.", "ja": "秋になると、深い水の中へもぐって休むよ。"}], "w": ["I rose from the deep waters to meet you, [name].", "[name]、深い水の底から会いにのぼってきたよ。"], "music": "music/dragon.mp3", "sfx": ["wind", "rain", "bubbles"], "ms": 0.8, "neb": "assets/dragon-nebula.webp", "cre": "assets/dragon-creature.webp", "cfx": ["rain", "rgba(255,255,255,1)"]}, "kitsune": {"name": "Kitsune", "f": {"s1": "kitsune-s1.2186768f.webp", "b1": "kitsune-b1.e203a751.webp", "s2": "kitsune-s2.0efcd81a.webp", "b2": "kitsune-b2.f076618b.webp", "s3": "kitsune-s3.762b0cdb.webp", "b3": "kitsune-b3.f95e28ea.webp"}, "sc": [[[1.15, 70, 50], [1.05, 30, 55], [4, 32.7, 56.7]], [[1.6, 0, 63.3], [1.1, 90, 50], [2.5, 100, 58.3]], [[1.6, 0, 50.0], [1.05, 45, 45], [3, 87.5, 5.0]]], "fx": [["ember", "rgba(255,226,150,1)"], ["snow", "rgba(255,255,255,1)"], ["firefly", "rgba(255,226,150,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Japan", "en": "I am a white fox, a messenger of Inari, the kami of rice.", "ja": "わたしは白いきつね。お米の神さま、お稲荷さまのおつかい。"}, {"yr": "", "en": "Every hundred years, I grew one more tail. Now I have nine.", "ja": "百年ごとに、しっぽが一本ふえて、いまは九本。"}, {"yr": "", "en": "With nine tails I can hear the whole world, and I keep my magic in my star jewel, the hoshi-no-tama.", "ja": "九本のしっぽで世界中の音がきこえる。わたしの力は、この星の玉にしまってあるの。"}], "w": ["I followed the starlight all the way to you, [name].", "[name]、星の光をたどって会いに来たよ。"], "music": "music/kitsune.mp3", "sfx": ["bell", "wind", "bell"], "ms": 1, "neb": "assets/kitsune-nebula.webp", "cre": "assets/kitsune-creature2.webp", "cfx": ["firefly", "rgba(140,200,255,1)"]}, "dokkaebi": {"name": "Dokkaebi", "f": {"s1": "dokkaebi-s1.730cb7a9.webp", "b1": "dokkaebi-b1.91e3126c.webp", "s2": "dokkaebi-s2.f0d39099.webp", "b2": "dokkaebi-b2.e9ab7417.webp", "s3": "dokkaebi-s3.7a1f046d.webp", "b3": "dokkaebi-b3.cae40f96.webp"}, "sc": [[[1.2, 20, 60], [1.05, 55, 40], [4, 43.3, 23.3]], [[1.8, 50.0, 0], [1.05, 50, 50], [3, 50.0, 42.5]], [[1.6, 23.3, 36.7], [1.05, 55, 50], [3, 68.0, 12.5]]], "fx": [["firefly", "rgba(140,200,255,1)"], ["spark", "rgba(255,226,150,1)"], ["spark", "rgba(255,226,150,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Korea", "en": "I am a Dokkaebi. On dark nights, my blue fires dance over the fields.", "ja": "ぼくはトッケビ。暗い夜には、青い火が野原でおどるよ。"}, {"yr": "", "en": "I love songs, dances and wrestling, and I can never say no to a contest!", "ja": "歌もおどりもすもうも大すき。しょうぶをいどまれたら、ことわれないんだ！"}, {"yr": "", "en": "Tap my club and say ‘Gold, come out!’ I help the kind and honest, and tease the greedy.", "ja": "こん棒をふって『金、出てこい！』。正直でやさしい人をたすけて、よくばりな人はからかうよ。"}], "w": ["Ttukttak! I popped out to play with you, [name]!", "トゥクタク！[name]、いっしょにあそぼう！"], "music": "music/dokkaebi.mp3", "sfx": ["foxfire", "drum", "coins"], "ms": 1, "neb": "assets/dokkaebi-nebula.webp", "cre": "assets/dokkaebi-creature.webp", "cfx": ["firefly", "rgba(140,200,255,1)"]}, "genie": {"name": "Genie", "f": {"s1": "genie-s1.19a6e30a.webp", "b1": "genie-b1.887d5c24.webp", "s2": "genie-s2.186fda9a.webp", "b2": "genie-b2.3c9c2083.webp", "s3": "genie-s3.64b442f4.webp", "b3": "genie-b3.d26c24d7.webp"}, "sc": [[[1.3, 50, 10], [1.05, 47, 50], [5, 46.2, 58.7]], [[1.6, 0, 76.7], [1.05, 50, 40], [4, 87.3, 36.7]], [[1.7, 50.0, 1.4], [1.05, 50, 50], [4, 46.0, 79.3]]], "fx": [["spark", "rgba(255,226,150,1)"], ["spark", "rgba(210,170,255,1)"], ["ember", "rgba(255,226,150,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Middle East", "en": "For long, long years I slept inside an old brass lamp.", "ja": "長い長いあいだ、ぼくは古いランプの中でねむっていた。"}, {"yr": "", "en": "When young Aladdin rubbed it, I rose up in a cloud of smoke and built him a palace in one night.", "ja": "アラジンがランプをこすると、けむりとともにあらわれて、一晩でごてんをたてたんだ。"}, {"yr": "", "en": "My story is one of the Thousand and One Nights, told by Scheherazade night after night.", "ja": "ぼくのお話は『千夜一夜物語』。シェヘラザードが毎晩語りつづけたお話のひとつだよ。"}], "w": ["I have waited a thousand years to meet you, [name].", "[name]、千年のあいだ、きみを待っていたよ。"], "music": "music/genie.mp3", "sfx": ["sparkle", "magic", "crackle"], "ms": 0.8, "neb": "assets/genie-nebula.webp", "cre": "assets/genie-creature.webp", "cfx": ["spark", "rgba(210,170,255,1)"]}, "quetzalcoatl": {"name": "Quetzalcoatl", "f": {"s1": "quetzalcoatl-s1.e5c5a7e3.webp", "b1": "quetzalcoatl-b1.25b9cb42.webp", "s2": "quetzalcoatl-s2.76ff57ff.webp", "b2": "quetzalcoatl-b2.0df2180a.webp", "s3": "quetzalcoatl-s3.054aec04.webp", "b3": "quetzalcoatl-b3.42b57696.webp"}, "sc": [[[1.2, 70, 15], [1.05, 40, 50], [3.5, 22.0, 100]], [[1.6, 36.7, 100], [1.08, 45, 35], [4, 43.3, 23.3]], [[1.5, 50.0, 100], [1.05, 50, 30], [3, 57.5, 0]]], "fx": [["leaf", "#5aa84a"], ["spark", "rgba(255,226,150,1)"], ["star", "rgba(255,255,255,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Mexico", "en": "I am the Feathered Serpent, god of the wind and of learning.", "ja": "ぼくは羽をもつ蛇。風と、学びの神さまだよ。"}, {"yr": "", "en": "When people had no food, I became a tiny ant and carried a grain of maize out of a mountain.", "ja": "人びとに食べ物がなかったとき、小さなアリになって、山の中からトウモロコシのつぶを運んだ。"}, {"yr": "", "en": "When I left the world, I rose into the sky as the Morning Star, the planet Venus.", "ja": "この世界をはなれたとき、ぼくは明けの明星、金星になったんだ。"}], "w": ["I flew on the morning wind to meet you, [name].", "[name]、朝の風にのって会いに来たよ。"], "music": "music/quetzalcoatl.mp3", "sfx": ["wind", "patter", "chime"], "ms": 0.8, "neb": "assets/quetzalcoatl-nebula.webp", "cre": "assets/quetzalcoatl-creature.webp", "cfx": ["spark", "rgba(150,240,180,1)"]}, "boto": {"name": "Boto", "f": {"s1": "boto-s1.b3c5eaeb.webp", "b1": "boto-b1.061b72f3.webp", "s2": "boto-s2.6b24465c.webp", "b2": "boto-b2.08547161.webp", "s3": "boto-s3.5dd89b1d.webp", "b3": "boto-b3.4b2273ee.webp"}, "sc": [[[1.15, 30, 40], [1.05, 45, 60], [4, 43.3, 83.3]], [[1.6, 50.0, 100], [1.05, 50, 45], [3.5, 57.0, 0]], [[1.6, 63.3, 0], [1.05, 60, 60], [3, 83.0, 98.0]]], "fx": [["spray", "rgba(255,255,255,1)"], ["firefly", "rgba(255,226,150,1)"], ["spray", "rgba(255,255,255,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Brazil", "en": "I am the Boto, the pink dolphin of the Amazon River.", "ja": "ぼくはボト。アマゾン川のピンクのイルカ。"}, {"yr": "", "en": "On festival nights I turn into a man in a white suit and hat, and I dance until dawn.", "ja": "おまつりの夜には、白いスーツとぼうしの男の人にへんしんして、朝までおどるよ。"}, {"yr": "", "en": "My hat hides my blowhole! Before the sun comes up, I slip back into the river.", "ja": "ぼうしで頭のあなをかくしているんだ！日がのぼる前に、川へもどるよ。"}], "w": ["I swam up the great river to meet you, [name].", "[name]、大きな川をのぼって会いに来たよ。"], "music": "music/boto.mp3", "sfx": ["splash", "drum", "splash"], "ms": 1, "neb": "assets/boto-nebula.webp", "cre": "assets/boto-creature.webp", "cfx": ["bubble", "rgba(255,255,255,1)"]}, "raven": {"name": "Raven", "f": {"s1": "raven-s1.f97288a6.webp", "b1": "raven-b1.c86e4872.webp", "s2": "raven-s2.f1437ca2.webp", "b2": "raven-b2.63e2bd9c.webp", "s3": "raven-s3.31c37b3d.webp", "b3": "raven-b3.5164f8c1.webp"}, "sc": [[[1.2, 85, 40], [1.05, 45, 50], [4.5, 52.6, 56.4]], [[1.6, 23.3, 100], [1.05, 50, 50], [4, 66.0, 76.7]], [[1.6, 76.7, 0], [1.05, 50, 40], [3, 65.0, 5.0]]], "fx": [["ember", "rgba(255,226,150,1)"], ["ember", "rgba(255,170,80,1)"], ["star", "rgba(255,255,255,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Haida Nation", "en": "Long ago the world was dark. An old man kept all the light hidden in boxes inside boxes.", "ja": "むかし、世界はまっ暗だった。おじいさんが、箱の中の箱の中に、光をぜんぶかくしていたんだ。"}, {"yr": "", "en": "I turned myself into a baby, his grandson, and cried until he let me play with the boxes.", "ja": "ぼくは赤ちゃんに、おじいさんのまごにへんしんして、箱であそばせてもらえるまでないたよ。"}, {"yr": "", "en": "In the very last box was the light! I flew out through the smoke hole and gave the sun, moon and stars to the world.", "ja": "さいごの箱に光があった！けむり出しのあなから飛び出して、太陽と月と星を世界にあげたんだ。"}], "w": ["I brought a little light, just for you, [name].", "[name]、きみのために、光をすこし持ってきたよ。"], "music": "music/raven.mp3", "sfx": ["crackle", "crackle", "wings"], "ms": 1, "neb": "assets/raven-nebula.webp", "cre": "assets/raven-creature.webp", "cfx": ["star", "rgba(255,226,150,1)"]}, "moonrabbit": {"name": "Moon Rabbit", "f": {"s1": "moonrabbit-s1.b1ab0822.webp", "b1": "moonrabbit-b1.6ff62de9.webp", "s2": "moonrabbit-s2.b8004679.webp", "b2": "moonrabbit-b2.8394f9ff.webp", "s3": "moonrabbit-s3.c442f8ad.webp", "b3": "moonrabbit-b3.37c921f9.webp"}, "sc": [[[1.2, 20, 30], [1.05, 55, 55], [4, 100, 99.3]], [[1.6, 63.3, 100], [1.05, 50, 50], [2.5, 75.0, 0]], [[1.5, 80.0, 100], [1.05, 50, 35], [2.6, 66.2, 9.4]]], "fx": [["firefly", "rgba(255,226,150,1)"], ["firefly", "rgba(255,226,150,1)"], ["star", "rgba(255,255,255,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Around the world", "en": "Long ago, a hungry old traveller came by, and I had nothing to give him.", "ja": "むかし、おなかをすかせたおじいさんが来たのに、ぼくには何もあげるものがなかった。"}, {"yr": "", "en": "So I offered myself and jumped into his fire. But it was magic, and it did not burn me at all. The traveller was really a god.", "ja": "だから、自分を食べてもらおうと火にとびこんだ。でもそれはまほうの火で、ぜんぜんあつくなかった。おじいさんは神さまだったんだ。"}, {"yr": "", "en": "He drew me on the moon so everyone would remember. In Japan I make mochi, and in China I make medicine!", "ja": "神さまは、みんながわすれないように、月にぼくの絵をかいた。日本ではおもちを、中国ではくすりをつくっているよ！"}], "w": ["I hopped down from the moon to meet you, [name].", "[name]、月からぴょんとおりて会いに来たよ。"], "music": "music/moonrabbit.mp3", "sfx": ["crackle", "magic", "thud"], "ms": 0.8, "neb": "assets/moonrabbit-nebula.webp", "cre": "assets/moonrabbit-creature2.webp", "cfx": ["firefly", "rgba(255,226,150,1)"]}, "anansi": {"name": "Anansi", "f": {"s1": "anansi-s1.138673f3.webp", "b1": "anansi-b1.9a566201.webp", "s2": "anansi-s2.ead98d4a.webp", "b2": "anansi-b2.f8ecdf4e.webp", "s3": "anansi-s3.fe3c2b8d.webp", "b3": "anansi-b3.7bd4ce29.webp"}, "sc": [[[1.2, 60, 10], [1.05, 45, 60], [3.5, 33.2, 100]], [[1.6, 55.3, 0], [1.05, 52, 50], [3.5, 52.8, 50.0]], [[1.6, 50.0, 50.0], [1.05, 50, 45], [3, 72.5, 12.5]]], "fx": [["spark", "rgba(255,226,150,1)"], ["leaf", "#5aa84a"], ["firefly", "rgba(255,226,150,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Ghana", "en": "Long ago, all the stories in the world belonged to Nyame, the Sky God.", "ja": "むかし、世界中のお話は、空の神さまニャメのものだった。"}, {"yr": "", "en": "He said I could have them if I caught the python, the leopard, the hornets and the fairy. With clever tricks, I caught them all!", "ja": "ニシキヘビとヒョウとスズメバチと小人をつかまえたら、お話をくれるって。ちえを使って、ぜんぶつかまえたよ！"}, {"yr": "", "en": "Now every story is mine, and that is why they are called Anansesem: spider stories.", "ja": "だから今、お話はぜんぶぼくのもの。『アナンセセム』、クモのお話ってよばれているんだ。"}], "w": ["I have a new story to spin with you, [name].", "[name]、いっしょに新しいお話をつむごう。"], "music": "music/anansi.mp3", "sfx": ["pluck", "drum", "pluck"], "ms": 1, "neb": "assets/anansi-nebula.webp", "cre": "assets/anansi-creature.webp", "cfx": ["spark", "rgba(255,255,255,1)"]}, "maui": {"name": "Māui", "f": {"s1": "maui-s1.8d33fb33.webp", "b1": "maui-b1.257a1910.webp", "s2": "maui-s2.732a9380.webp", "b2": "maui-b2.d32ac7d6.webp", "s3": "maui-s3.5f7fb9d0.webp", "b3": "maui-b3.1fd9bcc9.webp"}, "sc": [[[1.2, 10, 50], [1.05, 55, 60], [3, 57.5, 100]], [[1.6, 50.0, 100], [1.05, 50, 40], [2.4, 50.0, 0]], [[1.5, 50.0, 100], [1.05, 50, 40], [3, 100, 12.5]]], "fx": [["spray", "rgba(255,255,255,1)"], ["bubble", "rgba(255,255,255,1)"], ["spark", "rgba(255,226,150,1)"]], "dive": [2.4, 50, 40], "cardIn": [1.35, 50, 45], "cap": [{"yr": "Long ago · Polynesia", "en": "My brothers wouldn’t take me fishing, so I hid in the bottom of their canoe.", "ja": "お兄さんたちがつりにつれていってくれないから、カヌーのそこにかくれたんだ。"}, {"yr": "", "en": "With my magic hook I pulled up a fish so huge it became an island: Te Ika-a-Māui, the North Island of Aotearoa.", "ja": "まほうのつりばりで、島になるほど大きな魚をつりあげた。それがニュージーランドの北島だよ。"}, {"yr": "", "en": "I also slowed the sun so the days would be long enough for everyone. Look for my hook in the sky!", "ja": "みんなのために、太陽をゆっくりにもしたよ。空でぼくのつりばりをさがしてね！"}], "w": ["I paddled across the great ocean to meet you, [name].", "[name]、大きな海をこえて会いに来たよ。"], "music": "music/maui.mp3", "sfx": ["waves", "rumble", "magic"], "ms": 1, "neb": "assets/maui-nebula.webp", "cre": "assets/maui-creature.webp", "cfx": ["spark", "rgba(255,226,150,1)"]}}, D = ALL[ID] || ALL.pegasus;
+var BASE = 'film/';
+var HOST = (function(){ try{ return parent.MR_FILM_HOST || null; }catch(e){ return null; } })();
+var REDUCE = Q.get('rm') === '1' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* fixed timings: every film is exactly 27.3 s (moon door 4.0 + 3 x (4.6 + 2.0) + 3.5) */
+var T_DIVE = 4000, T_SCENE = 4600, T_TR = 2000, T_XF = 700, T_CARD = 3500;
+function nm(s){ return String(s).split('[name]').join(NAME || 'you'); }
+
+var cv = document.getElementById('cv'), cx = cv.getContext('2d'), cap = document.getElementById('cap');
+var DPR = Math.min(window.devicePixelRatio || 1, 2), FR = {x:0,y:0,w:0,h:0};
+function fit(){
+  var W = innerWidth, H = innerHeight, w, h;
+  if(W / H > 1.5){ h = H; w = H * 1.5; } else { w = W; h = W / 1.5; }
+  w = Math.round(w); h = Math.round(h);
+  FR = {x:Math.round((W - w) / 2), y:Math.round((H - h) / 2), w:w, h:h};
+  var below = (H - h) / 2 > 130;
+  if(below){ FR.y = Math.round(Math.max(0, (H - h) / 2 - 50)); }
+  cv.style.left = FR.x + 'px'; cv.style.top = FR.y + 'px'; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  var pw = Math.round(w * DPR), ph = Math.round(h * DPR), mx = 1400;
+  if(pw > mx){ ph = Math.round(ph * mx / pw); pw = mx; }
+  cv.width = pw; cv.height = ph;
+  cap.className = cap.className.replace(/\bover\b/g, '').trim();
+  if(below){ cap.style.top = (FR.y + h + 8) + 'px'; cap.style.bottom = 'auto'; }
+  else { cap.style.top = 'auto'; cap.style.bottom = (innerHeight - FR.y - h) + 'px'; cap.classList.add('over'); cap.style.left = FR.x + 'px'; cap.style.right = (innerWidth - FR.x - w) + 'px'; }
+  if(below){ cap.style.left = '0'; cap.style.right = '0'; }
+}
+fit(); addEventListener('resize', fit);
+
+/* images: tiny blurred copy first, real picture swaps in when it arrives */
+var IMG = {};
+function load(k, file, blur){
+  var o = {img:null, ok:false, blur:null};
+  var b = new Image(); b.onload = function(){ o.blur = b; }; b.src = BASE + blur;
+  var i = new Image(); i.decoding = 'async'; i.onload = function(){ o.img = i; o.ok = true; }; i.src = BASE + file;
+  IMG[k] = o; return o;
+}
+['s1','s2','s3'].forEach(function(k, n){ load(k, D.f[k], D.f['b' + (n + 1)]); });
+var CNEB = new Image(), CCRE = new Image(), CN = 0; CNEB.onload = CCRE.onload = function(){ CN++; }; CNEB.src = D.neb; CCRE.src = D.cre;
+IMG.card = {ok:true, img:null, blur:null};
+function ready(k){ return k === 'card' ? CN >= 2 : (IMG[k] && IMG[k].ok); }
+
+/* two layers: A (showing) and B (coming in) */
+var A = null, B = null;
+function layer(k, p){ return {k:k, s:p[0], x:p[1], y:p[2], a:1}; }
+function drawL(L){
+  if(!L || L.a <= 0) return;
+  if(L.k === 'card'){ var ch = cv.height*.84*L.s, cw = ch*ASP; drawCard(cx, (cv.width - cw)/2, (cv.height - ch)/2, cw, ch, 'front', L.a); return; }
+  var o = IMG[L.k], im = o && (o.img || o.blur); if(!im) return;
+  var W = cv.width, H = cv.height, s = Math.max(W / im.width, H / im.height) * L.s;
+  var dw = im.width * s, dh = im.height * s;
+  var dx = (W - dw) * (L.x / 100), dy = (H - dh) * (L.y / 100);
+  cx.globalAlpha = L.a; cx.drawImage(im, dx, dy, dw, dh); cx.globalAlpha = 1;
+}
+
+
+/* ---------- the card itself (front / back), drawn to match the real card ---------- */
+var ASP = 2/3, RIM = 1, LIT = 0, MOONG = 0, CON = 0, GHOST = 0;   /* 26.11.175: real card shape; the eyes are gone */
+/* the painted astrolabe back + the real gold frame, so the card in the film is the card in her hand */
+var BKI = new Image(); BKI.src = 'assets/mr-back.webp';
+var FRI = new Image(); FRI.src = 'assets/frame.webp';
+var BK_S = [[50,17.39],[69.72,21.41],[83.02,31],[87.93,43.13],[83.02,55.17],[69.72,64.16],[50,68.09],[30.38,64.16],[16.98,55.17],[12.07,43.13],[16.98,31],[30.28,21.41]];
+var BK_M = {x:.4965, y:.4305, r:.209};
+var HS = (function(){ try{ var h = parent.MR_FILM_HOST; return h && h.stars ? h : null; }catch(e){ return null; } })();
+var CST = (function(){   /* the creature's own constellation, fitted inside the moon (unit circle) */
+  if(!HS || !HS.stars || !HS.stars.length) return null;
+  var st = HS.stars, x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+  st.forEach(function(o){ x0 = Math.min(x0, o.x); x1 = Math.max(x1, o.x); y0 = Math.min(y0, o.y*1.5); y1 = Math.max(y1, o.y*1.5); });
+  var cx = (x0 + x1)/2, cy = (y0 + y1)/2, sp = Math.max(.001, Math.hypot(x1 - x0, y1 - y0)/2), byN = {};
+  var pts = st.map(function(o){ var p = {x:(o.x - cx)/sp*.72, y:(o.y*1.5 - cy)/sp*.72, m:o.mag || 3, c:o.c || '#fff6dc'}; byN[o.n] = p; return p; });
+  var order = pts.slice().sort(function(a, b){ return a.m - b.m; });   /* brightest stars light first */
+  order.forEach(function(p, i){ p.k = i/Math.max(1, order.length); });
+  var ln = (HS.lines || []).map(function(l){ return [byN[l[0]], byN[l[1]]]; }).filter(function(l){ return l[0] && l[1]; });
+  return {pts:pts, ln:ln, n:order.length};
+})();
+function rr(x, X, Y, W, H, R){ x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
+function rimPath(x, X, Y, W, H, R, p){
+  var g = x.createLinearGradient(X, Y, X + W, Y + H); g.addColorStop(0, '#f6d2bf'); g.addColorStop(.5, '#c98d7f'); g.addColorStop(1, '#f1c3ae');
+  x.save(); x.strokeStyle = g; x.lineWidth = Math.max(2, W*.022); x.shadowColor = 'rgba(255,190,160,.8)'; x.shadowBlur = W*.04*(.4 + .6*MOONG);
+  var per = 2*(W + H); if(p < 1){ x.setLineDash([per*p, per]); }
+  rr(x, X + W*.03, Y + W*.03, W - W*.06, H - W*.06, R*.75); x.stroke(); x.restore();
+}
+function moonDisc(x, cx0, cy0, r, k, lit){   /* k: 0 new ... 4 full ... 7 */
+  x.save(); x.beginPath(); x.arc(cx0, cy0, r, 0, 6.283); x.fillStyle = 'rgba(255,255,255,.08)'; x.fill(); x.clip();
+  var c = lit ? 'rgba(255,240,215,1)' : 'rgba(255,240,215,.22)';
+  if(k !== 0){ x.fillStyle = c; x.beginPath(); x.arc(cx0, cy0, r, 0, 6.283); x.fill();
+    if(k !== 4){ var off = (k < 4 ? (4 - k) : (k - 4))/4*2*r*(k < 4 ? -1 : 1); x.fillStyle = '#05050a'; x.beginPath(); x.arc(cx0 + off, cy0, r*1.02, 0, 6.283); x.fill(); } }
+  x.restore();
+  if(lit){ x.save(); x.globalCompositeOperation = 'lighter'; var g = x.createRadialGradient(cx0, cy0, 0, cx0, cy0, r*2.2); g.addColorStop(0, 'rgba(255,220,190,.35)'); g.addColorStop(1, 'rgba(255,220,190,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx0, cy0, r*2.2, 0, 6.283); x.fill(); x.restore(); }
+}
+function drawCard(x, X, Y, W, H, side, a){
+  if(a <= 0) return; var R = W*.055;
+  x.save(); x.globalAlpha = a; rr(x, X, Y, W, H, R); x.fillStyle = '#04040a'; x.fill(); x.save(); x.clip();
+  if(side === 'front'){
+    var ms = D.ms || 1, w2 = W*ms, h2 = H*ms, ox = X + (W - w2)/2, oy = Y + (H - h2)/2;
+    if(CNEB.complete && CNEB.naturalWidth) x.drawImage(CNEB, ox, oy, w2, h2);
+    if(CCRE.complete && CCRE.naturalWidth) x.drawImage(CCRE, ox, oy, w2, h2);
+    var ft = Math.round(W*.068); x.font = '600 ' + ft + 'px Georgia,"Times New Roman",serif'; x.textAlign = 'center'; x.fillStyle = '#f3dfa6'; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 6;
+    x.fillText(D.name, X + W/2, Y + H*.81);
+  } else {
+    var BIM = (typeof BKUSE !== 'undefined' && BKUSE) ? BKUSE : BKI;
+    if(BIM.complete && BIM.naturalWidth) x.drawImage(BIM, X, Y, W, H);
+    var lit = (typeof NOSOCK !== 'undefined' && NOSOCK) ? [] : ((HS && HS.lit) || []);
+    for(var i = 0; i < 12; i++){ if(!lit[i]) continue; var sx0 = X + W*BK_S[i][0]/100, sy0 = Y + H*BK_S[i][1]/100, sr = W*.03;
+      x.save(); x.globalCompositeOperation = 'lighter'; var sg = x.createRadialGradient(sx0, sy0, 0, sx0, sy0, sr*2.2); sg.addColorStop(0, 'rgba(255,248,220,1)'); sg.addColorStop(.3, 'rgba(255,220,140,.8)'); sg.addColorStop(1, 'rgba(255,200,110,0)'); x.fillStyle = sg; x.beginPath(); x.arc(sx0, sy0, sr*2.2, 0, 6.283); x.fill(); x.restore(); }
+    var cx0 = X + W*BK_M.x, cy0 = Y + H*BK_M.y, mr = W*BK_M.r;
+    x.save(); x.globalCompositeOperation = 'lighter'; var g = x.createRadialGradient(cx0, cy0, mr*.4, cx0, cy0, mr*(1.25 + MOONG*.9)); g.addColorStop(0, 'rgba(255,240,215,' + (.45*MOONG) + ')'); g.addColorStop(1, 'rgba(255,236,210,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx0, cy0, mr*(1.25 + MOONG*.9), 0, 6.283); x.fill(); x.restore();
+    if(typeof MPH !== 'undefined' && MPH < .999){   /* 26.11.183: the moon sleeps as a crescent, then fills */
+      var off = (.25 + 1.9*MPH)*mr; x.save(); x.beginPath(); x.arc(cx0, cy0, mr*1.01, 0, 6.283); x.clip();
+      x.fillStyle = 'rgba(6,8,24,.5)'; x.beginPath(); x.arc(cx0 - off + mr*.05, cy0, mr*1.06, 0, 6.283); x.fill();
+      x.fillStyle = 'rgba(6,8,24,.8)'; x.beginPath(); x.arc(cx0 - off - mr*.03, cy0, mr*1.03, 0, 6.283); x.fill(); x.restore(); }
+    if(CST && (CON > 0 || GHOST > 0)){
+      x.save(); x.beginPath(); x.arc(cx0, cy0, mr*.98, 0, 6.283); x.clip();
+      x.fillStyle = 'rgba(8,10,30,' + (.55*Math.min(1, CON*2)) + ')'; x.fillRect(cx0 - mr, cy0 - mr, mr*2, mr*2);   /* the moon dims so the stars show */
+      if(GHOST > 0 && CCRE.complete && CCRE.naturalWidth){   /* the friend's shape glows once inside the moon, no face */
+        var gw = mr*2.3, gh = gw*1.5; x.globalAlpha = .38*GHOST; x.globalCompositeOperation = 'lighter';
+        try{ x.filter = 'brightness(0) invert(1) blur(' + Math.max(1, Math.round(mr*.03)) + 'px)'; }catch(e){}
+        x.drawImage(CCRE, cx0 - gw/2, cy0 - gh/2, gw, gh); x.filter = 'none'; x.globalAlpha = 1; }
+      x.globalCompositeOperation = 'lighter';
+      var la = Math.max(0, Math.min(1, (CON - .45)/.5));
+      if(la > 0){ x.strokeStyle = 'rgba(255,236,190,' + (.7*la) + ')'; x.lineWidth = Math.max(1, mr*.018); x.beginPath();
+        CST.ln.forEach(function(l){ var ax = cx0 + l[0].x*mr, ay = cy0 + l[0].y*mr, bx = cx0 + l[1].x*mr, by = cy0 + l[1].y*mr; x.moveTo(ax, ay); x.lineTo(ax + (bx - ax)*la, ay + (by - ay)*la); }); x.stroke(); }
+      CST.pts.forEach(function(p){ var on = Math.max(0, Math.min(1, (CON*1.15 - p.k*.8)/.2)); if(on <= 0) return;
+        var px = cx0 + p.x*mr, py = cy0 + p.y*mr, pr = mr*(.028 + .022*Math.max(0, 4.5 - p.m)/2.5)*on;
+        var sg2 = x.createRadialGradient(px, py, 0, px, py, pr*2.6); sg2.addColorStop(0, 'rgba(255,255,250,1)'); sg2.addColorStop(.3, p.c); sg2.addColorStop(1, 'rgba(255,230,180,0)');
+        x.fillStyle = sg2; x.beginPath(); x.arc(px, py, pr*2.6, 0, 6.283); x.fill(); });
+      x.restore();
+    }
+    x.textAlign = 'center'; x.fillStyle = '#f3dfa6'; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 4;
+    x.font = '600 ' + Math.round(W*.056) + 'px Georgia,"Times New Roman",serif'; x.fillText('S T A R Q U E S T', X + W/2, Y + H*.868);
+    x.font = 'italic ' + Math.round(W*.031) + 'px Georgia,"Times New Roman",serif'; x.fillStyle = '#d9bb72'; x.fillText('Mythicals · 神話の星たち', X + W/2, Y + H*.905);
+  }
+  if(side === 'front' && RIM > 0 && FRI.complete && FRI.naturalWidth){ x.globalAlpha = a*RIM; x.drawImage(FRI, X, Y, W, H); x.globalAlpha = a; }   /* the real gold frame builds around them */
+  x.restore(); if(side === 'front' && !(FRI.complete && FRI.naturalWidth)) rimPath(x, X, Y, W, H, R, RIM); x.restore();
+}
+var fly = document.getElementById('fly'), fx2 = fly.getContext('2d');
+function flyFit(){ fly.width = Math.round(innerWidth*DPR); fly.height = Math.round(innerHeight*DPR); }
+flyFit(); addEventListener('resize', flyFit);
+function hostRect(){ try{ var r = HOST && HOST.rect ? HOST.rect() : null; if(r && r.width > 10) return {x:r.left, y:r.top, w:r.width, h:r.height}; }catch(e){} var w = Math.min(innerWidth*.4, 260); return {x:(innerWidth - w)/2, y:innerHeight*.62, w:w, h:w/ASP}; }
+function centreRect(){ var h = Math.min(innerHeight*.78, innerWidth*.8/ASP), w = h*ASP; return {x:(innerWidth - w)/2, y:(innerHeight - h)/2, w:w, h:h}; }
+function lerpR(a, b, k){ return {x:a.x + (b.x - a.x)*k, y:a.y + (b.y - a.y)*k, w:a.w + (b.w - a.w)*k, h:a.h + (b.h - a.h)*k}; }
+function hostHide(b){ try{ if(HOST && HOST.hide) HOST.hide(b); }catch(e){} }
+function flyDraw(r, side, sx, hole){
+  var x = fx2, d = DPR; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, fly.width, fly.height); x.setTransform(d, 0, 0, d, 0, 0);
+  if(!r) return;
+  if(hole){ x.fillStyle = '#000'; x.globalAlpha = hole.bg; x.fillRect(0, 0, innerWidth, innerHeight); x.globalAlpha = 1; }
+  x.save(); var cxr = r.x + r.w/2; x.translate(cxr, 0); x.scale(Math.max(.001, sx), 1); x.translate(-cxr, 0);
+  drawCard(x, r.x, r.y, r.w, r.h, side, hole ? hole.ca : 1); x.restore();
+  if(hole){ x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(hole.x, hole.y, hole.r, 0, 6.283); x.fill(); x.restore(); }
+}
+function anim(ms, fn){ return new Promise(function(ok){ var t0 = performance.now(), sk = SKIP; (function f(){ var k = Math.min(1, (performance.now() - t0)/ms); if(SKIP !== sk) k = 1; fn(k); if(k < 1 && !CLOSED) requestAnimationFrame(f); else ok(); })(); }); }
+
+/* living sparkle layer (off with Reduce Motion) */
+var PS = [], PK = null;
+function rnd(a, b){ return a + Math.random() * (b - a); }
+function spawn(kind, col, n){
+  PK = kind; PS = [];
+  if(REDUCE || !kind) return;
+  for(var i = 0; i < n; i++) PS.push(newP(kind, col, true));
+}
+function newP(kind, col, any){
+  var p = {k:kind, c:col, x:Math.random(), y:any ? Math.random() : 1.05, r:rnd(.002,.006), ph:Math.random() * 6.28, vx:rnd(-.01,.01), vy:-rnd(.01,.04)};
+  if(kind === 'rain'){ p.vy = rnd(.6,.9); p.vx = -.08; p.y = any ? Math.random() : -.05; p.r = rnd(.015,.03); }
+  if(kind === 'petal' || kind === 'leaf' || kind === 'snow'){ p.vy = rnd(.03,.07); p.vx = rnd(-.03,.03); p.y = any ? Math.random() : -.05; p.r = kind === 'snow' ? rnd(.002,.005) : rnd(.005,.009); }
+  if(kind === 'bubble'){ p.vy = -rnd(.04,.09); p.r = rnd(.004,.01); }
+  if(kind === 'ember'){ p.vy = -rnd(.05,.12); p.vx = rnd(-.02,.02); }
+  if(kind === 'firefly'){ p.vy = rnd(-.01,.01); p.vx = rnd(-.015,.015); }
+  if(kind === 'star' || kind === 'spray'){ p.vy = kind === 'spray' ? -rnd(.01,.03) : 0; p.vx = 0; }
+  return p;
+}
+function drawP(dt, t){
+  if(!PS.length) return;
+  var W = cv.width, H = cv.height;
+  for(var i = 0; i < PS.length; i++){
+    var p = PS[i]; p.x += p.vx * dt; p.y += p.vy * dt;
+    if(p.k === 'petal' || p.k === 'leaf' || p.k === 'snow') p.x += Math.sin(t / 900 + p.ph) * .0006;
+    if(p.k === 'firefly'){ p.x += Math.sin(t / 1300 + p.ph) * .0004; p.y += Math.cos(t / 1100 + p.ph) * .0004; }
+    if(p.y < -.08 || p.y > 1.08 || p.x < -.08 || p.x > 1.08) PS[i] = p = newP(p.k, p.c, false);
+    var X = p.x * W, Y = p.y * H, R = p.r * W, tw = .55 + .45 * Math.sin(t / 380 + p.ph);
+    cx.save();
+    if(p.k === 'rain'){ cx.strokeStyle = 'rgba(220,235,255,.45)'; cx.lineWidth = Math.max(1, W / 900); cx.beginPath(); cx.moveTo(X, Y); cx.lineTo(X + p.vx * R * 4, Y + R * 2); cx.stroke(); }
+    else if(p.k === 'petal' || p.k === 'leaf'){ cx.translate(X, Y); cx.rotate(t / 700 + p.ph); cx.fillStyle = p.c; cx.globalAlpha = .85; cx.beginPath(); cx.ellipse(0, 0, R, R * .55, 0, 0, 6.283); cx.fill(); }
+    else if(p.k === 'bubble'){ cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = Math.max(1, W / 1000); cx.beginPath(); cx.arc(X, Y, R, 0, 6.283); cx.stroke(); }
+    else { var g = cx.createRadialGradient(X, Y, 0, X, Y, R * 3); g.addColorStop(0, p.c); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.globalAlpha = (p.k === 'snow' ? .9 : tw); cx.globalCompositeOperation = p.k === 'snow' ? 'source-over' : 'lighter'; cx.fillStyle = g; cx.beginPath(); cx.arc(X, Y, R * 3, 0, 6.283); cx.fill(); }
+    cx.restore();
+  }
+}
+
+/* ending stars over the black card */
+var ENDST = [];
+for(var i = 0; i < 70; i++) ENDST.push({x:Math.random(), y:Math.random(), r:rnd(.0008,.002), ph:Math.random() * 6.28});
+var ENDA = 0;
+
+var last = performance.now(), RUN = true;
+function frame(t){
+  if(!RUN) return;
+  var dt = Math.min(.05, (t - last) / 1000); last = t;
+  tick(t);
+  cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height);
+  drawL(A); drawL(B);
+  if(ENDA > 0){ var W = cv.width, H = cv.height; cx.save(); cx.globalCompositeOperation = 'lighter';
+    ENDST.forEach(function(s){ cx.globalAlpha = ENDA * (.4 + .6 * Math.abs(Math.sin(t / 700 + s.ph))); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(s.x * W, s.y * H, s.r * W, 0, 6.283); cx.fill(); }); cx.restore(); }
+  drawP(dt, t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* tweens; a tap jumps the current step to its end */
+var TW = [], SKIP = 0;
+function ease(k){ return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
+function easeIn(k){ return k * k * k; }
+function easeOut(k){ return 1 - Math.pow(1 - k, 3); }
+function tw(o, to, ms, e){
+  return new Promise(function(done){
+    var from = {}; for(var k in to) from[k] = o[k];
+    TW.push({o:o, from:from, to:to, ms:Math.max(1, ms), t0:performance.now(), e:e || ease, done:done, sk:SKIP});
+  });
+}
+function tick(t){
+  for(var i = TW.length - 1; i >= 0; i--){
+    var w = TW[i], k = Math.min(1, (t - w.t0) / w.ms);
+    if(w.sk !== SKIP) k = 1;
+    var v = w.e(k); for(var p in w.to) w.o[p] = w.from[p] + (w.to[p] - w.from[p]) * v;
+    if(k >= 1){ TW.splice(i, 1); w.done(); }
+  }
+}
+function wait(ms){ var o = {v:0}; return tw(o, {v:1}, ms); }
+function pan(L, p, ms, e){ if(REDUCE) return wait(ms); return tw(L, {s:p[0], x:p[1], y:p[2]}, ms, e); }
+function both(a, b){ return Promise.all([a, b]); }
+
+function setCap(c, big){
+  cap.classList.remove('on');
+  setTimeout(function(){
+    cap.querySelector('.yr').textContent = c.yr || '';
+    cap.querySelector('.en').textContent = c.en || '';
+    cap.querySelector('.ja').textContent = c.ja || '';
+    cap.classList.toggle('big', !!big);
+    cap.classList.add('on');
+  }, 250);
+}
+
+/* 26.11.176: the Mythicals' own songs live with the other music in assets/music/ (names are case-sensitive on GitHub).
+   Timing matches the Living Legendary cards: 1.5 s fade in, 1.5 s crossfade if a song is shorter than the film,
+   1.5 s fade out as the card flies home, 0.5 s fade out if she closes early. Silent if a file is missing or muted. */
+var MUSF = {pegasus:'mr_Pegasus.be4ad412', dragon:'mr_dragon.b9a2c051', kitsune:'mr_Kitsune.beaee3ee', dokkaebi:'mr_Dokkaebi.1d040f01',
+  genie:'mr_genie.fbc86d70', quetzalcoatl:'mr_Quetzlcoatl.7dd01cc9', boto:'mr_Boto.a45dcf98', raven:'mr_Raven.350ffe50',
+  moonrabbit:'mr_rabbit.1284ed35', anansi:'mr_anansi.a02e183a', maui:'mr_Maui.c3019ceb'};
+var MUS = null, MUSB = null, MUSW = [];
+var MUSV = {dokkaebi:.55, genie:.75, quetzalcoatl:.4, boto:.75, raven:.4, moonrabbit:1.1, anansi:.35, maui:1.15};   /* 26.11.177: your per-song levels (1 = as recorded) */
+(function(){   /* fetch and decode while the pictures load, so the song is ready when the film starts */
+  var ac = null; try{ ac = HOST && HOST.ac ? HOST.ac() : null; }catch(e){ ac = null; }
+  if(!ac || !MUSF[ID]) return;
+  fetch('../music/' + MUSF[ID] + '.mp3').then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(function(b){ return new Promise(function(ok, no){ ac.decodeAudioData(b, ok, no); }); })
+    .then(function(buf){ MUSB = buf; MUSW.forEach(function(f){ f(); }); MUSW = []; })
+    .catch(function(){});
+})();
+function music(){
+  var ac = null; try{ ac = HOST && HOST.ac ? HOST.ac() : null; }catch(e){ ac = null; }
+  if(!ac || !MUSF[ID]) return;
+  function go(){
+    if(!RUN || CLOSED || MUS) return;
+    var buf = MUSB, XF = 1.5, need = 38 + 2,   /* 26.11.183: the astrolabe makes the film longer */ t = ac.currentTime + .05, M = ac.createGain(), src = [];
+    M.gain.value = .9*((HOST && typeof HOST.vol === 'number') ? HOST.vol : (MUSV[ID] || 1)); M.connect(ac.destination);
+    var at = t, n = 0;
+    while(n < 6){
+      var s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.connect(g); g.connect(M);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + XF);
+      var more = (at - t) + buf.duration < need && buf.duration > XF*3;
+      if(more){ g.gain.setValueAtTime(1, at + buf.duration - XF); g.gain.linearRampToValueAtTime(0, at + buf.duration); }
+      s.start(at); src.push(s); n++;
+      if(!more) break;
+      at += buf.duration - XF;
+    }
+    MUS = {src:src, g:M, ac:ac};
+  }
+  if(MUSB) go(); else MUSW.push(go);
+}
+function musicStop(sec){
+  MUSW = []; if(!MUS) return; var fd = sec || .5;
+  try{ var a = MUS.ac, now = a.currentTime; MUS.g.gain.cancelScheduledValues(now); MUS.g.gain.setValueAtTime(MUS.g.gain.value, now); MUS.g.gain.linearRampToValueAtTime(0, now + fd);
+    MUS.src.forEach(function(s){ try{ s.stop(now + fd + .05); }catch(e){} }); }catch(e){}
+  MUS = null;
+}
+
+var CLOSED = false, dStopG = null;
+
+/* ---------- sound effects (made live, no files; quiet under the music; off when the app is muted) ---------- */
+var SAC = null, SOUT = null, BEDS = [];
+function sac(){ if(CLOSED) return null; try{ if(!SAC){ SAC = HOST && HOST.ac ? HOST.ac() : null; if(SAC){ SOUT = SAC.createGain(); SOUT.gain.value = .4;   /* 26.11.177: every sound effect 50% quieter */ SOUT.connect(SAC.destination); } } if(SAC && SAC.state === 'suspended') SAC.resume(); }catch(e){ SAC = null; } return SAC; }
+function tone(f, t0, dur, vol, type, f2){ var a = sac(); if(!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (t0 || 0);
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if(f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .1, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(SOUT); o.start(t); o.stop(t + dur + .05); }
+function noise(t0, dur, vol, type, f1, f2, q, att){ var a = sac(); if(!a) return null; var n = Math.max(1, Math.floor(a.sampleRate * dur)), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+  for(var i = 0; i < n; i++) d[i] = Math.random()*2 - 1;
+  var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + (t0 || 0); s.buffer = b; f.type = type || 'bandpass'; f.Q.value = q || 1;
+  f.frequency.setValueAtTime(f1, t); if(f2) f.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  var A = att == null ? dur*.4 : att; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + A); g.gain.linearRampToValueAtTime(0, t + dur);
+  s.connect(f); f.connect(g); g.connect(SOUT); s.start(t); s.stop(t + dur + .05); return {s:s, g:g}; }
+function bed(o){ if(o) BEDS.push(o); }
+function whoosh(dur, up){ noise(0, dur, .16, 'bandpass', up ? 300 : 2000, up ? 2400 : 300, 1.2); }
+function sparkle(t0){ for(var i = 0; i < 7; i++) tone(1800 + Math.random()*1600, (t0 || 0) + i*.06, .3, .025); }
+function chime(notes, gap, t0){ notes.forEach(function(f, i){ tone(f, (t0 || 0) + i*(gap || .1), 1.3, .07, 'triangle'); tone(f*2, (t0 || 0) + i*(gap || .1) + .01, .7, .02); }); }
+var FX_SND = {
+  splash: function(){ noise(0, .9, .22, 'lowpass', 2600, 400, .7, .03); for(var i = 0; i < 6; i++) tone(700 + Math.random()*900, .15 + i*.08, .12, .03, 'sine', 300); sparkle(.4); },
+  flame: function(){ noise(0, 1.6, .16, 'lowpass', 300, 900, .8, .3); noise(.1, 1.4, .05, 'bandpass', 2500, 1200, .6, .2); },
+  wings: function(){ for(var i = 0; i < 4; i++) noise(i*.42, .3, .14, 'lowpass', 500, 180, .7, .06); sparkle(1.6); },
+  wind: function(){ bed(noise(0, 4.2, .1, 'bandpass', 400, 1300, 2.5, 1.4)); },
+  rain: function(){ bed(noise(0, 4.4, .09, 'highpass', 2500, 4000, .5, .8)); noise(.6, 2.2, .1, 'lowpass', 120, 60, .7, .6); },
+  bubbles: function(){ for(var i = 0; i < 6; i++) tone(300 + Math.random()*250, .3 + i*.35 + Math.random()*.1, .14, .05, 'sine', 900); },
+  bell: function(){ [523.25, 1046.5, 1568, 2637].forEach(function(f, i){ tone(f, .1, 3.2 - i*.5, [.07, .03, .018, .01][i]); }); },
+  foxfire: function(){ noise(0, 1.2, .14, 'lowpass', 200, 700, .9, .4); tone(220, .1, 1.4, .04, 'sine', 330); },
+  drum: function(){ [0, .45, .7, 1.2, 1.65, 1.9, 2.4].forEach(function(t, i){ tone(i % 3 === 2 ? 180 : 110, t, .35, .12, 'sine', 55); if(i % 3 === 2) noise(t, .08, .05, 'highpass', 3000, 0, .7, .005); }); },
+  coins: function(){ for(var i = 0; i < 9; i++){ var f = 2400 + Math.random()*1800; tone(f, .1 + i*.11, .5, .03, 'triangle'); tone(f*1.5, .11 + i*.11, .3, .012); } },
+  sparkle: function(){ sparkle(.2); sparkle(1.2); },
+  magic: function(){ [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach(function(f, i){ tone(f, .1 + i*.09, .9, .045, 'sine'); }); noise(0, 1.6, .06, 'bandpass', 800, 4000, 1.5, .8); sparkle(.7); },
+  crackle: function(){ bed(noise(0, 4.3, .05, 'lowpass', 500, 300, .6, .8)); for(var i = 0; i < 18; i++) noise(.2 + Math.random()*3.8, .025, .1 + Math.random()*.08, 'highpass', 1500 + Math.random()*2500, 0, .7, .002); },
+  patter: function(){ for(var i = 0; i < 12; i++) tone(1300 + (i % 2)*200, .3 + i*.16, .05, .025, 'triangle'); },
+  chime: function(){ chime([783.99, 987.77, 1174.7, 1568], .12, .2); },
+  thud: function(){ [0, .8, 1.6, 2.4].forEach(function(t){ tone(130, .3 + t, .3, .14, 'sine', 60); noise(.3 + t, .12, .07, 'lowpass', 600, 200, .7, .005); }); },
+  pluck: function(){ [587.33, 698.46, 880, 783.99, 698.46, 587.33].forEach(function(f, i){ tone(f, .2 + i*.28, .7, .06, 'triangle'); tone(f*3, .2 + i*.28, .2, .01); }); },
+  waves: function(){ bed(noise(0, 2.2, .14, 'lowpass', 400, 1200, .7, 1.0)); bed(noise(2.0, 2.4, .12, 'lowpass', 500, 1000, .7, 1.1)); },
+  rumble: function(){ noise(0, 2.6, .16, 'lowpass', 90, 200, .8, 1.0); tone(55, .2, 2.4, .08, 'sine', 70); noise(1.6, .9, .12, 'lowpass', 2200, 400, .7, .05); }
+};
+function drone(){ var a = sac(); if(!a) return function(){}; var t = a.currentTime, g = a.createGain(), f = a.createBiquadFilter(), os = [];
+  f.type = 'lowpass'; f.frequency.value = 900; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + 1.6);
+  [[110, 'sine'], [164.81, 'sine'], [220.6, 'triangle']].forEach(function(v, i){ var o = a.createOscillator(); o.type = v[1]; o.frequency.value = v[0]; var og = a.createGain(); og.gain.value = [1, .6, .25][i]; o.connect(og); og.connect(f); o.start(t); os.push(o); });
+  var lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = .35; lg.gain.value = 260; lfo.connect(lg); lg.connect(f.frequency); lfo.start(t); os.push(lfo);
+  f.connect(g); g.connect(SOUT);
+  return function(sec){ try{ var n = a.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(0, n + (sec || .8)); os.forEach(function(o){ o.stop(n + (sec || .8) + .05); }); }catch(e){} }; }
+function sfx(name){ try{ if(FX_SND[name]) FX_SND[name](); }catch(e){} }
+function bedsOut(){ var a = SAC; if(!a) return; BEDS.forEach(function(b){ try{ b.g.gain.cancelScheduledValues(a.currentTime); b.g.gain.setValueAtTime(b.g.gain.value, a.currentTime); b.g.gain.linearRampToValueAtTime(0, a.currentTime + .5); b.s.stop(a.currentTime + .55); }catch(e){} }); BEDS = []; }
+function sfxStop(){ var a = SAC; if(!a) return; BEDS.forEach(function(b){ try{ b.g.gain.cancelScheduledValues(a.currentTime); b.g.gain.setValueAtTime(b.g.gain.value, a.currentTime); b.g.gain.linearRampToValueAtTime(0, a.currentTime + .3); b.s.stop(a.currentTime + .35); }catch(e){} }); BEDS = []; try{ SOUT.gain.setTargetAtTime(0, a.currentTime, .1); }catch(e){} }
+function close(){
+  if(CLOSED) return; musicStop(); sfxStop(); CLOSED = true; try{ if(typeof dStopG === 'function') dStopG(.2); }catch(e){}
+  cv.style.transition = cap.style.transition = fly.style.transition = 'opacity .3s'; cv.style.opacity = cap.style.opacity = fly.style.opacity = '0';
+  document.getElementById('veil').style.opacity = '0'; hostHide(false);
+  setTimeout(function(){ RUN = false; try{ if(HOST && HOST.close) HOST.close(); }catch(e){} }, 330);
+}
+document.getElementById('skip').addEventListener('click', function(e){ e.stopPropagation(); close(); });
+document.addEventListener('pointerup', function(e){ if(e.target.id === 'skip') return; SKIP++; });
+addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); else if(e.key === ' ' || e.key === 'ArrowRight') SKIP++; });
+
+function whenReady(k, ms){ return new Promise(function(ok){ var t0 = Date.now(); (function c(){ if(ready(k) || Date.now() - t0 > ms) ok(); else setTimeout(c, 60); })(); }); }
+
+/* 26.11.178: Reduce Motion / Calm: the card never flies or zooms; it fades in and out in place. Sounds stay. */
+var RMO = (function(){ try{ var P = parent; return !!(P.matchMedia && P.matchMedia('(prefers-reduced-motion: reduce)').matches) || P.document.body.getAttribute('data-calm') === 'on' || !!P.HL_RM; }catch(e){ return false; } })();
+var FLYC = document.getElementById('fly');
+function flyA(v){ if(FLYC) FLYC.style.opacity = String(v); }
+/* ===== 26.11.183: "The Astrolabe Unlocks". The painted back comes apart into its 3 rings (cut from the
+   painting: assets/mr-ring1-3.webp, the star chart under them: mr-plate.webp). Opening: hush, the rings lift and
+   tilt like a gyroscope, spin, click into place one by one, the constellation draws in the dark moon, the moon fills,
+   and the rings fly past as the gate opens. Ending: night falls, the stars hang, the rings come back from beyond the
+   screen, lock with a note each, her socket lights, then the card turns over and flies home. ===== */
+var BKP = new Image(), RG = [], SHD = [null, null, null], BKUSE = null, NOSOCK = 0, MPH = 1, HI = 0;
+BKP.src = 'assets/mr-plate.webp';
+for(var ri = 0; ri < 3; ri++){ RG[ri] = new Image(); RG[ri].src = 'assets/mr-ring' + (ri + 1) + '.webp'; }
+function imgOk(im){ return im && im.complete && im.naturalWidth > 0; }
+function astroReady(ms){ return new Promise(function(ok){ var t0 = Date.now(); (function c(){ var r = imgOk(BKP) && RG.every(imgOk); if(r || Date.now() - t0 > ms) ok(r); else setTimeout(c, 60); })(); }); }
+function makeShadows(){ for(var i = 0; i < 3; i++){ try{ var c = document.createElement('canvas'); c.width = c.height = 480; var g = c.getContext('2d');
+  if(!('filter' in g)) return; g.filter = 'blur(9px) brightness(0)'; g.globalAlpha = .8; g.drawImage(RG[i], 20, 20, 440, 440); SHD[i] = c; }catch(e){ SHD[i] = null; } } }
+var A_LIFT = [.55, .8, 1], A_PHI = [55, -48, 62], A_PSI = [20, 110, -35], A_RAD = [194, 257, 338];
+function cl01(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
+function segk(t, a, b){ return cl01((t - a)/(b - a)); }
+function backE(k, s){ k = cl01(k) - 1; return k*k*((s + 1)*k + s) + 1; }
+function d2r(v){ return v*Math.PI/180; }
+/* one ring: lift (0..1), ang (deg), phi = tilt (deg), psi = tilt axis (deg), z = flying past the camera, a = alpha, vel = spin speed for blur */
+function ringDraw(x, i, cx, cy, W, H, R){
+  if(!imgOk(RG[i]) || R.a <= 0) return;
+  var s = W/880, sc = (1 + .22*R.li)*(1 + R.z*(3.5 + 1.5*i)), cph = Math.max(.03, Math.cos(d2r(R.phi || 0)));
+  function xf(dx, dy){ x.translate(cx + dx, cy + dy); if(R.phi){ x.rotate(d2r(R.psi)); x.scale(1, cph); x.rotate(-d2r(R.psi)); } }
+  if(R.li > .01 && R.z < .02 && SHD[i]){ x.save(); x.globalAlpha = R.a*cl01(R.li*1.2)*.85; xf(40*R.li*s, 55*R.li*s); x.rotate(d2r(R.ang)); x.scale(sc, sc);
+    var sw = W*480/440; x.drawImage(SHD[i], -sw/2, -sw/2, sw, sw); x.restore(); }
+  var cps = Math.abs(R.vel || 0) > 2 ? [[-.5, .3], [0, .55], [.5, .3]] : R.z > .03 ? [[-1, .35], [0, .6], [1, .35]] : [[0, 1]];
+  for(var c = 0; c < cps.length; c++){
+    x.save(); x.globalAlpha = R.a*cps[c][1]; xf(-14*R.li*s, -20*R.li*s);
+    var ang = R.ang + (R.vel ? R.vel*cps[c][0] : 0), zs = R.z > .03 && !R.vel ? 1 + R.z*.12*cps[c][0] : 1;
+    x.rotate(d2r(ang)); x.scale(sc*zs, sc*zs); x.drawImage(RG[i], -W/2, -W/2, W, W);
+    if(i === 2 && c === cps.length - 1) sockGlow(x, W, H, R.a);
+    x.restore();
+  }
+}
+/* the lit sockets ride on the outer ring; hers pulses (HI) */
+function sockGlow(x, W, H, a){
+  var lit = (HS && HS.lit) || [], me = HS && HS.slot != null ? HS.slot : -1;
+  x.save(); x.globalCompositeOperation = 'lighter';
+  for(var i = 0; i < 12; i++){
+    var on = lit[i] ? 1 : 0, big = (i === me) ? HI : 0; if(!on && !big) continue;
+    var px = W*(BK_S[i][0]/100 - BK_M.x), py = H*(BK_S[i][1]/100 - BK_M.y), sr = W*.03*(1 + big*.9);
+    x.globalAlpha = a*Math.min(1, on*.9 + big);
+    var sg = x.createRadialGradient(px, py, 0, px, py, sr*2.2); sg.addColorStop(0, 'rgba(255,248,220,1)'); sg.addColorStop(.3, 'rgba(255,220,140,.8)'); sg.addColorStop(1, 'rgba(255,200,110,0)');
+    x.fillStyle = sg; x.beginPath(); x.arc(px, py, sr*2.2, 0, 6.283); x.fill();
+  }
+  x.restore();
+}
+function sparkAt(x, px, py, r, a){
+  if(a <= 0 || r <= 0) return; x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = a;
+  var g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, 'rgba(255,250,230,1)'); g.addColorStop(.25, 'rgba(255,225,160,.7)'); g.addColorStop(1, 'rgba(255,210,140,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill();
+  x.strokeStyle = 'rgba(255,245,220,.9)'; x.lineWidth = Math.max(1, r*.05); x.beginPath();
+  [[1.7, 0], [0, 1.7], [-1.7, 0], [0, -1.7]].forEach(function(v){ x.moveTo(px, py); x.lineTo(px + v[0]*r, py + v[1]*r); }); x.stroke(); x.restore();
+}
+/* a constellation in open sky (big, before it shrinks into the moon) */
+function cstDraw(x, cx, cy, r, ks, kl, a){
+  if(!CST || a <= 0) return; x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = a;
+  if(kl > 0){ x.strokeStyle = 'rgba(255,236,190,.7)'; x.lineWidth = Math.max(1.2, r*.012); x.beginPath();
+    CST.ln.forEach(function(l){ var ax = cx + l[0].x*r, ay = cy + l[0].y*r, bx = cx + l[1].x*r, by = cy + l[1].y*r; x.moveTo(ax, ay); x.lineTo(ax + (bx - ax)*kl, ay + (by - ay)*kl); }); x.stroke(); }
+  CST.pts.forEach(function(p){ var on = cl01((ks*1.15 - p.k*.8)/.2); if(on <= 0) return;
+    var px = cx + p.x*r, py = cy + p.y*r, pr = r*(.028 + .022*Math.max(0, 4.5 - p.m)/2.5)*on*Math.max(1, 160/Math.max(60, r));
+    var sg = x.createRadialGradient(px, py, 0, px, py, pr*2.6); sg.addColorStop(0, 'rgba(255,255,250,1)'); sg.addColorStop(.3, p.c); sg.addColorStop(1, 'rgba(255,230,180,0)');
+    x.fillStyle = sg; x.beginPath(); x.arc(px, py, pr*2.6, 0, 6.283); x.fill(); });
+  x.restore();
+}
+/* draw one astrolabe frame. o = {r: card rect, ca, bg, hole:{x,y,r}, rings:[...], light:{x,y,r,a}, sparks:[[x,y,r,a]], big:{x,y,r,ks,kl,a}} */
+function astroDraw(o){
+  var x = fx2, d = DPR; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, fly.width, fly.height); x.setTransform(d, 0, 0, d, 0, 0);
+  if(o.bg){ x.fillStyle = '#000'; x.globalAlpha = o.bg; x.fillRect(0, 0, innerWidth, innerHeight); x.globalAlpha = 1; }
+  var r = o.r, cx = r.x + r.w*BK_M.x, cy = r.y + r.h*BK_M.y;
+  if(o.ca > 0){ BKUSE = BKP; NOSOCK = 1; drawCard(x, r.x, r.y, r.w, r.h, 'back', o.ca); BKUSE = null; NOSOCK = 0; }
+  if(o.hole){ x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(o.hole.x, o.hole.y, o.hole.r, 0, 6.283); x.fill(); x.restore(); }
+  if(o.big) cstDraw(x, o.big.x, o.big.y, o.big.r, o.big.ks, o.big.kl, o.big.a);
+  if(o.rings) for(var i = 0; i < 3; i++) ringDraw(x, i, cx, cy, r.w, r.h, o.rings[i]);
+  if(o.light && o.light.a > 0){ var L = o.light; x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = L.a;
+    var g = x.createRadialGradient(L.x, L.y, L.r*.55, L.x, L.y, L.r*1.35); g.addColorStop(0, 'rgba(255,240,205,.0)'); g.addColorStop(.35, 'rgba(255,236,190,.9)'); g.addColorStop(1, 'rgba(255,220,160,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(L.x, L.y, L.r*1.35, 0, 6.283); x.fill(); x.restore(); }
+  (o.sparks || []).forEach(function(s){ sparkAt(x, s[0], s[1], s[2], s[3]); });
+}
+/* clockwork sounds */
+function aTick(i){ noise(0, .035, .05, 'highpass', 2600 + i*700, 0, .7, .002); tone(1100 + i*260, 0, .05, .012, 'triangle'); }
+function aLock(i, note){ noise(0, .07, .12, 'highpass', 2200, 0, .8, .002); tone(150, 0, .35, .09, 'sine', 90); tone(note, .03, 1.4, .045, 'triangle'); tone(note*2, .05, .8, .012); }
+/* zoomed rect: the astrolabe centred on screen, as big as fits */
+function astroZoom(RC){
+  var fit = .94*Math.min(innerWidth, innerHeight)/(1.25*RC.w), Z = Math.max(.85, Math.min(1.35, fit)), w = RC.w*Z, h = RC.h*Z;
+  return {x:innerWidth/2 - w*BK_M.x, y:innerHeight/2 - h*BK_M.y, w:w, h:h};
+}
+/* ---- opening timeline (8.3 s after the card turns over) ---- */
+var O_LOCK = [4.1, 4.6, 5.1], O_SPIN = [720, -360, 360];
+function openRing(t, i){
+  var st = .9 + .3*(2 - i), li = A_LIFT[i]*ease(segk(t, st, 2.4 + .15*(2 - i)));
+  if(t > O_LOCK[i]) li *= 1 + .03*Math.sin((t - O_LOCK[i])*2.2 + i);
+  var k = segk(t, 1.1, O_LOCK[i]), ang = O_SPIN[i]*backE(k, .9), vel = (k > 0 && k < 1) ? O_SPIN[i]*(backE(Math.min(1, k + .04), .9) - backE(k, .9)) : 0;
+  var tl = ease(segk(t, st, 2.5))*(1 - backE(segk(t, O_LOCK[i] - .9, O_LOCK[i]), 1.6));
+  return {li:li, ang:ang, vel:vel, phi:A_PHI[i]*tl, psi:A_PSI[i] + 140*segk(t, .9, O_LOCK[i])*(i % 2 ? 1 : -1), z:0, a:1};
+}
+async function astroOpening(RC){
+  var RZ = astroZoom(RC), far = Math.hypot(innerWidth, innerHeight), last = 0, tick = [0, 0, 0], locked = [0, 0, 0], sn = 0, wn = 0;
+  var MOON_N = [440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093], sTot = CST ? Math.min(8, CST.n) : 0;
+  function at(t){
+    var e = ease(segk(t, .9, 2.7)), r = lerpR(RC, RZ, e), mx = r.x + r.w*BK_M.x, my = r.y + r.h*BK_M.y, mr = r.w*BK_M.r;
+    MPH = t < 6.1 ? 1 - ease(segk(t, 0, .8)) : ease(segk(t, 6.1, 7.1));
+    MOONG = t < 6.1 ? 0 : ease(segk(t, 6.1, 7.1));
+    CON = segk(t, 5.1, 6.1);
+    HI = t < 2.6 ? ease(segk(t, .2, .9))*(1 - segk(t, 1.6, 2.6))*(.65 + .35*Math.sin(t*6)) : 0;
+    var g = segk(t, 7.1, 8.3), rings = [], sparks = [];
+    for(var i = 0; i < 3; i++){
+      var R = openRing(t, i);
+      if(g > 0){ R.z = easeIn(segk(t, 7.1 + .1*(2 - i), 8.1)); R.a = 1 - easeIn(segk(t, 7.7, 8.3)); R.vel = 0; R.phi = 0; }
+      rings.push(R);
+      /* ticks while spinning, a click when each locks */
+      var tk = Math.floor(R.ang/30);
+      if(t - last < .2 && tk !== tick[i] && t < O_LOCK[i] && t > 1.2) aTick(i);
+      tick[i] = tk;
+      if(!locked[i] && t >= O_LOCK[i]){ locked[i] = 1; if(t - O_LOCK[i] < .3) aLock(i, [783.99, 1046.5, 1318.5][i]); }
+      var lk = segk(t, O_LOCK[i], O_LOCK[i] + .55);
+      if(t > O_LOCK[i] - .05 && lk < 1){ var sc = 1 + .22*A_LIFT[i], s = r.w/880; sparks.push([mx - 14*A_LIFT[i]*s, my - A_RAD[i]*s*sc - 20*A_LIFT[i]*s, 46*s*(1 - lk), 1 - lk]); }
+    }
+    /* star notes and moon notes */
+    var n = Math.min(sTot, Math.floor(CON*1.15*sTot)); while(sn < n){ if(t - last < .2) tone(MOON_N[4 + sn], 0, 1.1, .03, 'sine'); sn++; }
+    var wv = t < 6.1 ? 0 : Math.min(4, Math.floor(segk(t, 6.1, 7.1)*4.4)); while(wn < wv){ if(t - last < .2){ tone(MOON_N[wn], 0, 1.4, .045, 'sine'); tone(MOON_N[wn]*1.5, .02, .8, .012); } wn++; }
+    last = t;
+    var o = {r:r, ca:1 - ease(segk(t, 7.4, 8.0)), rings:rings, sparks:sparks, bg:g > 0 ? 1 : 0};
+    if(g > 0){ var hr = mr + easeIn(segk(t, 7.1, 8.1))*far; o.hole = {x:mx, y:my, r:hr}; o.light = {x:mx, y:my, r:hr, a:segk(t, 7.0, 7.4)*(1 - segk(t, 7.9, 8.3))}; }
+    astroDraw(o);
+  }
+  var SEG = [[0, .9], [.9, 2.5], [2.5, 5.1], [5.1, 6.1], [6.1, 7.1], [7.1, 8.3]];
+  noise(0, 1.2, .05, 'bandpass', 180, 500, 1.4, .5);   /* the room goes quiet */
+  for(var q = 0; q < SEG.length; q++){
+    if(CLOSED) return;
+    var a = SEG[q][0], b = SEG[q][1];
+    if(q === 1){ whoosh(1.4, true); tone(98, 0, 1.8, .05, 'sine', 147); }   /* the rings lift */
+    if(q === 3) tone(220, 0, 1.6, .035, 'sine', 330);
+    if(q === 5){ var S = D.sc; A = layer('s1', S[0][0]); A.a = 1; spawn(D.fx[0][0], D.fx[0][1], 46);
+      cv.style.opacity = '1'; if(dStopG) dStopG(1.2); whoosh(.9, true); tone(1568, .05, 1.6, .05); sparkle(.15); tone(1318.5, .05, 1.2, .02); }
+    await anim((b - a)*1000, function(k){ at(a + k*(b - a)); });
+  }
+  MPH = 1; MOONG = 0; CON = 0; HI = 0; flyDraw(null);
+}
+/* ---- ending timeline (6.6 s), then the card turns over and flies home ---- */
+async function astroEnding(){
+  var RE = centreRect(), mx = RE.x + RE.w*BK_M.x, my = RE.y + RE.h*BK_M.y, mr = RE.w*BK_M.r;
+  var bx = innerWidth/2, by = innerHeight*.47, br = Math.min(innerWidth, innerHeight)*.4, last = 0, sn = 0, came = [0, 0, 0], locked = [0, 0, 0], lit = 0;
+  var MOON_N = [440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093], sTot = CST ? Math.min(8, CST.n) : 0;
+  function at(t){
+    var shr = ease(segk(t, 2.2, 4.2)), rings = [], sparks = [];
+    MPH = t < 4.6 ? 0 : ease(segk(t, 4.6, 5.6)); MOONG = t < 4.6 ? 0 : ease(segk(t, 4.6, 5.6)); CON = 0;
+    HI = t > 5.6 ? ease(segk(t, 5.6, 6.0))*(.65 + .35*Math.sin((t - 5.6)*7)) : 0;
+    for(var i = 0; i < 3; i++){
+      var st = 1.2 + .3*i, en = 3.6 + .55*i, k = segk(t, st, en), z = 1 - easeOut(k);
+      var li = t > en ? Math.max(-.06, A_LIFT[i]*(1 - backE(segk(t, en, en + .35), 2.2))) : A_LIFT[i];
+      var tl = 1 - ease(segk(t, en - .8, en));
+      rings.push({li:li, ang:(1 - easeOut(k))*(i % 2 ? -200 : 200), vel:0, phi:A_PHI[i]*tl, psi:A_PSI[i] + 120*k, z:z > .02 ? z : 0, a:t < st ? 0 : ease(segk(t, st, st + .5))});
+      if(!came[i] && t >= st){ came[i] = 1; if(t - st < .3) whoosh(1.2, false); }
+      if(!locked[i] && t >= en + .3){ locked[i] = 1; if(t - en < .7) aLock(i, [698.46, 880, 1046.5][i]); }
+      var lk = segk(t, en + .3, en + .8), s = RE.w/880;
+      if(t > en + .3 && lk < 1) sparks.push([mx, my - A_RAD[i]*s, 44*s*(1 - lk), 1 - lk]);
+    }
+    if(!lit && t >= 5.6){ lit = 1; if(t - 5.6 < .3){ sparkle(0); tone(1568, 0, 1.6, .05); tone(2093, .08, 1.2, .025); } }
+    var ks = segk(t, .3, 1.4), n = Math.min(sTot, Math.floor(ks*1.15*sTot)); while(sn < n){ if(t - last < .2) tone(MOON_N[4 + sn], 0, 1.1, .03, 'sine'); sn++; }
+    last = t;
+    astroDraw({r:RE, ca:ease(segk(t, 3.4, 4.4)), rings:rings, sparks:sparks,
+      big:{x:bx + (mx - bx)*shr, y:by + (my - by)*shr, r:br + (mr*.98 - br)*shr, ks:ks, kl:segk(t, .9, 1.9), a:1 - ease(segk(t, 5.0, 5.8))}});
+  }
+  var SEG = [[0, 1.5], [1.5, 3.6], [3.6, 5.6], [5.6, 6.6]];
+  for(var q = 0; q < SEG.length; q++){ if(CLOSED) return; var a = SEG[q][0], b = SEG[q][1]; await anim((b - a)*1000, function(k){ at(a + k*(b - a)); }); }
+  MPH = 1; MOONG = 0; HI = 0;
+  return RE;
+}
+async function play(){
+  await whenReady('card', 2500); await whenReady('s1', 2500);
+  var AST = !RMO && await astroReady(3000); if(AST) makeShadows();
+  music();
+  var S = D.sc;
+  /* opening, the moon door (4.0 s): the room goes quiet, the card drifts up, turns,
+     the moon slowly fills, their constellation lights up inside it ... and the door opens */
+  var veil = document.getElementById('veil'), R0 = hostRect(), RC = centreRect(), rc;
+  var dStop = drone(); dStopG = dStop;
+  hostHide(true); flyDraw(R0, 'front', 1); veil.style.transition = 'opacity 1.1s ease'; veil.style.opacity = '1';
+  noise(0, 1.4, .07, 'bandpass', 250, 900, 1.5, .9);
+  if(RMO){ hostHide(false); await anim(1000, function(k){ flyA(ease(k)); flyDraw(RC, 'front', 1); }); hostHide(true); }
+  else await anim(1000, function(k){ var e = ease(k); rc = lerpR(R0, RC, e); rc.y -= Math.sin(k*Math.PI)*innerHeight*.03; flyDraw(rc, 'front', 1); });
+  var flipped = false;
+  if(RMO) await anim(650, function(k){ if(k >= .5 && !flipped){ flipped = true; noise(0, .35, .05, 'bandpass', 1400, 700, 1.2, .1); } flyA(Math.abs(1 - 2*k)*.85 + .15); flyDraw(RC, k < .5 ? 'front' : 'back', 1); });
+  else await anim(650, function(k){ var e = ease(k), sx = Math.abs(Math.cos(Math.PI*e)); if(e >= .5 && !flipped){ flipped = true; noise(0, .35, .05, 'bandpass', 1400, 700, 1.2, .1); } flyDraw(RC, e < .5 ? 'front' : 'back', sx); });
+  if(AST){ await astroOpening(RC); }
+  else {
+  /* 26.11.175: no eyes. The moon fills with light (0.9 s), then the friend's own constellation lights up inside it,
+     star by star, the lines draw, and their shape glows once (0.85 s). Then the door opens. */
+  MOONG = 0; CON = 0; GHOST = 0; var MOON_N = [440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
+  var bn = 0; await anim(900, function(k){ var n = Math.min(4, Math.floor(k*4.4)); while(bn < n){ tone(MOON_N[bn], 0, 1.4, .045, 'sine'); tone(MOON_N[bn]*1.5, .02, .8, .012); bn++; } MOONG = ease(k); flyDraw(RC, 'back', 1); });
+  MOONG = 1; var sn = 0, sTot = CST ? Math.min(8, CST.n) : 0;
+  tone(220, 0, 1.6, .035, 'sine', 330);
+  await anim(850, function(k){ CON = k; var n = Math.min(sTot, Math.floor(k*1.15*sTot)); while(sn < n){ tone(MOON_N[4 + sn], 0, 1.1, .03, 'sine'); sn++; }
+    GHOST = k < .55 ? 0 : Math.sin(Math.PI*Math.min(1, (k - .55)/.45)); flyDraw(RC, 'back', 1); });
+  CON = 1; GHOST = 0; tone(1318.5, .05, 1.2, .02);
+  A = layer('s1', S[0][0]); A.a = 1; spawn(D.fx[0][0], D.fx[0][1], 46);
+  cv.style.opacity = '1'; dStop(1.2); whoosh(.9, true); tone(1568, .05, 1.6, .05); sparkle(.15);
+  var mx = RC.x + RC.w*BK_M.x, my = RC.y + RC.h*BK_M.y, far = Math.hypot(innerWidth, innerHeight);
+  if(RMO) await anim(600, function(k){ flyA(1 - k); flyDraw(RC, 'back', 1); });
+  else await anim(600, function(k){ var e = easeIn(k); flyDraw(RC, 'back', 1, {x:mx, y:my, r:RC.w*BK_M.r + e*far, bg:1, ca:1 - Math.max(0, (k - .4)/.6)}); });
+  flyDraw(null); flyA(1); CON = 0;
+  }
+  for(var i = 0; i < 3; i++){
+    if(CLOSED) return;
+    var c = D.cap[i];
+    setCap(c, false);
+    (function(n){ setTimeout(function(){ if(!CLOSED){ bedsOut(); sfx(D.sfx[n]); } }, 250); })(i);
+    await pan(A, S[i][1], T_SCENE, ease);
+    if(AST && i === 2){   /* 26.11.183: night falls on the last picture, the stars stay */
+      cap.classList.remove('on'); ENDA = 1; pan(A, S[2][2], 2200, easeOut); tw(A, {a:0}, 1400); spawn(null); break; }
+    /* transition (2.0 s): move into the next picture */
+    var nk = i < 2 ? 's' + (i + 2) : 'card', np = i < 2 ? S[i + 1][0] : D.cardIn;
+    var out = pan(A, S[i][2], T_TR, easeIn); whoosh(1.0, i === 2);
+    await wait(T_TR - T_XF);
+    cap.classList.remove('on');
+    if(nk === 'card') RIM = 0;
+    B = layer(nk, np); B.a = 0;
+    if(i < 2) spawn(D.fx[i + 1][0], D.fx[i + 1][1], 46); else spawn(null);
+    await both(tw(B, {a:1}, T_XF), out);
+    if(i === 2) ENDA = 1;
+    A = B; B = null;
+  }
+  if(CLOSED) return;
+  var RS, RH = hostRect();
+  if(AST){
+    var RE = await astroEnding(); if(CLOSED) return;
+    /* the card turns over to its face, the frame builds, a little wave, then home */
+    var fl = false; RIM = 0;
+    await anim(650, function(k){ var e = ease(k), sx = Math.abs(Math.cos(Math.PI*e)); if(e >= .5 && !fl){ fl = true; noise(0, .35, .05, 'bandpass', 1400, 700, 1.2, .1); } flyDraw(RE, e < .5 ? 'back' : 'front', sx); });
+    spawn(D.cfx[0], D.cfx[1], 40); chime([698.46, 880, 1046.5, 1396.9], .12, .1);
+    setCap({yr:D.name, en:'\u201c' + nm(D.w[0]) + '\u201d', ja:nm(D.w[1])}, true);
+    await anim(2300, function(k){ RIM = easeOut(Math.min(1, k*2.3)); var b = 1 + .015*Math.sin(k*Math.PI); flyDraw({x:RE.x - RE.w*(b - 1)/2, y:RE.y - RE.h*(b - 1)/2, w:RE.w*b, h:RE.h*b}, 'front', 1); });
+    if(CLOSED) return; RIM = 1; RS = RE;
+  } else {
+  /* ending, the friend goes home (3.5 s): the card builds itself around them, waves, then flies back to its place */
+  RIM = 0; spawn(D.cfx[0], D.cfx[1], 40);
+  chime([698.46, 880, 1046.5, 1396.9], .12, .1);
+  setCap({yr:D.name, en:'\u201c' + nm(D.w[0]) + '\u201d', ja:nm(D.w[1])}, true);
+  anim(1000, function(k){ RIM = easeOut(k); });
+  await pan(A, [1.0, 50, 50], 2700, easeOut);
+  if(CLOSED) return;
+  /* where the card sits on screen right now */
+  var cr = cv.getBoundingClientRect(), chh = cr.height*.84, cww = chh*ASP;
+  RS = {x:cr.left + (cr.width - cww)/2, y:cr.top + (cr.height - chh)/2, w:cww, h:chh};
+  }
+  musicStop(1.5);   /* fades over the flight home and the tink */
+  flyDraw(RS, 'front', 1); cv.style.opacity = '0'; cap.classList.remove('on'); PS = []; veil.style.transition = 'opacity .7s'; veil.style.opacity = '0';
+  noise(0, .7, .1, 'bandpass', 1800, 400, 1.2, .2);
+  if(RMO) await anim(800, function(k){ flyA(1 - k); flyDraw(RS, 'front', 1); });
+  else await anim(800, function(k){ flyDraw(lerpR(RS, RH, ease(k)), 'front', 1); });
+  flyA(1);
+  hostHide(false); tone(2093, 0, .5, .06, 'triangle'); tone(3136, .04, .4, .03); sparkle(0);
+  await anim(120, function(){});
+  flyDraw(null); musicStop(); sfxStop(); CLOSED = true; RUN = false; try{ if(HOST && HOST.close) HOST.close(); }catch(e){}
+}
+play();
+window.MRFILM = {id:ID, T:RMO ? T_DIVE + 3 * T_SCENE + 3 * T_TR + T_CARD : 38000};
+})();
+</script></body></html>
