@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.181', errs = [], shown = false;
+  var V = '26.11.183', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -7360,14 +7360,13 @@ function renderHeader(){ renderTop(); }
 /* ---------- cards ---------- */
 function renderCards(){
   var owned = ownedCount(), total = CARDS.length, pct = Math.round(owned/total*100);
-  var rc = '';
+  var rc = '', mrOn = false; try{ mrOn = !!mrSt().live; }catch(_){}
   RAR_ORDER.forEach(function(k){
     if(!BY_RAR[k].length) return;
     var have = BY_RAR[k].filter(function(c){ return state.cards[c.id]; }).length;
     rc += '<span class="rc r-'+k+'">'+k+' '+have+'/'+BY_RAR[k].length+'</span>';
+    if(k === 'SSSR' && mrOn) rc += '<span class="rc r-MR">MR '+mrAwakeN()+'/12</span>';   /* 26.11.182: MR sits just below SSSR */
   });
-  var mrOn = false; try{ mrOn = !!mrSt().live; }catch(_){}
-  if(mrOn) rc = '<span class="rc r-MR">MR '+mrAwakeN()+'/12</span>' + rc;   /* 26.11.178: Mythicals are the top rarity */
   var left = Math.max(1, PITY_LIMIT - state.pity);
   var h = '<div class="chead">';
   h += '<div class="panel"><div class="qlabel">My Collection</div><h2 style="font-size:26px;font-weight:900;margin-top:4px">History Heroes</h2><div class="bigprog"><i style="width:'+pct+'%"></i></div><b style="font-size:18px">'+owned+' / '+total+'</b> <span class="hint">cards found ('+pct+'%)</span><div class="rarchips">'+rc+'</div></div>';
@@ -7395,9 +7394,9 @@ function renderCards(){
     h += '<button class="fchip'+(cardFilter.region===r?' on':'')+'" data-region="'+r+'">'+REGIONS[r].flag+' '+REGIONS[r].name+' <small>'+have+'/'+list.length+'</small></button>';
   });
   h += '</div><div class="filters"><button class="fchip'+(cardFilter.rar==='ALL'?' on':'')+'" data-rar="ALL">Any rarity</button>';
-  if(mrOn) h += '<button class="fchip fchip-mr'+(cardFilter.rar==='MR'?' on':'')+'" data-rar="MR">🌕 MR</button>';
-  else if(cardFilter.rar === 'MR') cardFilter.rar = 'ALL';
-  RAR_ORDER.forEach(function(k){ if(!BY_RAR[k].length) return; h += '<button class="fchip'+(cardFilter.rar===k?' on':'')+'" data-rar="'+k+'">'+k+'</button>'; });
+  if(!mrOn && cardFilter.rar === 'MR') cardFilter.rar = 'ALL';
+  RAR_ORDER.forEach(function(k){ if(!BY_RAR[k].length) return; h += '<button class="fchip'+(cardFilter.rar===k?' on':'')+'" data-rar="'+k+'">'+k+'</button>';
+    if(k === 'SSSR' && mrOn) h += '<button class="fchip fchip-mr'+(cardFilter.rar==='MR'?' on':'')+'" data-rar="MR">🌕 MR</button>'; });   /* 26.11.182: MR just below SSSR */
   h += '</div><div class="cgrid z-'+zoom+'">';
   var lastReg = null, shown = 0;
   if(mrOn && (cardFilter.rar === 'MR' || (cardFilter.rar === 'ALL' && cardFilter.region === 'ALL'))){ var mg = mrGridHTML(cardFilter.rar === 'MR'); h += mg.h; shown += mg.n; }
@@ -7611,7 +7610,7 @@ function helpData(){
     {q:'Why is the first one short?', a:'Quiz answers and writing practice are counted from version 26.11.126 onward, so early ceremonies may show less in Brain Power. Quests, points, cards, kanji and feelings were already recorded.'}
   ]});
   try{ if(mrSt().live) kid.splice(Math.max(0, kid.length-1), 0, {t:'🌕 Mythicals', i:[
-    {q:'What are Mythicals?', a:'Twelve mythical creatures from around the world, asleep in the night sky: Pegasus, the Azure Dragon, Kitsune and more. They are the rarest cards of all (<b>MR</b>, Mythical Rarity). In your <b>Cards</b> tab, tap the <b>🌕 MR</b> chip to see all twelve.'},
+    {q:'What are Mythicals?', a:'Twelve mythical creatures from around the world, asleep in the night sky: Pegasus, the Azure Dragon, Kitsune and more. They are very rare cards (<b>MR</b>, Mythical Rarity), second only to SSSR. In your <b>Cards</b> tab, tap the <b>🌕 MR</b> chip to see all twelve.'},
     {q:'How do I wake one?', a:'Tap <b>🌕 MR</b> in the Cards tab, then <b>🌕 Open the moon</b>. You will see three labours: finish all your quests on some days, do your Kanji quest on some days, and write a few pieces in the Writing tab. When all three bars are full, the Mythical wakes on the next <b>full moon</b>. Then tap <b>✦ Unseal ✦</b>, trace its seal and watch it wake!'},
     {q:'What if I don’t finish before the full moon?', a:'Nothing is lost! It just waits for the next full moon, and everything you did still counts.'},
     {q:'What can I do with my Mythical cards?', a:'Tap one to open it. Slide your finger on the card to make the creature appear, press ↻ Flip, tap ▶ Watch the legend to see its story, or ▶ Watch the awakening again.'}
@@ -7911,7 +7910,7 @@ function renderProfile(){
   var pct = nx ? Math.round((ri_.n - r.min)/(nx.min - r.min)*100) : 100;
   var best = null;
   CARDS.forEach(function(c){ if(state.cards[c.id] && (!best || RAR_ORDER.indexOf(c.k) < RAR_ORDER.indexOf(best.k))) best = c; });
-  try{ if(mrSt().live && mrAwakeN()) best = {k:'MR'}; }catch(_){}   /* 26.11.178 */
+  try{ if(mrSt().live && mrAwakeN() && !(best && best.k === 'SSSR')) best = {k:'MR'}; }catch(_){}   /* 26.11.182: MR ranks just below SSSR */
   var h = '<div class="pgrid">';
   try{ h += calmPanelHTML(); }catch(e){}   /* 26.11.161 */
   h += streakPanelHTML();
@@ -19224,7 +19223,7 @@ function mbAppHref(){
 }
 function mrParentHTML(){
   var m = mrSt(), today = dateKey(), sz = MR_SIZE[m.sz] || MR_SIZE.n, h = '';
-  h += m.live ? '<div class="okline">👧 <b>Live for her.</b> Mythicals are the top rarity in her Cards tab (🌕 MR chip), with a slim banner when something is waiting.</div>' : '<div class="okline">🔒 Hidden from her. Nothing here changes what she sees until you switch it on.</div>';
+  h += m.live ? '<div class="okline">👧 <b>Live for her.</b> Mythicals rank just below SSSR in her Cards tab (🌕 MR chip), with a slim banner when something is waiting.</div>' : '<div class="okline">🔒 Hidden from her. Nothing here changes what she sees until you switch it on.</div>';
   h += '<h3>👧 Show Mythicals to her</h3><div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small'+(m.live ? '' : ' primary')+'" data-mr="live:0">🔒 Hidden</button><button class="btn small'+(m.live ? ' primary' : '')+'" data-mr="live:1">🌕 Live for her</button><button class="btn small" data-mr="hprev">👀 See her screen</button></div>';
   h += '<div class="hint">Pick the first full moon below first. Before that night she sees a mysterious “something is stirring in the stars”, with no creature named. A small 🌕 on her Cards tab tells her when a trial opens or a Mythical is ready to wake.</div>';
   var moons = mrMoons(today, 6);
@@ -19311,7 +19310,8 @@ function mrFilm(id){
     hide: function(b){ var d = $('dflip'); if(d) d.style.visibility = b ? 'hidden' : ''; },
     stars: (MR_D[id] && MR_D[id].D && MR_D[id].D.stars) || [], lines: (MR_D[id] && MR_D[id].D && MR_D[id].D.lines) || [],   /* 26.11.175: her constellation for the opening */
     lit: (function(){ var m = mrSt(); return MR_BK.map(function(_, i){ return !!m.woke[m.ord[i]]; }); })(),
-    vol: mrVol(id)   /* 26.11.178: Parent → Song levels */
+    vol: mrVol(id),   /* 26.11.178: Parent → Song levels */
+    slot: (function(){ var m = mrSt(), k = (m.ord || []).indexOf(id); return k >= 0 ? k : null; })()   /* 26.11.183: her socket lights at the end */
   };
   var o = document.createElement('div'); o.id = 'mrfilm';
   o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:transparent';
@@ -19595,7 +19595,7 @@ function mrDetail(id, o){
   var h = '<span data-closable></span><h2 style="display:none">'+esc(X.t[0])+'</h2>';
   if(o.from) h += '<div class="pcvbanner have">👪 Parent view · testing. Looking here changes nothing.</div>';
   h += '<div class="detail"><div class="dc"><div class="dflip hlsc mrflip" id="dflip" data-rot="10" data-rotp="20.8"><div class="dflip-in"><div class="flip-face dfront">'+mrFrontHTML(id)+'</div><div class="flip-face dback">'+mrBackHTML()+'</div></div></div>';
-  h += '<div class="dfliphint" id="mrhint">'+(o.wake ? 'Slide your finger on the card to wake <b>'+esc(X.t[0])+'</b>' : 'Tap the card to see it big · slide to tilt')+' <button class="btn sm dflipbtn" id="dflipBtn" type="button">↻ Flip</button></div></div><div class="dt">';
+  h += '<div class="dfliphint"><span id="mrhint">'+(o.wake ? 'Slide your finger on the card to wake <b>'+esc(X.t[0])+'</b>' : 'Tap the card to see it big · slide to tilt')+'</span> <button class="btn sm dflipbtn" id="dflipBtn" type="button">↻ Flip</button></div></div><div class="dt">';
   h += '<div class="tagrow">'+mrTagHTML(id)+'</div>';
   h += '<h2 class="say" data-mrsay="name:'+id+'">'+esc(X.t[0])+' <span class="spk">🔊</span></h2>';
   h += '<div class="nat say" data-mrsay="ja:'+id+'">'+esc(X.t[1])+' <span class="spk">🔊</span></div>';
