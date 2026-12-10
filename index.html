@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.178', errs = [], shown = false;
+  var V = '26.11.179', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -3311,7 +3311,8 @@ body[data-calm=on] .mrglow,body[data-calm=on] .mrtr-card{animation:none}
 .mrt-st circle{fill:rgba(255,246,220,.45)}
 .mrt-fin{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:rgba(243,223,166,.55)}
 .mrt-fin b{position:absolute;font-size:16px;margin-left:4px}
-.mrpagehead{margin:4px 0 10px}
+.mrpagehead{grid-column:1/-1;margin:4px 0 10px;min-width:0}   /* 26.11.179: the moon panel spans the whole page, not one card column */
+.mrpagehead .panel.mrhp{margin:0}
 .mrban{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:10px 14px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;background:linear-gradient(135deg,var(--mr-ind),var(--mr-ink));color:#fff6dc;box-shadow:inset 0 0 0 1.5px var(--mr-gold),0 4px 14px rgba(11,16,48,.3)}
 .mrban img{width:40px;height:40px;object-fit:contain}
 .mrban span{flex:1;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.3}
