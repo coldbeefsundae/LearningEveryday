@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.179', errs = [], shown = false;
+  var V = '26.11.180', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -3328,6 +3328,24 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .mbhint{margin-top:6px}
 @media (prefers-reduced-motion:reduce){.mrban-go{animation:none}}
 body[data-calm=on] .mrban-go{animation:none}
+
+/* 26.11.180: core work first */
+.panel.corebar{background:linear-gradient(135deg,#1d2552,#2c3a7a);color:#fff6dc;border:1px solid rgba(243,223,166,.5)}
+.corehd{font-size:15px}
+.corekit{display:flex;gap:10px;align-items:center;margin-top:8px;line-height:1.4}
+.corekf{font-size:28px}
+.quest.qlock{opacity:.72;filter:saturate(.6)}
+.qlockline{margin:8px 0 2px;font-weight:700;font-size:14px;opacity:.9}
+.quest.qstart{box-shadow:0 0 0 3px #ffd36b,0 0 22px rgba(255,211,107,.75)!important;animation:qStartGlow 2.2s ease-in-out infinite}
+@keyframes qStartGlow{50%{box-shadow:0 0 0 3px #ffd36b,0 0 34px rgba(255,211,107,1)}}
+.qstartl{display:block;font-weight:900;color:#b7791f;font-size:12px}
+.qntline{margin:6px 0 2px}
+.panel.mbpanel.mblock{opacity:.8;filter:saturate(.6)}
+.corelist{display:flex;flex-direction:column;gap:6px}
+.corerow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.coreest{display:inline-flex;gap:4px;align-items:center}
+@media (prefers-reduced-motion:reduce){.quest.qstart{animation:none}}
+body[data-calm=on] .quest.qstart{animation:none}
 </style>
 </head>
 <body data-theme="grape" data-skin="hybrid">
@@ -3588,6 +3606,7 @@ function checkNewDay(){
       dlClose(dk);
       for(var kk = addDaysKey(dk, 1); kk < today && dg < 60; kk = addDaysKey(kk, 1), dg++) dlClose(kk);
     }catch(e){}
+    try{ coreExcusePast(state.date); }catch(_){}   /* 26.11.180: a late night doesn't make Mindfulness "missed" */
     finalizePastDays(state.date, today);
     state.date = today;
     resetProgress(true);
@@ -4851,6 +4870,7 @@ function toggleTask(id, cardEl){
 }
 
 function afterProgressChange(){
+  try{ coreTrack(); }catch(_){}   /* 26.11.180 */
   try{ payQuestPoints(); }catch(e){}
   var act = activeTasks();
   var allDone = act.length > 0 && act.every(function(t){ return state.done[t.id]; });
@@ -4945,6 +4965,7 @@ function timerRemaining(t){
   return tm.running ? Math.max(0, tm.endsAt - Date.now()) : tm.remaining;
 }
 function startTimer(t){
+  try{ if(calmLocked(t)){ Sound.untick(); toast('🔒 '+funLockText(funState()), 3600); return; } }catch(_){}
   var tm = timerOf(t); var total = t.minutes*60000;
   if(tm.remaining <= 0) tm.remaining = total;
   tm.endsAt = Date.now() + tm.remaining; tm.running = true;
@@ -6881,9 +6902,12 @@ function questPtsHTML(t){
   }catch(e){ return ''; }
 }
 function questHTML(t, i){
-  var done = !!state.done[t.id];
-  var h = '<div class="quest p'+(i%PALETTES)+(done?' done':'')+(t.calm?' calm':'')+'" data-id="'+esc(t.id)+'" role="button" aria-pressed="'+done+'">';
-  h += '<div class="q-main"><div class="tile">'+esc(t.emoji)+'</div><div class="q-name">'+esc(t.kq ? kqName() : t.name)+gQuestBadge(t)+questPtsHTML(t)+'</div><div class="check">'+(done?'✓':'')+'</div></div>';
+  var done = !!state.done[t.id], nt = state.done[t.id] === 'nt', lk = false, sh = false;
+  try{ lk = calmLocked(t); sh = !done && coreStartId() === t.id; }catch(_){}   /* 26.11.180: core work first */
+  var h = '<div class="quest p'+(i%PALETTES)+(done?' done':'')+(t.calm?' calm':'')+(lk?' qlock':'')+(sh?' qstart':'')+'" data-id="'+esc(t.id)+'" role="button" aria-pressed="'+done+'">';
+  h += '<div class="q-main"><div class="tile">'+esc(t.emoji)+'</div><div class="q-name">'+esc(t.kq ? kqName() : t.name)+gQuestBadge(t)+questPtsHTML(t)+(sh ? '<small class="qstartl">⭐ Start here</small>' : '')+'</div><div class="check">'+(nt ? '🌙' : (done?'✓':(lk?'🔒':'')))+'</div></div>';
+  if(nt) return h + '<div class="hint qntline">🌙 No time tonight. That\u2019s OK, today still counts.</div></div>';
+  if(lk){ var F0 = funState(); return h + '<div class="qlockline">🔒 '+esc(funLockText(F0))+'</div></div>'; }
   if(t.kq){ try{ var kd = kanjiToday(); if(kd) h += '<button class="kqday" data-kj="today"><span class="kqdk" lang="ja">'+esc(kd.k)+'</span><span class="kqdt"><small>Kanji of the day'+(kjDoneToday() ? ' \u2713' : '')+'</small><b lang="ja">'+esc(kd.w || '')+'</b></span></button>'; }catch(_){} }
   if(t.minutes > 0){
     var tm = state.timers[t.id], running = tm && tm.running, rem = timerRemaining(t);
@@ -6917,6 +6941,8 @@ function kitMood(){
     if(state.result === 'late') return {mood:'cheer', say:'You did it! Finishing after '+dl+' still earns half the finish bonus. You got '+pe+' points today. You stuck with it and that really counts! 💖'};
     return {mood:'cheer', say:'You did it! Amazing work!'};
   }
+  try{ if(coreTime()){ var CF = funState(); if(!CF.open && CF.left.length){ var tb = Math.max(0, coreBedMin() - coreNowMin()), nd = 0; CF.left.forEach(function(t){ nd += coreEst(t); });
+    return {mood:'happy', say:'Core work time! It takes about '+nd+' minutes and bedtime is in '+tb+'. '+(nd <= tb ? 'You can do it if we start now: ' : 'Let\'s start right now with ')+coreName(CF.left[0])+'!'}; } } }catch(_){}   /* 26.11.180 */
   if(d === 0) return {mood:'happy', say:'Ready for today\'s quests? Let\'s go!'};
   var left = act.length - d;
   return {mood:'happy', say:'Nice! Only '+left+' more quest'+(left === 1 ? '' : 's')+' to go.'};
@@ -6953,48 +6979,145 @@ function ftHours(m){ return m % 60 === 0 ? (m/60)+(m === 60 ? ' hour' : ' hours'
    "One break per big quest" (default) lets her rest between them; "one after all of them" waits until they're all done.
    StarQuest can't stop YouTube Music, so it times the break and chimes when it's over if she's back in the app. */
 var MB_RE = /kanji|漢字|writ|homework|hillcrest/i;
+/* ---------- 26.11.180: 🌙 Core work first ----------
+   One idea: fun quests are "paid for" with core work.
+   · Fun quests = Mindfulness (calm-style quests) and the 🎧 music break.
+   · Before core-work time, each fun quest needs one finished core quest (so no fun back to back).
+   · During core-work time (7:30 pm until bedtime by default), fun quests wait until ALL core quests are done.
+   · Days with no core quests: nothing is locked. Parent → Time & limits → 🔓 Unlock tonight for exceptions.
+   · If core work runs so late that Mindfulness can't fit before bedtime, it's marked 🌙 "no time tonight"
+     and doesn't count as missed (no points for it, but the day still counts). */
+function coreCfg(){
+  var c = state.core = state.core || {};
+  if(c.on === undefined) c.on = true;
+  if(!c.start) c.start = '19:30';
+  if(c.ids === undefined && state.mbc && Array.isArray(state.mbc.ids)) c.ids = state.mbc.ids.slice();
+  c.est = c.est || {};
+  return c;
+}
+function coreIds(){
+  var c = coreCfg();
+  if(Array.isArray(c.ids)) return c.ids;
+  return (state.tasks || []).filter(function(t){ return !t.calm && (t.kq || MB_RE.test(t.name || '')); }).map(function(t){ return t.id; });
+}
+function coreTasks(){ var ids = coreIds(); return activeTasks().filter(function(t){ return !t.calm && ids.indexOf(t.id) > -1; }); }
+function coreNowMin(){ var n = new Date(); return n.getHours()*60 + n.getMinutes(); }
+function coreBedMin(){ return hm2min(state.eco && state.eco.bedTime, '21:00'); }
+function coreStartMin(){ return hm2min(coreCfg().start, '19:30'); }
+function coreTime(){ var c = coreCfg(); if(!c.on) return false; var m = coreNowMin(), s = coreStartMin(), b = coreBedMin(); return s < b && m >= s && m < b; }
+function coreEst(t){ var c = coreCfg(); if(c.est[t.id] > 0) return c.est[t.id]; return t.minutes > 0 ? t.minutes : 20; }
+function coreName(t){ return t.kq ? kqName() : t.name; }
+function calmTasks(){ return activeTasks().filter(function(t){ return t.calm; }); }
+function funUsed(){ return calmTasks().filter(function(t){ return state.done[t.id] && state.done[t.id] !== 'nt'; }).length + mbDay().used; }
+/* {open, why:'one'|'core'|'', left:[core quests not done]} */
+function funState(){
+  var c = coreCfg(), ct = coreTasks();
+  var left = ct.filter(function(t){ return !state.done[t.id]; });
+  if(!c.on || !ct.length || state.restToday || c.openDay === dateKey()) return {open:true, why:'', left:left, ct:ct};
+  if(coreTime()) return left.length ? {open:false, why:'core', left:left, ct:ct} : {open:true, why:'', left:left, ct:ct};
+  var credits = ct.length - left.length;
+  return funUsed() < credits ? {open:true, why:'', left:left, ct:ct} : {open:false, why:'one', left:left, ct:ct};
+}
+function funLockText(F){
+  if(F.why === 'core') return 'After all your core work tonight: '+F.left.map(coreName).join(' · ');
+  if(F.left.length) return 'Finish one core quest first: '+F.left.map(coreName).join(' · ');
+  return 'You had your fun breaks today. 🌟';
+}
+function calmLocked(t){
+  if(!t || !t.calm || state.done[t.id]) return false;
+  var tm = state.timers && state.timers[t.id];
+  if(tm && (tm.running || (tm.remaining > 0 && tm.remaining < t.minutes*60000))) return false;   /* already started: let her finish */
+  return !funState().open;
+}
+/* Kit's time math, only during core-work time while core work is left */
+function coreBannerHTML(){
+  if(!coreTime()) return '';
+  var F = funState(); if(F.open || !F.left.length) return '';
+  var toBed = Math.max(0, coreBedMin() - coreNowMin()), need = 0;
+  F.left.forEach(function(t){ need += coreEst(t); });
+  var first = coreName(F.left[0]);
+  var say = need <= toBed ? 'You have time if you start now. Start with <b>'+esc(first)+'</b>!' : 'That\u2019s more than the time left, so let\u2019s start right now with <b>'+esc(first)+'</b>!';
+  return '<div class="panel corebar"><div class="corehd">🌙 <b>Core work time</b> · bedtime '+esc(fmt12(state.eco.bedTime || '21:00'))+' · <b>'+toBed+' min</b> left</div>'+
+    '<div class="corekit"><span class="corekf">🦊</span><span>Your core work left takes about <b>'+need+' min</b> ('+esc(F.left.map(coreName).join(', '))+'). '+say+'</span></div></div>';
+}
+function coreStartId(){ if(!coreTime()) return null; var F = funState(); return (!F.open && F.left.length) ? F.left[0].id : null; }
+/* remember when core work was finished, so a late night can excuse Mindfulness */
+function coreTrack(){
+  try{
+    var d = dateKey(), ct = coreTasks(), act = activeTasks();
+    var allCore = ct.length && ct.every(function(t){ return !!state.done[t.id]; });
+    var snap = state.coreSnap = (state.coreSnap && state.coreSnap.d === d) ? state.coreSnap : {d:d};
+    if(allCore){ if(!snap.fin) snap.fin = Date.now(); } else snap.fin = 0;
+    snap.other = act.filter(function(t){ return !t.calm; }).every(function(t){ return !!state.done[t.id]; });
+    var cl = act.filter(function(t){ return t.calm && !state.done[t.id]; });
+    snap.calm = cl.map(function(t){ return t.id; }); snap.calmMin = cl.reduce(function(a, t){ return a + (t.minutes || 5); }, 0);
+  }catch(_){}
+}
+function coreExcusable(dk){
+  var c = coreCfg(), s = state.coreSnap;
+  if(!c.on || !s || s.d !== dk || !s.fin || !s.other || !s.calm || !s.calm.length) return false;
+  var f = new Date(s.fin), fm = f.getHours()*60 + f.getMinutes();
+  return coreBedMin() - fm < s.calmMin;   /* finished too close to bedtime to fit it */
+}
+function coreBedCheck(){   /* at bedtime, with the app open */
+  try{
+    var d = dateKey(); if(state.restToday || coreNowMin() < coreBedMin() || !coreExcusable(d)) return;
+    state.coreSnap.calm.forEach(function(id){ if(!state.done[id]){ state.done[id] = 'nt'; state.paidQ = state.paidQ || {}; state.paidQ[id] = 0; } });
+    state.coreSnap.calm = [];
+    afterProgressChange();
+    toast('🌙 No time for Mindfulness tonight. That\u2019s OK, today still counts. Sleep well!', 4500);
+  }catch(_){}
+}
+function coreExcusePast(dk){   /* she closed the app before bedtime: settle yesterday when she opens it again */
+  try{
+    if(state.history[dk] || state.restToday || !coreExcusable(dk)) return;
+    var cont = state.lastComplete === addDaysKey(dk, -1);
+    state.streak = cont ? state.streak + 1 : 1;
+    if(!cont) state.streakPaid = {};
+    state.lastComplete = dk; state.daysCompleted += 1; state.history[dk] = 'done';
+    if(state.streak > (state.streakBest || 0)) state.streakBest = state.streak;
+    state.coreSnap = null;
+  }catch(_){}
+}
+setInterval(function(){ try{ if(state && state.coreSnap) coreBedCheck(); }catch(_){} }, 30000);
 function mbCfg(){
   var c = state.mbc = state.mbc || {};
   if(c.on === undefined) c.on = true;
   if(!(c.min > 0)) c.min = 10;
-  if(c.mode !== 'all') c.mode = 'each';
   return c;
-}
-function mbIds(){
-  var c = mbCfg();
-  if(Array.isArray(c.ids)) return c.ids;
-  return (state.tasks || []).filter(function(t){ return t.kq || MB_RE.test(t.name || ''); }).map(function(t){ return t.id; });
 }
 function mbDay(){
   var d = dateKey(), s = state.mb;
   if(!s || s.d !== d) s = state.mb = {d:d, used:0, end:0, noted:true};
   return s;
 }
+function mbLen(){   /* never runs past bedtime */
+  var c = mbCfg(), toBed = coreBedMin() - coreNowMin();
+  return (toBed > 0 && toBed < c.min) ? toBed : c.min;
+}
 function mbInfo(){
-  var ids = mbIds(), act = activeTasks().filter(function(t){ return ids.indexOf(t.id) > -1; });
-  var done = act.filter(function(t){ return !!state.done[t.id]; }), c = mbCfg(), s = mbDay();
-  var earned = !act.length ? 0 : (c.mode === 'all' ? (done.length === act.length ? 1 : 0) : done.length);
-  return {act:act, done:done, left:act.filter(function(t){ return !state.done[t.id]; }), earned:earned, ready:Math.max(0, earned - s.used), s:s, c:c};
+  var F = funState(), s = mbDay(), len = mbLen(), late = len < 5;
+  return {F:F, s:s, len:len, late:late, ready:(F.open && !late && !mbRunning()) ? 1 : 0, act:F.ct};
 }
 function mbRunning(){ try{ var s = state.mb; return !!(s && s.end && s.end > Date.now()); }catch(_){ return false; } }
 function mbHTML(){
   var c = mbCfg(); if(!c.on) return '';
   var I = mbInfo(); if(!I.act.length) return '';
-  var h = '<div class="panel mbpanel" id="mbpanel"><div class="mbhead"><span class="mbico">🎧</span><div><b>Music break</b>';
+  var h = '<div class="panel mbpanel'+(I.ready || mbRunning() ? '' : ' mblock')+'" id="mbpanel"><div class="mbhead"><span class="mbico">'+(I.ready || mbRunning() ? '🎧' : '🔒')+'</span><div><b>Music break</b>';
   if(mbRunning()){
     h += '<div class="mbsub">Enjoy your music! <b id="mbLeft">'+mmss(I.s.end - Date.now())+'</b> left</div></div></div>';
     h += '<div class="row mbbtns"><a class="btn primary" href="'+mbAppHref()+'" data-mb="open">🎵 Back to YouTube Music</a><button class="btn small" data-mb="stop">⏹ I\u2019m done</button></div><div class="hint mbhint">If YouTube Music doesn\u2019t open, open it from the home screen. Your timer is running.</div>';
-  } else if(I.ready > 0){
-    h += '<div class="mbsub">You earned '+(I.ready === 1 ? 'a' : I.ready)+' '+c.min+'-minute music break'+(I.ready === 1 ? '' : 's')+'! Take '+(I.ready === 1 ? 'it' : 'one')+' whenever you like.</div></div></div>';
+  } else if(I.F.open && I.late){
+    h += '<div class="mbsub">No time for music tonight. 🌙 Bedtime is soon.</div></div></div>';
+  } else if(I.ready){
+    h += '<div class="mbsub">You earned a '+I.len+'-minute music break! Take it whenever you like.</div></div></div>';
     h += '<div class="row mbbtns"><a class="btn primary mbgo" href="'+mbAppHref()+'" data-mb="start">▶ Start my music break</a></div>';
-  } else if(I.left.length){
-    var nm = I.left.map(function(t){ return t.kq ? kqName() : t.name; });
-    h += '<div class="mbsub">'+(c.mode === 'all' ? 'Finish ' : 'Finish one of these big quests: ')+'<b>'+esc(nm.join(c.mode === 'all' ? ', ' : ' · '))+'</b>'+(c.mode === 'all' ? ' to unlock a '+c.min+'-minute music break.' : ', then you can take a '+c.min+'-minute music break.')+'</div></div></div>';
   } else {
-    h += '<div class="mbsub">You had your music break'+(I.s.used === 1 ? '' : 's')+' today. 🎵</div></div></div>';
+    h += '<div class="mbsub">'+esc(funLockText(I.F))+'</div></div></div>';
   }
   return h + '</div>';
 }
+
 var MB_T = null;
 function mbTick(){
   var s = state.mb;
@@ -7021,7 +7144,7 @@ document.addEventListener('click', function(e){
      redraw a moment later, so the link is still there when Android follows it */
   if(a === 'start'){
     var I = mbInfo(); if(I.ready <= 0 || mbRunning()){ e.preventDefault(); return; }
-    I.s.used++; I.s.end = Date.now() + c.min*60000; I.s.noted = false; save();
+    I.s.used++; I.s.end = Date.now() + I.len*60000; I.s.noted = false; save();
     try{ if(Music.on) musicStop(); }catch(_){}
     if(!/Android/i.test(navigator.userAgent)){ e.preventDefault(); window.open('https://music.youtube.com/', '_blank'); }
     mbWatch(); setTimeout(function(){ if(tab === 'home') renderHome(); }, 600); return;
@@ -7030,28 +7153,40 @@ document.addEventListener('click', function(e){
   e.preventDefault();
   if(a === 'stop'){ var s = mbDay(); s.end = 0; s.noted = true; save(); renderHome(); try{ musicSync(); }catch(_){} return; }
   /* Parent */
+  var cc = coreCfg();
   if(a === 'on') c.on = !c.on;
-  else if(a === 'mode:each' || a === 'mode:all') c.mode = a.slice(5);
   else if(a === 'min') c.min = Math.max(5, Math.min(30, c.min + (+b.getAttribute('data-n') || 0)));
-  else if(a.indexOf('q:') === 0){ var ids = mbIds().slice(), id = a.slice(2), k = ids.indexOf(id); if(k > -1) ids.splice(k, 1); else ids.push(id); c.ids = ids; }
-  else if(a === 'auto') c.ids = null;
   else if(a === 'reset'){ var s2 = mbDay(); s2.used = 0; s2.end = 0; s2.noted = true; }
+  else if(a === 'con') cc.on = !cc.on;
+  else if(a === 'cst'){ var sm = Math.max(15*60, Math.min(coreBedMin() - 15, coreStartMin() + (+b.getAttribute('data-n') || 0))); cc.start = pad(Math.floor(sm/60))+':'+pad(sm%60); }
+  else if(a.indexOf('q:') === 0){ var ids = coreIds().slice(), id = a.slice(2), k = ids.indexOf(id); if(k > -1) ids.splice(k, 1); else ids.push(id); cc.ids = ids; }
+  else if(a === 'auto') cc.ids = null;
+  else if(a.indexOf('est:') === 0){ var ep = a.split(':'), et = findTask(ep[1]); if(et){ cc.est[ep[1]] = Math.max(5, Math.min(120, coreEst(et) + (+b.getAttribute('data-n') || 0))); } }
+  else if(a === 'unlock') cc.openDay = cc.openDay === dateKey() ? null : dateKey();
   save();
   var pm = parScroller(), st = pm ? pm.scrollTop : 0; showParentSection('time', st);
 }, true);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden && state && state.mb && state.mb.end){ mbWatch(); mbTick(); } });
 function mbParentHTML(){
-  var c = mbCfg(), ids = mbIds(), I = mbInfo();
-  var h = '<h3>🎧 Music break</h3><div class="hint" style="margin-bottom:6px">An optional break on her home screen that opens the YouTube Music app. It unlocks only after the big quests you tick below. It doesn\u2019t cost points and doesn\u2019t use screen time. StarQuest can\u2019t stop YouTube Music; it times the break and chimes when it\u2019s over if she\u2019s back in the app.</div>';
+  var c = mbCfg(), cc = coreCfg(), ids = coreIds(), F = funState();
+  var h = '<h3>🌙 Core work first</h3><div class="hint" style="margin-bottom:6px">Fun quests (🧘 Mindfulness and 🎧 the music break) are “paid for” with core work. Before core-work time, each fun quest needs one finished core quest, so no fun back to back. During core-work time, fun quests wait until <b>all</b> core quests are done, and Kit shows how long her core work takes against the time to bedtime. Days with no core quests lock nothing.</div>';
+  h += '<div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><button class="btn small'+(cc.on ? ' primary' : '')+'" data-mb="con">'+(cc.on ? '✅ On' : '⏸ Off')+'</button>';
+  h += '<span>Core-work time from</span><button class="btn small" data-mb="cst" data-n="-15">−</button><b>'+esc(fmt12(cc.start))+'</b><button class="btn small" data-mb="cst" data-n="15">+</button><span>until bedtime ('+esc(fmt12(state.eco.bedTime || '21:00'))+')</span></div>';
+  h += '<div class="hint" style="margin:8px 0 4px">Core quests'+(Array.isArray(cc.ids) ? ' (your picks)' : ' (picked automatically: Kanji, and quests named writing, homework or Hillcrest)')+'. Minutes are Kit’s estimate for the time math:</div><div class="corelist">';
+  (state.tasks || []).forEach(function(t){ if(t.calm) return; var on = ids.indexOf(t.id) > -1;
+    h += '<div class="corerow"><button class="btn small'+(on ? ' primary' : '')+'" data-mb="q:'+esc(t.id)+'">'+(on ? '✅ ' : '⬜ ')+esc(t.emoji || '')+' '+esc(coreName(t))+'</button>'+(on ? '<span class="coreest"><button class="btn small" data-mb="est:'+esc(t.id)+'" data-n="-5">−</button><b>'+coreEst(t)+' min</b><button class="btn small" data-mb="est:'+esc(t.id)+'" data-n="5">+</button></span>' : '')+'</div>'; });
+  h += '</div>';
+  if(Array.isArray(cc.ids)) h += '<div class="row" style="margin-top:6px"><button class="btn small" data-mb="auto">↺ Pick automatically again</button></div>';
+  var calm = (state.tasks || []).filter(function(t){ return t.calm; }).map(function(t){ return esc(t.name); });
+  h += '<div class="hint" style="margin-top:8px">Fun quests: '+(calm.length ? calm.join(', ')+' (quests with the calm breathing style)' : 'no calm-style quest yet')+' and the 🎧 music break. If core work runs so late that Mindfulness can’t fit before bedtime, it’s marked 🌙 “no time tonight” and doesn’t count as missed (no points for it, but the day still counts).</div>';
+  h += '<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><button class="btn small'+(cc.openDay === dateKey() ? ' primary' : '')+'" data-mb="unlock">'+(cc.openDay === dateKey() ? '🔓 Unlocked tonight (tap to undo)' : '🔓 Unlock tonight')+'</button></div><div class="hint">For exceptions: everything is open until tomorrow.</div>';
+  h += '<div class="hint" style="margin-top:6px">Right now: '+(coreTime() ? 'core-work time' : 'before core-work time')+', fun quests '+(F.open ? 'open' : 'locked')+'.</div>';
+  h += '<h3>🎧 Music break</h3><div class="hint" style="margin-bottom:6px">An optional break on her home screen that opens the YouTube Music app. It follows the core-work rule above, doesn’t cost points or screen time, and never runs past bedtime (shorter if needed; under 5 minutes left means no break). StarQuest can’t stop YouTube Music; it chimes when the break is over if she’s back in the app.</div>';
   h += '<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small'+(c.on ? ' primary' : '')+'" data-mb="on">'+(c.on ? '✅ On' : '⏸ Off')+'</button>';
   h += '<button class="btn small" data-mb="min" data-n="-5">−</button><b style="align-self:center">'+c.min+' min</b><button class="btn small" data-mb="min" data-n="5">+</button></div>';
-  h += '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px"><button class="btn small'+(c.mode === 'each' ? ' primary' : '')+'" data-mb="mode:each">One break per big quest</button><button class="btn small'+(c.mode === 'all' ? ' primary' : '')+'" data-mb="mode:all">One break after all of them</button></div>';
-  h += '<div class="hint" style="margin:8px 0 4px">Big quests that unlock it'+(Array.isArray(c.ids) ? ' (your picks)' : ' (picked automatically)')+':</div><div class="row" style="flex-wrap:wrap;gap:6px">';
-  (state.tasks || []).forEach(function(t){ var on = ids.indexOf(t.id) > -1; h += '<button class="btn small'+(on ? ' primary' : '')+'" data-mb="q:'+esc(t.id)+'">'+(on ? '✅ ' : '⬜ ')+esc(t.emoji || '')+' '+esc(t.kq ? kqName() : t.name)+'</button>'; });
-  h += '</div>';
-  if(Array.isArray(c.ids)) h += '<div class="row" style="margin-top:6px"><button class="btn small" data-mb="auto">↺ Pick automatically again</button></div>';
-  h += '<div class="hint" style="margin-top:8px">Today: '+I.s.used+' break'+(I.s.used === 1 ? '' : 's')+' taken, '+I.ready+' ready'+(mbRunning() ? ', one running now' : '')+'.</div>';
-  if(I.s.used) h += '<div class="row" style="margin-top:6px"><button class="btn small" data-mb="reset">↺ Give back today\u2019s breaks</button></div>';
+  var S = mbDay();
+  h += '<div class="hint" style="margin-top:8px">Today: '+S.used+' break'+(S.used === 1 ? '' : 's')+' taken'+(mbRunning() ? ', one running now' : '')+'.</div>';
+  if(S.used) h += '<div class="row" style="margin-top:6px"><button class="btn small" data-mb="reset">↺ Give back today\u2019s breaks</button></div>';
   return h;
 }
 function freeWindowHTML(){
@@ -7202,6 +7337,7 @@ function renderHome(){
   var h = safeSec('Top of page', function(){ return '<div class="hero"><div class="herol">'+gHeroCharm(kitHTML(km.mood,'hero'))+'<div><h1>'+greeting()+(nm ? ', '+esc(nm) : '')+'! <span class="wave">👋</span></h1><p>'+new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+'</p><div class="kitsay">'+km.say+'</div></div></div></div>'; });
   h += safeSec('Free Time', freeWindowHTML);
   h += safeSec('Routine', rtHTML);
+  h += safeSec('Core work', coreBannerHTML);   /* 26.11.180 */
   h += '<div class="sec"><h2>Today\'s Quests</h2><span class="count">'+safeSec('Count', function(){ return doneCount()+' of '+act.length+' done'+(state.restToday ? '' : ' · ⭐ '+pointsEarnedToday()+' of '+pointsMaxToday()+' points'); })+'</span></div><div class="qgrid">';
   if(!act.length) h += '<div class="empty">'+kitHTML('sleep','big')+'<br>No quests today!<br><small>Enjoy your day!</small></div>';
   act.forEach(function(t,i){ h += safeSec('Quest “'+t.name+'”', function(){ return questHTML(t,i); }); });
@@ -7480,14 +7616,19 @@ function helpData(){
     {q:'What if I don’t finish before the full moon?', a:'Nothing is lost! It just waits for the next full moon, and everything you did still counts.'},
     {q:'What can I do with my Mythical cards?', a:'Tap one to open it. Slide your finger on the card to make the creature appear, press ↻ Flip, tap ▶ Watch the legend to see its story, or ▶ Watch the awakening again.'}
   ]}); }catch(_){}
-  try{ if(mbCfg().on) kid.splice(Math.max(0, kid.length-1), 0, {t:'🎧 Music break', i:[
-    {q:'What is a music break?', a:'A '+mbCfg().min+'-minute break to listen to music in YouTube Music. Finish '+(mbCfg().mode === 'all' ? 'all your big quests' : 'one of your big quests')+' (like Kanji, writing or homework), then tap <b>▶ Start my music break</b> on your home screen.'},
-    {q:'How do I know when it’s over?', a:'Come back to StarQuest any time: it shows how much time is left, and it chimes when the break is over. Then pause your music and get back to your quests. 🌟'}
+  try{ if(coreCfg().on || mbCfg().on) kid.splice(Math.max(0, kid.length-1), 0, {t:'🌙 Core work & fun quests', i:[
+    {q:'What are core quests and fun quests?', a:'<b>Core quests</b> are your big jobs, like Kanji, writing and homework. <b>Fun quests</b> are 🧘 Mindfulness and the 🎧 music break. Fun quests are your reward for doing core work!'},
+    {q:'When can I do a fun quest?', a:'Before core work time ('+esc(fmt12(coreCfg().start))+'), finish <b>one core quest</b> for each fun quest. So: a core quest, then a fun one, then another core quest, then the other fun one.'},
+    {q:'What is core work time?', a:'From '+esc(fmt12(coreCfg().start))+' until bedtime. During core work time, fun quests wait until <b>all</b> your core quests are done. Kit tells you how long your core work takes and how long until bedtime, and a ⭐ <b>Start here</b> glow shows which quest to do first.'},
+    {q:'How does the music break work?', a:'When it unlocks, tap <b>▶ Start my music break</b> and YouTube Music opens. Come back to StarQuest any time to see how much time is left; it chimes when the break is over. It never goes past bedtime.'},
+    {q:'What if there is no time for Mindfulness?', a:'If your core work takes until bedtime, Mindfulness gets a 🌙 <b>No time tonight</b>. That\u2019s OK: today still counts!'}
   ]}); }catch(_){}
-  par.push({t:'🎧 Music break', i:[
-    {q:'How does it work?', a:'After a big quest is done, a 🎧 Music break panel on her home screen unlocks a break (10 minutes by default). Starting it opens the YouTube Music app and starts a timer in StarQuest. It costs no points and doesn’t use screen time.'},
-    {q:'Can StarQuest stop the music?', a:'No. Android doesn’t let one app stop another. StarQuest chimes and says the break is over when she’s back in the app.'},
-    {q:'Where are the settings?', a:'Parent → Time & limits → 🎧 Music break: on/off, minutes, one break per big quest or one after all of them, and which quests count as big.'}
+  par.push({t:'🌙 Core work first', i:[
+    {q:'How does it work?', a:'Fun quests (Mindfulness, i.e. calm-style quests, and the 🎧 music break) are paid for with core work. Before core-work time, each fun quest needs one finished core quest, so she can\u2019t do fun ones back to back. During core-work time (7:30 pm to bedtime by default), fun quests wait until all core quests are done. Days with no core quests lock nothing.'},
+    {q:'What does she see?', a:'Locked fun quests show 🔒 and why. During core-work time, a banner and Kit show how long her remaining core work takes (your estimates) against the minutes to bedtime, and the next core quest glows ⭐ Start here.'},
+    {q:'What if Mindfulness can\u2019t fit before bedtime?', a:'If core work finishes too close to bedtime for Mindfulness to fit, it\u2019s marked 🌙 “no time tonight”: no points for it, but it isn\u2019t a missed quest, so her day, streak and Mythicals quest-day still count. This also works if she closed the app before bedtime. If core work was done in time and she just didn\u2019t do Mindfulness, it\u2019s missed as usual.'},
+    {q:'The music break?', a:'It opens the YouTube Music app, costs no points or screen time and never runs past bedtime (shorter if needed; under 5 minutes left means no break tonight). Unused breaks don\u2019t carry over.'},
+    {q:'Where are the settings?', a:'Parent → Time & limits → 🌙 Core work first: on/off, start time, which quests are core and Kit\u2019s minute estimates, and 🔓 Unlock tonight for exceptions. 🎧 Music break: on/off and minutes.'}
   ]});
   par.push({t:'🌕 Mythicals', i:[
     {q:'What are they?', a:'Twelve MR (Mythical Rarity) cards, one awakened per full moon: Pegasus first, her own Mythical last, the rest in a surprise order. They never come from packs. Everything is in Parent → 🌕 Mythicals.'},
@@ -10048,6 +10189,7 @@ $('view-home').addEventListener('click', function(e){
   if(quest.getAttribute('data-bonus')){ bonusCardClick(); return; }
   if(e.target.closest('.timer')) return;
   var kqT = findTask(quest.getAttribute('data-id'));
+  try{ if(kqT && kqT.calm && !state.done[kqT.id] && calmLocked(kqT)){ Sound.untick(); toast('🔒 '+funLockText(funState()), 3600); return; } if(kqT && state.done[kqT.id] === 'nt') return; }catch(_){}
   if(kqT && kqT.kq){ Sound.tap(); if(state.done[kqT.id]) toast('Kanji done for today! \ud83c\udf1f'); else kqOpen(); return; }
   toggleTask(quest.getAttribute('data-id'), quest);
 });
