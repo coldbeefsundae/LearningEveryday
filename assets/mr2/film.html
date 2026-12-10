@@ -603,8 +603,18 @@ async function play(){
     await anim(650, function(k){ var e = ease(k), sx = Math.abs(Math.cos(Math.PI*e)); if(e >= .5 && !fl){ fl = true; noise(0, .35, .05, 'bandpass', 1400, 700, 1.2, .1); } flyDraw(RE, e < .5 ? 'back' : 'front', sx); });
     spawn(D.cfx[0], D.cfx[1], 40); chime([698.46, 880, 1046.5, 1396.9], .12, .1);
     setCap({yr:D.name, en:'\u201c' + nm(D.w[0]) + '\u201d', ja:nm(D.w[1])}, true);
-    await anim(2300, function(k){ RIM = easeOut(Math.min(1, k*2.3)); var b = 1 + .015*Math.sin(k*Math.PI); flyDraw({x:RE.x - RE.w*(b - 1)/2, y:RE.y - RE.h*(b - 1)/2, w:RE.w*b, h:RE.h*b}, 'front', 1); });
-    if(CLOSED) return; RIM = 1; RS = RE;
+    /* 26.11.184: the card moves up (and shrinks if it must) so it never covers her words */
+    var RF = null, RC2 = RE;
+    function capFit(){ var cr2 = cap.getBoundingClientRect(); if(!cr2.height) return null; var en2 = cap.querySelector('.yr'), top = en2 ? en2.getBoundingClientRect().top : cr2.top + 14;
+      var gap = 14, avail = top - gap - 12; if(RE.y + RE.h <= top - gap) return RE;
+      var h = Math.min(RE.h, Math.max(RE.h*.55, avail)), w = h*ASP; return {x:innerWidth/2 - w/2, y:Math.max(8, top - gap - h), w:w, h:h}; }
+    var tFit = -1;
+    await anim(2700, function(k){ RIM = easeOut(Math.min(1, k*2.3));
+      if(!RF && k > .1) RF = capFit();
+      if(RF && tFit < 0) tFit = k;
+      var mv = RF ? ease(Math.min(1, (k - tFit)/.22)) : 0; RC2 = RF ? lerpR(RE, RF, mv) : RE;
+      var b = 1 + .015*Math.sin(k*Math.PI); flyDraw({x:RC2.x - RC2.w*(b - 1)/2, y:RC2.y - RC2.h*(b - 1)/2, w:RC2.w*b, h:RC2.h*b}, 'front', 1); });
+    if(CLOSED) return; RIM = 1; RS = RC2;
   } else {
   /* ending, the friend goes home (3.5 s): the card builds itself around them, waves, then flies back to its place */
   RIM = 0; spawn(D.cfx[0], D.cfx[1], 40);
