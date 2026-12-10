@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.180', errs = [], shown = false;
+  var V = '26.11.181', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -19257,13 +19257,45 @@ function mrParentHTML(){
   h += '<h3>▶ Awakenings</h3><div class="hint">Each Mythical\'s full intro: its seal to trace, its words to her, its legend. It ends by handing the card to its page. Looking never counts.</div><div class="row" style="flex-wrap:wrap;gap:6px">';
   MR_LIST.slice(0, MR_LIST.length-1).forEach(function(x){ h += '<button class="btn small" data-mr="pv:'+x[0]+'">▶ '+esc(MR_D[x[0]].t[0])+'</button>'; });
   h += '</div>';
+  try{ h += mrShHTML(); }catch(_){}   /* 26.11.181 */
   try{ h += mrVolHTML(); }catch(_){}   /* 26.11.178 */
   return h;
 }
+/* 26.11.181: shrine music in the awakening (made by code in assets/mr2/shrine.js) */
+var MR_SH_TIERS = [[1,'low hum + music-box melody'],[4,'+ slow soft chords'],[8,'+ high echo notes'],[12,'+ a second, lower melody (complete)']];
+function mrShr(){ var s = mrSt().shr || {}; return {on: s.on !== 0, v: s.v == null ? .3 : s.v, c: s.c !== 0, t: s.t || 1}; }
+function mrShTierTxt(t){ var r = ''; MR_SH_TIERS.forEach(function(x){ if(t >= x[0]) r = (r ? r + ' ' : '') + x[1]; }); return r; }
+var MRSH = null;   // the Parent test player
+function mrShLoad(cb){
+  if(window.Shrine) return cb();
+  var sc = document.createElement('script'); sc.src = 'assets/mr2/shrine.js?v=' + encodeURIComponent(appVersion());
+  sc.onload = cb; sc.onerror = function(){ toast('Couldn\u2019t load the shrine music. Is assets/mr2/shrine.js on GitHub?'); }; document.head.appendChild(sc);
+}
+function mrShStop(){ if(MRSH){ clearTimeout(MRSH); MRSH = null; } try{ window.Shrine && Shrine.stop(1); }catch(_){} }
+function mrShTest(kind){
+  var a = state.mute ? null : audio(); if(!a){ toast('🔇 Sound is off'); return; }
+  mrShLoad(function(){
+    mrShStop(); var sh = mrShr();
+    if(kind === 'chimes'){ for(var i = 0; i < 9; i++) (function(i){ setTimeout(function(){ Shrine.chime(i, a, sh.v); }, i*330); })(i); MRSH = setTimeout(mrShStop, 6000); return; }
+    Shrine.start(a, {vol: sh.v, tier: sh.t, delay: 1.5}); MRSH = setTimeout(mrShStop, 90000);
+  });
+}
+function mrShHTML(){
+  var sh = mrShr(), playing = !!MRSH;
+  var h = '<h3>🎵 Shrine music</h3><div class="hint">Quiet music made by the app (no files) that plays during an awakening only, never on the cards pages. It grows with her collection: her 1st awakening is just a hum and a music box; by her 12th the shrine sounds complete. It fades out as the card falls. ✨ Star chimes: as her traced line lights the constellation, each star rings one note, climbing up the scale.</div>';
+  h += '<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small'+(sh.on ? ' primary' : '')+'" data-mr="shr:on:1">🎵 On</button><button class="btn small'+(sh.on ? '' : ' primary')+'" data-mr="shr:on:0">Off</button>';
+  h += '<span style="margin-left:8px">Volume</span><button class="btn small" data-mr="shr:v:-">−</button><b class="mrvv">'+sh.v.toFixed(2)+'</b><button class="btn small" data-mr="shr:v:+">+</button></div>';
+  h += '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px"><button class="btn small'+(sh.c ? ' primary' : '')+'" data-mr="shr:c:1">✨ Star chimes on</button><button class="btn small'+(sh.c ? '' : ' primary')+'" data-mr="shr:c:0">Off</button></div>';
+  h += '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center"><span>🧪 Test as awakening #</span><button class="btn small" data-mr="shr:t:-">−</button><b class="mrvv">'+sh.t+'</b><button class="btn small" data-mr="shr:t:+">+</button></div>';
+  h += '<div class="hint">#'+sh.t+': '+esc(mrShTierTxt(sh.t))+'. Changing the number while it plays changes it live. The ▶ Awakenings buttons above use this number too; her real awakenings use her real count.</div>';
+  h += '<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small'+(playing ? '' : ' primary')+'" data-mr="shtest">▶ Listen</button><button class="btn small" data-mr="shch">✨ Hear the star chimes</button><button class="btn small" data-mr="shstop">■ Stop</button></div>';
+  return h;
+}
 function mrPreview(id, op){
+  mrShStop(); var sh = mrShr();
   op = op || {}; var o = document.createElement('div'); o.id = 'mrpv';
   o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#05060f';
-  o.innerHTML = '<iframe src="'+MR_PV+'?name='+encodeURIComponent(mrName())+'&m='+encodeURIComponent(id === 'moonrabbit' ? 'moonrabbitbg' : (id || 'pegasus'))+'&intro=1'+(op.her ? '&her=1&n='+(op.n || '') : '')+'&v='+encodeURIComponent(appVersion())+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="fullscreen; autoplay"></iframe><button class="btn small" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2" data-mr="pvx">✖ Close</button>';
+  o.innerHTML = '<iframe src="'+MR_PV+'?name='+encodeURIComponent(mrName())+'&m='+encodeURIComponent(id === 'moonrabbit' ? 'moonrabbitbg' : (id || 'pegasus'))+'&intro=1'+(op.her ? '&her=1&n='+(op.n || '') : '&st='+sh.t)+'&sv='+(state.mute || !sh.on ? 0 : sh.v)+'&sc='+(sh.c && !state.mute ? 1 : 0)+'&v='+encodeURIComponent(appVersion())+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="fullscreen; autoplay"></iframe><button class="btn small" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2" data-mr="pvx">✖ Close</button>';
   document.body.appendChild(o);
 }
 /* 26.11.172: the legend film (24.3 s, painted scenes) in its own page */
@@ -19306,7 +19338,9 @@ document.addEventListener('click', function(e){
   if(a === 'hprev'){ mrTrialOpen(true); return; }
   if(a === 'hview'){ cardFilter.rar = 'MR'; cardFilter.region = 'ALL'; Sound.tap(); renderCards(); try{ var g0 = document.querySelector('.mrpagehead'); if(g0) g0.scrollIntoView({behavior:'smooth', block:'start'}); }catch(_){} return; }
   if(a === 'hlock'){ toast(v === 'finale' ? '🌙 The last Mythical will be your very own…' : '🌙 Still asleep in the stars. It wakes on a full moon.', 3200); return; }
-  if(a === 'vtest'){ mrSongTest(v); return; }
+  if(a === 'vtest'){ mrShStop(); mrSongTest(v); return; }
+  if(a === 'shtest' || a === 'shch'){ try{ mrSongStop(); }catch(_){} mrShTest(a === 'shch' ? 'chimes' : 'music'); setTimeout(function(){ var pm = parScroller(); showParentSection('myth', pm ? pm.scrollTop : 0); }, 300); return; }
+  if(a === 'shstop'){ mrShStop(); var pm1 = parScroller(); showParentSection('myth', pm1 ? pm1.scrollTop : 0); return; }
   if(a === 'snd'){ try{ var au = new Audio('assets/mr2/assets/mr-wake.mp3'); au.volume = 0.4; au.play(); }catch(_){} return; }
   var i = Object.keys(m.woke).length;
   if(a === 'first') m.first = v || null;
@@ -19316,6 +19350,11 @@ document.addEventListener('click', function(e){
   else if(a === 'live'){ m.live = v === '1'; }
   else if(a === 'vol'){ var vp = v.split(':'), vid = vp[0]; m.vol = m.vol || {}; m.vol[vid] = Math.max(.05, Math.min(1.5, Math.round((mrVol(vid) + (vp[1] === '+' ? .05 : -.05))*100)/100)); }
   else if(a === 'vreset'){ m.vol = {}; mrSongStop(); }
+  else if(a === 'shr'){ var sp = v.split(':'), s0 = m.shr = m.shr || {}, cur = mrShr();
+    if(sp[0] === 'on'){ s0.on = sp[1] === '1' ? 1 : 0; if(!s0.on) mrShStop(); }
+    else if(sp[0] === 'c') s0.c = sp[1] === '1' ? 1 : 0;
+    else if(sp[0] === 'v'){ s0.v = Math.max(.05, Math.min(1, Math.round((cur.v + (sp[1] === '+' ? .05 : -.05))*100)/100)); try{ MRSH && Shrine.vol(s0.v); }catch(_){} }
+    else if(sp[0] === 't'){ s0.t = Math.max(1, Math.min(12, cur.t + (sp[1] === '+' ? 1 : -1))); try{ MRSH && Shrine.tier(s0.t); }catch(_){} } }
   else if(a === 'undo' && i > 0){ var uid = m.ord[i-1]; delete m.woke[uid]; delete m.newc; m.cur = null; m.seen = null; try{ localStorage.removeItem('sqMythHer_'+uid); }catch(_){} }
   save(); try{ mrDotSync(1); if(tab === 'cards') renderCards(); }catch(_){}
   var pm = parScroller(), st = pm ? pm.scrollTop : 0; showParentSection('myth', st);
