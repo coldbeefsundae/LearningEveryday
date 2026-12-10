@@ -232,6 +232,7 @@ img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
   <div id="dbg"></div>
   <div id="dTip"></div>
 </div>
+<script>document.write('<script src="shrine.js?v='+encodeURIComponent(new URLSearchParams(location.search).get('v')||'')+'"><\/script>')</script>
 <script>
 (function(){
 "use strict";
@@ -284,7 +285,12 @@ var DEBUG=qs.has('debug'),SPEED=Math.max(1,+qs.get('speed')||1),START_ACT=+qs.ge
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var MID=(GM&&GM!=='pegasus'&&typeof GX!=='undefined'&&GX)?(GM==='moonrabbitbg'?'moonrabbit':GM):'pegasus';   /* 26.11.166: which Mythical this intro is for */
 var SEEN_KEY=MID==='pegasus'?'sqMythPegasusSeen':'sqMythSeen_'+MID;
-var HER=qs.has('her');if(HER){SEEN_KEY='sqMythHer_'+MID;try{document.getElementById('reset').style.display='none'}catch(e){}}   /* 26.11.173: her real awakening: own first-viewing key, no demo reset */
+var HER=qs.has('her');
+/* 26.11.181: shrine music + star chimes (made by code, see shrine.js). sv = volume (0 = off), sc=0 = no chimes, st = test tier */
+var SHV=qs.has('sv')?Math.max(0,Math.min(1,+qs.get('sv')||0)):0.3,SHC=qs.get('sc')!=='0',SHT=Math.max(1,Math.min(12,+(HER?qs.get('n'):qs.get('st'))||1)),SHX=null,SHN=0;
+function shCtx(){if(!SHX){try{var C=window.AudioContext||window.webkitAudioContext;SHX=new C()}catch(e){}}try{SHX&&SHX.resume()}catch(e){}return SHX}
+function shStop(f){try{window.Shrine&&Shrine.stop(f)}catch(e){}}
+if(HER){SEEN_KEY='sqMythHer_'+MID;try{document.getElementById('reset').style.display='none'}catch(e){}}   /* 26.11.173: her real awakening: own first-viewing key, no demo reset */
 Q('nameNote').textContent='Name used: '+NAME+'  (demo: add ?name=… to the link)';if(HER)Q('nameNote').style.display='none';
 
 /* ================= timing helpers (support fast-forward + skip) ================= */
@@ -460,7 +466,7 @@ async function run(){
   T(Q('sBorder'),{opacity:0},1500);T(guide,{opacity:0},800);T(shade,{opacity:0},800);
   Q('iStars').style.opacity=1;
   var litStars={};
-  function ignite(n){if(litStars[n])return;litStars[n]=1;var el=I.els[n];
+  function ignite(n){if(litStars[n])return;litStars[n]=1;var el=I.els[n];if(SHC&&!ff()&&window.Shrine){try{Shrine.chime(SHN++,shCtx(),SHV||.3)}catch(e){}}
     A(el,[{transform:'translate(-50%,-50%) scale(0)'},{transform:'translate(-50%,-50%) scale(1.8)',offset:.45},{transform:'translate(-50%,-50%) scale(1)'}],650);
     if(!ff()){var p=artPx(byN[n].x,byN[n].y),r=document.createElement('div');r.className='ring';Q('threadL').appendChild(r);
       r.animate([{transform:'translate('+p[0]+'px,'+p[1]+'px) scale(.2)',opacity:.9},{transform:'translate('+p[0]+'px,'+p[1]+'px) scale(2.2)',opacity:0}],{duration:700/SPEED,easing:'ease-out'}).finished.then(function(){r.remove()})}}
@@ -506,7 +512,7 @@ async function run(){
   T(Q('moonW'),{opacity:.12},3000);T(Q('art'),{transform:artT('translate(0,'+(10*CAM)+'%) scale('+cam(1.04)+')')},9000);T(Q('skyW'),{transform:'translateY('+(3*CAM)+'%) scale(1)'},9000);
   await words(TXM.l[2][0],TXM.l[2][1],true);
   /* VIII  he launches; the card falls like a leaf */
-  act(8);
+  act(8);shStop(ff()?.4:6);
   Q('txt').innerHTML='';
   if(!ff()&&!RM){var c=artPx(.6,.45);for(var d=0;d<36;d++){(function(d){var x=c[0]+(Math.random()-.5)*120,y=c[1]+(Math.random()-.5)*160,e=spark(d%3?'sm':'',x,y);
     e.animate([{transform:'translate('+x+'px,'+y+'px) scale(1)',opacity:0},{opacity:1,offset:.2},{transform:'translate('+(x+(Math.random()-.5)*60)+'px,'+(y-260-Math.random()*200)+'px) scale(.3)',opacity:0}],{duration:(1600+Math.random()*900)/SPEED,delay:d*35/SPEED,easing:'ease-out'}).finished.then(function(){e.remove()})})(d)}}
@@ -581,7 +587,7 @@ function cardMode(){
       var nb=Q('cnebO');nb.style.opacity=(0.74-0.6*ss(0.15,0.9,t)).toFixed(3);nb.style.transform='translate('+(-cx*.5).toFixed(2)+'%,'+(-cy*.5).toFixed(2)+'%) scale(1.03)';
       var rv=ss(0.28,0.92,t);
       Q('cfg').style.transform='translate('+(cx*1).toFixed(2)+'%,'+(cy*1).toFixed(2)+'%) scale('+(1+0.025*rv).toFixed(4)+')';
-      Q('ccre').style.opacity=rv.toFixed(3);if(!window.__mrWoke&&rv>0.85){window.__mrWoke=1;try{var au=new Audio('assets/mr-wake.mp3');au.volume=0.8;au.play();}catch(_){}}
+      Q('ccre').style.opacity=rv.toFixed(3);if(!window.__mrWoke&&rv>0.85){window.__mrWoke=1;try{var au=new Audio('assets/mr-wake.mp3');au.volume=0.4;au.play();}catch(_){}}
       D.stars.forEach(function(s){var p=clamp((t-0.06-Math.max(0,(s.mag-2)*0.1))/0.55,0,1),g=C.glows[s.n];
         g.style.transform='translate(-50%,-50%) scale('+(p*2.2).toFixed(3)+')';g.style.opacity=(Math.sin(Math.PI*Math.min(1,p*1.05))*0.85).toFixed(3);
         C.els[s.n].style.transform='translate(-50%,-50%) scale('+(1.1+0.45*ss(0.05,0.5,t)-0.15*rv).toFixed(3)+')'});
@@ -606,9 +612,9 @@ function keepAwake(){try{if(navigator.wakeLock)navigator.wakeLock.request('scree
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&wakeLock)keepAwake()});
 function goFull(){try{var d=document.documentElement,r=d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):(d.webkitRequestFullscreen&&d.webkitRequestFullscreen());
   if(r&&r.then)r.then(function(){try{screen.orientation.lock('portrait').catch(function(){})}catch(e){}}).catch(function(){})}catch(e){}}
-Q('go').onclick=function(e){e.stopPropagation();if(GM&&!qs.has('intro'))ffUntil=9;goFull();keepAwake();askMotion();run().catch(function(er){showErr(er.message)})};
+Q('go').onclick=function(e){e.stopPropagation();if(GM&&!qs.has('intro'))ffUntil=9;else if(window.Shrine&&(SHV>0||SHC)){var cx=shCtx();if(cx&&SHV>0)Shrine.start(cx,{vol:SHV,tier:SHT})}goFull();keepAwake();askMotion();run().catch(function(er){showErr(er.message)})};
 Q('reset').onclick=function(e){e.stopPropagation();localStorage.removeItem(SEEN_KEY);this.textContent='Reset ✓ (next run is a first viewing)'};
-Q('skip').onclick=function(e){e.stopPropagation();ffUntil=9;this.style.display='none';
+Q('skip').onclick=function(e){e.stopPropagation();ffUntil=9;shStop(1.5);this.style.display='none';
   try{document.getAnimations().forEach(function(a){var it=a.effect&&a.effect.getTiming&&a.effect.getTiming().iterations;if(it!==Infinity){try{a.finish()}catch(_){}}})}catch(_){}
   var p=pend;pend=[];p.forEach(function(f){f()})};
 /* portrait only on touch devices */
