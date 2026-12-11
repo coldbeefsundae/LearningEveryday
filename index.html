@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.184', errs = [], shown = false;
+  var V = '26.11.185', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -7181,7 +7181,7 @@ function mbParentHTML(){
   h += '<div class="hint" style="margin-top:8px">Fun quests: '+(calm.length ? calm.join(', ')+' (quests with the calm breathing style)' : 'no calm-style quest yet')+' and the 🎧 music break. If core work runs so late that Mindfulness can’t fit before bedtime, it’s marked 🌙 “no time tonight” and doesn’t count as missed (no points for it, but the day still counts).</div>';
   h += '<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><button class="btn small'+(cc.openDay === dateKey() ? ' primary' : '')+'" data-mb="unlock">'+(cc.openDay === dateKey() ? '🔓 Unlocked tonight (tap to undo)' : '🔓 Unlock tonight')+'</button></div><div class="hint">For exceptions: everything is open until tomorrow.</div>';
   h += '<div class="hint" style="margin-top:6px">Right now: '+(coreTime() ? 'core-work time' : 'before core-work time')+', fun quests '+(F.open ? 'open' : 'locked')+'.</div>';
-  h += '<h3>🎧 Music break</h3><div class="hint" style="margin-bottom:6px">An optional break on her home screen that opens the YouTube Music app. It follows the core-work rule above, doesn’t cost points or screen time, and never runs past bedtime (shorter if needed; under 5 minutes left means no break). StarQuest can’t stop YouTube Music; it chimes when the break is over if she’s back in the app.</div>';
+  h += '<h3>🎧 Music break</h3><div class="hint" style="margin-bottom:6px">An optional break on her home screen that opens the YouTube Music app. It follows the core-work rule above, doesn’t cost points or screen time, and never runs past bedtime (shorter if needed; under 5 minutes left means no break). StarQuest can’t stop YouTube Music; it chimes when the break is over if she’s back in the app.</div><a class="btn small" href="ymtest.html" style="display:inline-block;margin-bottom:8px;text-decoration:none">🧪 Test YouTube Music links</a>';
   h += '<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small'+(c.on ? ' primary' : '')+'" data-mb="on">'+(c.on ? '✅ On' : '⏸ Off')+'</button>';
   h += '<button class="btn small" data-mb="min" data-n="-5">−</button><b style="align-self:center">'+c.min+' min</b><button class="btn small" data-mb="min" data-n="5">+</button></div>';
   var S = mbDay();
@@ -19218,7 +19218,8 @@ function mrVolHTML(){
 }
 /* YouTube Music: a real link she taps (Android opens the app from a tapped link far more reliably than from script) */
 function mbAppHref(){
-  if(/Android/i.test(navigator.userAgent)) return 'intent://music.youtube.com/#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.google.android.apps.youtube.music;end';
+  /* 26.11.185: open the app's home screen (launcher intent) instead of a music.youtube.com link */
+  if(/Android/i.test(navigator.userAgent)) return 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.google.android.apps.youtube.music;end';
   return 'https://music.youtube.com/';
 }
 function mrParentHTML(){

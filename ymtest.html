@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YouTube Music link test</title>
+<style>
+body{font:16px/1.4 system-ui,sans-serif;background:#10121f;color:#eee;margin:0;padding:16px;max-width:640px}
+h1{font-size:20px;margin:0 0 6px}.hint{color:#aab;font-size:14px;margin:6px 0 14px}
+a.t,button.t{display:block;width:100%;box-sizing:border-box;text-align:left;margin:8px 0;padding:12px 14px;border-radius:12px;background:#22264a;color:#fff;text-decoration:none;border:1px solid #3a3f78;font:inherit}
+a.t b,button.t b{color:#ffd77a}.r{font-size:14px;margin:2px 0 0 4px;min-height:1em}
+#log{white-space:pre-wrap;font:12px monospace;color:#9ab;background:#0b0c16;padding:8px;border-radius:8px;margin-top:14px}
+.back{background:#3a2d10;border-color:#7a5a20}
+</style></head><body>
+<h1>🧪 YouTube Music link test</h1>
+<div class="hint">Tap each one. If YouTube Music (or anything) opens, come back to StarQuest and this page will show ✅ next to it. Please tell me which numbers worked and what you saw (nothing, a web page, the Play Store, or the app).</div>
+<a class="t back" href="./">⬅ Back to StarQuest</a>
+<div id="list"></div>
+<div id="log"></div>
+<script>
+var P = 'com.google.android.apps.youtube.music';
+var T = [
+  ['1', 'Current link (what the app uses now)', 'intent://music.youtube.com/#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=' + P + ';end'],
+  ['2', 'Open the app\u2019s home screen (launcher)', 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + P + ';end'],
+  ['3', 'App link with a web fallback', 'intent://music.youtube.com/#Intent;scheme=https;package=' + P + ';S.browser_fallback_url=https%3A%2F%2Fmusic.youtube.com%2F;end'],
+  ['4', 'Plain web link, new window', 'https://music.youtube.com/', '_blank'],
+  ['5', 'Same as 2, but started by script', 'JS'],
+  ['6', 'Play Store page for YouTube Music (checks that app links work at all)', 'market://details?id=' + P]
+];
+var log = document.getElementById('log'), list = document.getElementById('list'), pend = null;
+function L(m){ log.textContent += new Date().toLocaleTimeString() + '  ' + m + '\n'; }
+L('Android: ' + /Android/i.test(navigator.userAgent) + ' · installed app window: ' + (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches));
+L(navigator.userAgent);
+T.forEach(function(t){
+  var el = t[2] === 'JS' ? document.createElement('button') : document.createElement('a');
+  el.className = 't'; el.innerHTML = '<b>' + t[0] + '.</b> ' + t[1] + '<div class="r" id="r' + t[0] + '"></div>';
+  if(t[2] !== 'JS'){ el.href = t[2]; if(t[3]) el.target = t[3]; }
+  el.addEventListener('click', function(){
+    pend = {n:t[0], at:Date.now()}; document.getElementById('r' + t[0]).textContent = '\u23f3 tapped\u2026';
+    L('tap ' + t[0]);
+    if(t[2] === 'JS') location.href = T[1][2];
+    setTimeout(function(){ if(pend && pend.n === t[0] && !document.hidden){ document.getElementById('r' + t[0]).textContent = '\u274c nothing opened (still here after 2.5 s)'; L(t[0] + ': nothing'); pend = null; } }, 2500);
+  });
+  list.appendChild(el);
+});
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden && pend){ L(pend.n + ': left the page after ' + (Date.now() - pend.at) + ' ms'); var r = document.getElementById('r' + pend.n); if(r) r.textContent = '\u2705 something opened'; pend = null; }
+});
+</script></body></html>
