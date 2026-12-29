@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.195', errs = [], shown = false;
+  var V = '26.11.196', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -20257,7 +20257,7 @@ document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('[data-mr]'); if(!b) return;
   e.preventDefault(); e.stopPropagation();
   var p = b.getAttribute('data-mr').split(':'), m = mrSt(), a = p[0], v = p.slice(1).join(':');
-  if(a === 'pvx'){ MRH = null; var o = $('mrpv'); if(o) o.remove(); return; }
+  if(a === 'pvx'){ MRH = null; var o = $('mrpv'); if(o) o.remove(); try{ mrTopNow(); }catch(_){} return; }
   if(a === 'pv'){ MRH = null; mrPreview(v); return; }
   if(a === 'lg'){ mrFilm(v); return; }
   if(a === 'mcards'){ var ps0 = parScroller(); MRV.mscroll = ps0 ? ps0.scrollTop : 0; mrCardsPage(); return; }
@@ -20591,6 +20591,7 @@ document.addEventListener('click', function(e){
 window.addEventListener('message', function(e){
   var d = e.data; if(!d || d.sqmr !== 'card') return;
   var o = $('mrpv'); if(o) o.remove();
+  try{ mrTopNow(); var md = $('modal'); if(md) md.scrollTop = 0; }catch(_){}   /* 26.11.196: back at the top of the card page, like after the LL story and the legend film */
   var id = MR_D[d.m] ? d.m : 'pegasus';
   if(MRH && MRH.id === id){ var real = mrHerDone(id); MRL.snd = real; mrDetail(id, {wake:true}); return; }   /* 26.11.173: her real full-moon night */
   if(parentUnlocked && window.__parCtx) mrDetail(id, {wake:true, from:'cards'}); else mrDetail(id, {wake:true});
