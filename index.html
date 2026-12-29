@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.187', errs = [], shown = false;
+  var V = '26.11.188', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -507,7 +507,7 @@ h1,h2,h3,p{margin:0}
 .packart::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),inset 0 2px 6px rgba(255,255,255,.18);z-index:2;pointer-events:none}
 .pkart-svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:inherit}
 .packart::after{content:"";position:absolute;top:0;bottom:0;width:60%;left:-80%;z-index:3;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);animation:packshine 2.6s ease-in-out infinite}
-@keyframes packshine{60%,100%{left:130%}}
+@keyframes packshine{0%{transform:translateX(0)}60%,100%{transform:translateX(350%)}}   /* 26.11.187: slide, no re-layout */
 @keyframes floaty{50%{transform:translateY(-14px) rotate(1.5deg)}}
 .packart .pl{font-size:76px;position:relative;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
 .packart .pt{position:relative;text-align:center;font-weight:900;letter-spacing:.14em;font-size:14px;text-shadow:0 2px 6px rgba(0,0,0,.35);line-height:1.5}
@@ -6021,25 +6021,14 @@ function pkDefs(u){
   '</defs>';
 }
 function packArtSVG(){
-  var u = 'pk'+(PK_UID++), cx = 115, cy = 156, g = 'url(#'+u+'gd)';
+  /* 26.11.187: the pack matches the new card back (painted Kit on the moon) with foil crimps top and bottom */
+  var u = 'pk'+(PK_UID++), g = 'url(#'+u+'gd)';
   var h = '<svg class="pkart-svg" viewBox="0 0 230 322" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+pkDefs(u);
-  h += '<rect width="230" height="322" fill="url(#'+u+'bg)"/><rect width="230" height="322" fill="url(#'+u+'gl)"/>';
-  h += pkRays(cx, cy, 36, 330, .09) + pkDots(46, 230, 22, 300, 11);
-  var top = [[26,86],[56,64],[92,74],[130,56],[168,70],[200,88]], bot = [[24,236],[60,254],[96,244],[132,256],[170,242],[204,230]];
-  [top, bot].forEach(function(P){
-    var d = ''; P.forEach(function(q, k){ d += (k ? 'L' : 'M')+q[0]+' '+q[1]; });
-    h += '<path d="'+d+'" fill="none" stroke="#ffe28a" stroke-opacity=".5" stroke-width=".9"/>';
-    P.forEach(function(q){ h += pkStar(q[0], q[1], 4.6, g); });
-  });
-  h += '<circle cx="'+cx+'" cy="'+cy+'" r="76" fill="none" stroke="#ffd966" stroke-width="5" opacity=".8" filter="url(#'+u+'bl)"/>';
-  h += '<circle cx="'+cx+'" cy="'+cy+'" r="73" fill="url(#'+u+'pl)"/>';
-  h += '<circle cx="'+cx+'" cy="'+cy+'" r="73" fill="none" stroke="'+g+'" stroke-width="5"/>';
-  h += '<circle cx="'+cx+'" cy="'+cy+'" r="70" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".8"/>';
-  h += '<circle cx="'+cx+'" cy="'+cy+'" r="75.6" fill="none" stroke="#7a4d0b" stroke-opacity=".55" stroke-width=".7"/>';
-  h += '<svg x="'+(cx-60)+'" y="'+(cy-66)+'" width="120" height="124" viewBox="0 0 120 124" filter="url(#'+u+'sh)">'+PK_KIT+'</svg>';
-  h += '<text x="115" y="41" text-anchor="middle" font-size="25" font-weight="900" letter-spacing="3.2" fill="url(#'+u+'gv)" stroke="#8a5a0e" stroke-width=".5" filter="url(#'+u+'ts)">STARQUEST</text>';
-  h += '<text x="115" y="278" text-anchor="middle" font-size="15.5" font-weight="900" letter-spacing="2.4" fill="url(#'+u+'gv)" stroke="#8a5a0e" stroke-width=".4" filter="url(#'+u+'ts)">HISTORY HEROES</text>';
-  h += '<text x="115" y="297" text-anchor="middle" font-size="8.4" font-weight="800" letter-spacing="1.8" fill="#d6d9ff" opacity=".85">A PACK OF '+CARDS_PER_PACK+' CARDS</text>';
+  h += '<rect width="230" height="322" fill="#0a1128"/><image href="assets/frames/back-m1.87dcaf3f.webp" x="0" y="0" width="230" height="322" preserveAspectRatio="xMidYMid slice"/>';
+  h += '<rect x="9" y="19" width="212" height="284" rx="10" fill="none" stroke="'+g+'" stroke-width="1.1"/>';
+  h += '<circle cx="115" cy="132.3" r="65.8" fill="none" stroke="'+g+'" stroke-width="1.5"/>';
+  h += '<text x="115" y="39" text-anchor="middle" font-size="8.6" font-weight="700" letter-spacing="2.6" fill="url(#'+u+'gv)" style="font-family:\'Noto Serif Display\',Georgia,\'Times New Roman\',serif">HISTORY HEROES</text>';
+  h += '<text x="115" y="51" text-anchor="middle" font-size="6.2" font-weight="600" letter-spacing="2" fill="#d6d9ff" opacity=".7">A PACK OF '+CARDS_PER_PACK+' CARDS</text>';
   h += '<rect width="230" height="13" fill="url(#'+u+'cr)"/><rect y="309" width="230" height="13" fill="url(#'+u+'cr)"/>';
   h += '<rect y="12" width="230" height="1.2" fill="#fff" opacity=".18"/><rect y="309" width="230" height="1.2" fill="#fff" opacity=".18"/>';
   return h + '</svg>';
