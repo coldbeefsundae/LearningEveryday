@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.193', errs = [], shown = false;
+  var V = '26.11.194', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -3501,6 +3501,27 @@ html.sq-simple .tbadge.nw{animation:none}
 @keyframes pqbsh{0%{transform:translateX(-120%) skewX(-8deg)}60%,100%{transform:translateX(230%) skewX(-8deg)}}
 html.sq-simple #pq .pq-bsh{animation:none;opacity:0}
 html.sq-simple #pq-sky i{animation:none}
+/* 26.11.194: My Plans (her own calendar with reminders) */
+.plpanel .plhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.plpanel .plhead b{font-size:18px}
+.plrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(127,127,160,.08);margin-top:6px;font-weight:800;cursor:pointer}
+.plrow .plico{font-size:22px;line-height:1}
+.plrow small{display:block;color:var(--muted);font-weight:700;font-size:13px}
+.plrow.today{background:rgba(255,200,60,.18)}
+.plrem{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#fff3c4,#ffe08a);color:#5b3a00;font-weight:800;margin-top:8px;box-shadow:0 3px 10px rgba(240,180,40,.25)}
+.plrem .plico{font-size:24px}
+.plrem .btn{margin-left:auto}
+.plcal .cday.plsel{outline:3px solid var(--accent);outline-offset:1px}
+.plcal .cday.plhas{background:rgba(110,140,255,.16)}
+.plcal .cday i{font-size:18px}
+.plcal .cday .plmore{position:absolute;bottom:2px;right:4px;font-size:10px;font-weight:900;opacity:.7}
+.plday{margin-top:12px}
+.plday h3{margin:0 0 4px;font-size:17px}
+.plform label.pll{display:block;font-weight:900;margin:14px 0 6px;font-size:15px}
+.plform input[type=text],.plform input[type=date],.plform input[type=time]{font:inherit;font-size:18px;font-weight:700;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:#222;min-height:48px;width:100%;max-width:340px}
+.plform .plchips{display:flex;flex-wrap:wrap;gap:6px}
+.plform .fchip[disabled]{opacity:.4}
+.plform .pltm{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
 </head>
 <body data-theme="grape" data-skin="hybrid">
@@ -7608,6 +7629,194 @@ document.addEventListener('click', function(e){
     f.click();
   }
 }, true);
+/* =========================================================
+   26.11.194: MY PLANS. Her own calendar: she adds appointments, birthdays and events, and StarQuest reminds her.
+   - Lives only on the tablet. Nothing about plans is sent anywhere (not in the parent alerts, not in the journal push).
+   - Reminders: real Android notifications through the app (they ring even when StarQuest is closed),
+     plus a yellow reminder on her Quests page when one is due.
+   - Plans can repeat (every week, every 2 weeks, every month, every year). She can skip one day of a repeating plan.
+   - No points for planning, on purpose.
+   ========================================================= */
+var PL_ICONS = [['doc','🦷','Dentist / doctor'],['bday','🎂','Birthday'],['party','🎉','Party'],['sport','⚽','Sport'],['lesson','🎹','Lesson'],['school','🏫','School event'],['trip','✈️','Trip'],['play','🎮','Playdate'],['other','⭐','Other']];
+var PL_REP = [['','Just once'],['w','Every week'],['2w','Every 2 weeks'],['m','Every month'],['y','Every year']];
+var PL_REM = [['7d','A week before'],['1d','The day before'],['am','That morning'],['1h','1 hour before']];
+var PL_REM_AT = {'7d':[17,0], '1d':[17,0], 'am':[7,30]};   /* "the day before" rings at 5 pm, "that morning" at 7:30 */
+var PLV = {y:0, m:0, sel:'', from:''};
+function plList(){ if(!Array.isArray(state.plans)) state.plans = []; return state.plans; }
+function plIco(p){ for(var i = 0; i < PL_ICONS.length; i++) if(PL_ICONS[i][0] === p.ic) return PL_ICONS[i][1]; return '⭐'; }
+function plById(id){ var l = plList(); for(var i = 0; i < l.length; i++) if(l[i].id === id) return l[i]; return null; }
+function plAddDays(k, n){ var d = parseKey(k); d.setDate(d.getDate()+n); return dateKey(d); }
+function plTimeStr(tm){ if(!tm) return ''; var p = tm.split(':'), d = new Date(2000, 0, 1, +p[0], +p[1]); return d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); }
+function plRepStr(p){ var d = parseKey(p.d);
+  if(p.rep === 'w') return 'Every '+d.toLocaleDateString(undefined, {weekday:'long'});
+  if(p.rep === '2w') return 'Every 2 weeks on '+d.toLocaleDateString(undefined, {weekday:'long'});
+  if(p.rep === 'm') return 'Every month on the '+d.getDate()+(['th','st','nd','rd'][(d.getDate()%10 < 4 && Math.floor(d.getDate()/10) !== 1) ? d.getDate()%10 : 0]);
+  if(p.rep === 'y') return 'Every year on '+d.toLocaleDateString(undefined, {month:'long', day:'numeric'});
+  return ''; }
+/* every date this plan happens between a and b (date keys, inclusive) */
+function plOcc(p, a, b){
+  var out = [], skip = p.skip || [];
+  if(!p.rep){ if(p.d >= a && p.d <= b && skip.indexOf(p.d) < 0) out.push(p.d); return out; }
+  var s = parseKey(p.d), day = s.getDate(), n = 0, k = p.d;
+  while(k <= b && n < 800){
+    if(k >= a && skip.indexOf(k) < 0) out.push(k);
+    n++;
+    if(p.rep === 'w') k = plAddDays(p.d, 7*n);
+    else if(p.rep === '2w') k = plAddDays(p.d, 14*n);
+    else { var y = s.getFullYear() + (p.rep === 'y' ? n : 0), m = s.getMonth() + (p.rep === 'm' ? n : 0), last = new Date(y, m+1, 0).getDate(); k = dateKey(new Date(y, m, Math.min(day, last), 12)); }
+  }
+  return out; }
+/* all plan days between a and b, sorted */
+function plBetween(a, b){ var out = []; plList().forEach(function(p){ plOcc(p, a, b).forEach(function(k){ out.push({p:p, k:k}); }); });
+  out.sort(function(x, y){ return x.k < y.k ? -1 : x.k > y.k ? 1 : ((x.p.tm || '') < (y.p.tm || '') ? -1 : 1); }); return out; }
+function plWhen(k){ var t = dateKey(), d = Math.round((parseKey(k) - parseKey(t))/864e5);
+  if(d === 0) return 'Today'; if(d === 1) return 'Tomorrow'; if(d > 1 && d < 7) return parseKey(k).toLocaleDateString(undefined, {weekday:'long'});
+  return parseKey(k).toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'}); }
+function plAt(o, r){ var d = parseKey(o.k);
+  if(r === '1h'){ if(!o.p.tm) return 0; var t = o.p.tm.split(':'); d.setHours(+t[0], +t[1], 0, 0); return d.getTime() - 3600e3; }
+  var a = PL_REM_AT[r]; if(!a) return 0; if(r === '7d') d.setDate(d.getDate()-7); if(r === '1d') d.setDate(d.getDate()-1); d.setHours(a[0], a[1], 0, 0); return d.getTime(); }
+function plEnd(o){ var d = parseKey(o.k); if(o.p.tm){ var t = o.p.tm.split(':'); d.setHours(+t[0], +t[1], 0, 0); return d.getTime() + 3600e3; } d.setHours(23, 59, 0, 0); return d.getTime(); }
+function plLine(o){ return plWhen(o.k) + (o.p.tm ? ' · ' + plTimeStr(o.p.tm) : '') + (o.p.rep ? ' · 🔁' : ''); }
+
+/* ---------- reminders that are due right now (shown on her Quests page) ---------- */
+function plDue(){
+  var now = Date.now(), t = dateKey(), seen = state.planSeen || {}, out = [];
+  plBetween(plAddDays(t, -1), plAddDays(t, 8)).forEach(function(o){
+    if(plEnd(o) < now) return;
+    var best = null; (o.p.rem || []).forEach(function(r){ var at = plAt(o, r); if(at && at <= now && (!best || at > best.at)) best = {r:r, at:at}; });
+    if(best && !seen[o.p.id+'@'+o.k+'#'+best.r]) out.push({o:o, r:best.r});
+  });
+  return out; }
+function plHomeHTML(){
+  var l = plList(), t = dateKey();
+  if(!l.length) return '<div class="panel plpanel"><div class="plhead"><div><b>📅 My Plans</b><div class="hint" style="margin:2px 0 0">Add appointments, birthdays and events. StarQuest will remind you!</div></div><button class="btn small" data-pl="add">➕ Add a plan</button></div></div>';
+  var h = '<div class="panel plpanel"><div class="plhead"><b>📅 '+(new Date().getDay() === 0 ? 'Your week ahead' : 'My Plans')+'</b><div class="row" style="gap:6px;margin:0"><button class="btn small" data-pl="add">➕ Add</button><button class="btn small" data-pl="open">📅 Calendar</button></div></div>';
+  plDue().forEach(function(d){ var o = d.o;
+    h += '<div class="plrem"><span class="plico">🔔</span><span>'+esc(plWhen(o.k))+': '+plIco(o.p)+' '+esc(o.p.t)+(o.p.tm ? ' at '+esc(plTimeStr(o.p.tm)) : '')+'</span><button class="btn small" data-pl="seen" data-k="'+esc(o.p.id+'@'+o.k+'#'+d.r)+'">Got it 👍</button></div>'; });
+  var up = plBetween(t, plAddDays(t, 6));
+  if(!up.length) h += '<div class="hint" style="margin-top:6px">Nothing planned this week.</div>';
+  up.slice(0, 4).forEach(function(o){ h += '<div class="plrow'+(o.k === t ? ' today' : '')+'" data-pl="day" data-k="'+o.k+'"><span class="plico">'+plIco(o.p)+'</span><div>'+esc(o.p.t)+'<small>'+esc(plLine(o))+'</small></div></div>'; });
+  if(up.length > 4) h += '<div class="hint" style="margin-top:6px">+ '+(up.length-4)+' more this week</div>';
+  return h + '</div>'; }
+
+/* ---------- the calendar window ---------- */
+function plOpen(k){
+  var t = dateKey(); k = k || PLV.sel || t; var d = parseKey(k); PLV.y = d.getFullYear(); PLV.m = d.getMonth(); PLV.sel = k;
+  plShowMain(); }
+function plShowMain(){
+  var y = PLV.y, m = PLV.m, first = new Date(y, m, 1, 12), off = (first.getDay()+6)%7, days = new Date(y, m+1, 0).getDate(), t = dateKey();
+  var a = y+'-'+pad(m+1)+'-01', b = y+'-'+pad(m+1)+'-'+pad(days), by = {};
+  plBetween(a, b).forEach(function(o){ (by[o.k] = by[o.k] || []).push(o); });
+  var h = '<span data-closable></span><h2>📅 My Plans</h2><div class="cal plcal"><div class="calhead"><button class="calnav" data-pl="mon" data-n="-1" aria-label="Previous month">‹</button><b>'+MONTHS[m]+' '+y+'</b><button class="calnav" data-pl="mon" data-n="1" aria-label="Next month">›</button></div><div class="calgrid">';
+  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(function(x){ h += '<div class="dow">'+x+'</div>'; });
+  for(var i = 0; i < off; i++) h += '<div class="cday blank"></div>';
+  for(var dd = 1; dd <= days; dd++){ var k = y+'-'+pad(m+1)+'-'+pad(dd), os = by[k] || [];
+    h += '<div class="cday'+(os.length ? ' plhas' : '')+(k === t ? ' now' : '')+(k === PLV.sel ? ' plsel' : '')+'" data-pl="pick" data-k="'+k+'" role="button" tabindex="0" aria-label="'+esc(longDate(k))+(os.length ? ', '+os.length+' plan'+(os.length > 1 ? 's' : '') : '')+'"><span>'+dd+'</span><i data-noicon>'+(os.length ? plIco(os[0].p) : '')+'</i>'+(os.length > 1 ? '<b class="plmore">+'+(os.length-1)+'</b>' : '')+'</div>'; }
+  h += '</div></div>';
+  var sel = PLV.sel, so = plBetween(sel, sel);
+  h += '<div class="plday"><h3>'+esc(longDate(sel))+(sel === t ? ' (today)' : '')+'</h3>';
+  if(!so.length) h += '<div class="hint">No plans on this day.</div>';
+  so.forEach(function(o){ h += '<div class="plrow" data-pl="edit" data-id="'+esc(o.p.id)+'" data-k="'+o.k+'"><span class="plico">'+plIco(o.p)+'</span><div>'+esc(o.p.t)+'<small>'+(o.p.tm ? esc(plTimeStr(o.p.tm)) : 'All day')+(o.p.rep ? ' · 🔁 '+esc(plRepStr(o.p)) : '')+'</small></div></div>'; });
+  h += '<div class="row" style="margin:10px 0 0"><button class="btn primary" data-pl="add" data-k="'+sel+'">➕ Add a plan on this day</button></div></div>';
+  var up = plBetween(t, plAddDays(t, 30));
+  h += '<h3 style="margin:18px 0 4px;font-size:17px">Coming up</h3>';
+  if(!up.length) h += '<div class="hint">Nothing in the next month yet.</div>';
+  up.slice(0, 10).forEach(function(o){ h += '<div class="plrow'+(o.k === t ? ' today' : '')+'" data-pl="edit" data-id="'+esc(o.p.id)+'" data-k="'+o.k+'"><span class="plico">'+plIco(o.p)+'</span><div>'+esc(o.p.t)+'<small>'+esc(plLine(o))+'</small></div></div>'; });
+  h += '<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-pl="close">Done</button></div>';
+  openModal(h); $('modal').onclick = null; $('modal').onchange = null; }
+
+/* ---------- add / change a plan ---------- */
+function plShowForm(p, k){
+  var isNew = !p; p = p || {id:'', t:'', ic:'other', d:k || PLV.sel || dateKey(), tm:'', rep:'', rem:['1d']};
+  PLV.from = k || p.d;
+  var h = '<span data-closable></span><h2>'+(isNew ? '➕ New plan' : '✏️ Change plan')+'</h2><div class="plform" data-id="'+esc(p.id)+'">';
+  h += '<label class="pll" for="plT">What is it?</label><input type="text" id="plT" maxlength="40" placeholder="Dentist, Maya’s party, piano…" value="'+esc(p.t)+'" autocomplete="off">';
+  h += '<label class="pll">Pick an icon</label><div class="plchips">'+PL_ICONS.map(function(x){ return '<button type="button" class="fchip'+(p.ic === x[0] ? ' on' : '')+'" data-pl="ic" data-v="'+x[0]+'"><span data-noicon>'+x[1]+'</span> '+x[2]+'</button>'; }).join('')+'</div>';
+  h += '<label class="pll" for="plD">Which day?</label><input type="date" id="plD" value="'+esc(p.d)+'">';
+  h += '<label class="pll">What time?</label><div class="pltm"><div class="plchips"><button type="button" class="fchip'+(p.tm ? '' : ' on')+'" data-pl="allday">All day</button><button type="button" class="fchip'+(p.tm ? ' on' : '')+'" data-pl="settime">🕒 At a time</button></div><input type="time" id="plTm" value="'+esc(p.tm || '15:00')+'" style="max-width:180px'+(p.tm ? '' : ';display:none')+'"></div>';
+  h += '<label class="pll">Does it repeat?</label><div class="plchips" id="plRep">'+PL_REP.map(function(x){ return '<button type="button" class="fchip'+((p.rep || '') === x[0] ? ' on' : '')+'" data-pl="rep" data-v="'+x[0]+'">'+(x[0] ? '🔁 ' : '')+x[1]+'</button>'; }).join('')+'</div>';
+  h += '<label class="pll">Remind me</label><div class="plchips" id="plRem">'+PL_REM.map(function(x){ return '<button type="button" class="fchip'+((p.rem || []).indexOf(x[0]) > -1 ? ' on' : '')+'" data-pl="rem" data-v="'+x[0]+'"'+(x[0] === '1h' && !p.tm ? ' disabled' : '')+'>🔔 '+x[1]+'</button>'; }).join('')+'</div>';
+  h += '<div class="hint" style="margin-top:6px">“The day before” rings at 5 pm. “That morning” rings at 7:30 am.</div>';
+  h += '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:18px"><button class="btn primary" data-pl="save">💾 Save</button><button class="btn" data-pl="back">Cancel</button>';
+  if(!isNew){ if(p.rep && k) h += '<button class="btn" data-pl="skip" data-k="'+esc(k)+'">🚫 Skip just '+esc(plWhen(k))+'</button>';
+    h += '<button class="btn" data-pl="del" style="margin-left:auto">🗑️ Delete'+(p.rep ? ' (every time)' : '')+'</button>'; }
+  h += '</div></div>';
+  openModal(h); $('modal').onclick = null; $('modal').onchange = null; }
+function plFormRead(){
+  var f = $('modal').querySelector('.plform'); if(!f) return null;
+  var on = function(sel){ var e = f.querySelector(sel+' .fchip.on, '+sel+'.on'); return e; };
+  var ic = f.querySelector('[data-pl="ic"].on'), rep = f.querySelector('[data-pl="rep"].on'), timed = f.querySelector('[data-pl="settime"]').classList.contains('on');
+  var rem = [].map.call(f.querySelectorAll('[data-pl="rem"].on'), function(b){ return b.getAttribute('data-v'); });
+  var tm = timed ? ($('plTm').value || '') : '';
+  if(!tm) rem = rem.filter(function(r){ return r !== '1h'; });
+  return {id:f.getAttribute('data-id') || '', t:($('plT').value || '').trim().slice(0, 40), ic:ic ? ic.getAttribute('data-v') : 'other', d:$('plD').value || '', tm:tm, rep:rep ? rep.getAttribute('data-v') : '', rem:rem}; }
+function plSaved(){ try{ plPrune(); }catch(_){} state.planVer = (state.planVer || 0) + 1; save(); try{ plSync(true); }catch(_){} try{ if(tab === 'home') renderHome(); }catch(_){} }
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-pl]'); if(!b) return;
+  e.stopPropagation(); e.preventDefault();
+  var a = b.getAttribute('data-pl'), k = b.getAttribute('data-k'), f;
+  if(a === 'open'){ plOpen(); return; }
+  if(a === 'day'){ plOpen(k); return; }
+  if(a === 'add'){ if(k) PLV.sel = k; plShowForm(null, k || ''); setTimeout(function(){ try{ $('plT').focus(); }catch(_){} }, 60); return; }
+  if(a === 'seen'){ state.planSeen = state.planSeen || {}; state.planSeen[k] = Date.now(); save(); try{ Sound.tap(); }catch(_){} if(tab === 'home') renderHome(); return; }
+  if(a === 'close'){ closeModal(); return; }
+  if(a === 'mon'){ PLV.m += +b.getAttribute('data-n'); if(PLV.m < 0){ PLV.m = 11; PLV.y--; } else if(PLV.m > 11){ PLV.m = 0; PLV.y++; } plShowMain(); return; }
+  if(a === 'pick'){ PLV.sel = k; plShowMain(); return; }
+  if(a === 'edit'){ var p = plById(b.getAttribute('data-id')); if(p){ PLV.sel = k || p.d; plShowForm(p, k); } return; }
+  if(a === 'back'){ plOpen(PLV.sel); return; }
+  if(a === 'ic'){ [].forEach.call(b.parentNode.children, function(x){ x.classList.remove('on'); }); b.classList.add('on');
+    /* birthdays come back every year */
+    if(b.getAttribute('data-v') === 'bday' && !$('plRep').__touched){ [].forEach.call($('plRep').children, function(x){ x.classList.toggle('on', x.getAttribute('data-v') === 'y'); }); var wk = $('plRem').querySelector('[data-v="7d"]'); if(wk) wk.classList.add('on'); }
+    return; }
+  if(a === 'rep'){ $('plRep').__touched = true; [].forEach.call(b.parentNode.children, function(x){ x.classList.remove('on'); }); b.classList.add('on'); return; }
+  if(a === 'rem'){ if(!b.disabled) b.classList.toggle('on'); return; }
+  if(a === 'allday' || a === 'settime'){ var timed = a === 'settime'; [].forEach.call(b.parentNode.children, function(x){ x.classList.toggle('on', x === b); }); $('plTm').style.display = timed ? '' : 'none';
+    var hb = $('plRem').querySelector('[data-v="1h"]'); if(hb){ hb.disabled = !timed; if(!timed) hb.classList.remove('on'); } return; }
+  if(a === 'save'){ f = plFormRead(); if(!f) return;
+    if(!f.t){ toast('✏️ Give your plan a name first!', 3000); try{ $('plT').focus(); }catch(_){} return; }
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(f.d)){ toast('📅 Pick a day for your plan!', 3000); return; }
+    var l = plList(), old = f.id ? plById(f.id) : null;
+    if(old){ var sk = old.d === f.d && old.rep === f.rep ? (old.skip || []) : []; Object.assign(old, f); old.skip = sk; }
+    else { f.id = 'pl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); l.push(f); }
+    plSaved(); PLV.sel = f.d;
+    try{ Sound.chime(); }catch(_){}
+    toast(old ? '📅 Plan updated!' : ['📅 Look at you planning ahead!', '📅 Saved! Kit will help you remember.', '📅 Great planning, Star Keeper!'][Math.floor(Math.random()*3)], 3200);
+    plOpen(f.d); return; }
+  if(a === 'skip'){ f = $('modal').querySelector('.plform'); var ps = f && plById(f.getAttribute('data-id')); if(ps){ ps.skip = (ps.skip || []).concat([k]); plSaved(); toast('🚫 Skipped '+plWhen(k)+'.', 2600); } plOpen(k); return; }
+  if(a === 'del'){ f = $('modal').querySelector('.plform'); var id = f && f.getAttribute('data-id'), pd = plById(id); if(!pd) return;
+    if(!confirm('Delete “'+pd.t+'”'+(pd.rep ? ' every time it happens' : '')+'?')) return;
+    state.plans = plList().filter(function(x){ return x.id !== id; }); plSaved(); toast('🗑️ Plan deleted.', 2400); plOpen(PLV.sel); return; }
+}, true);
+
+/* ---------- Android notifications (the app wrapper), so reminders ring even when StarQuest is closed ---------- */
+var __plSig = null, __plSetup = null, __plLast = 0, PL_ID0 = 7200, PL_MAX = 60;
+function plNoteSetup(c){
+  if(!__plSetup) __plSetup = c.nativePromise('LocalNotifications', 'requestPermissions', {}).catch(function(){})
+    .then(function(){ return c.nativePromise('LocalNotifications', 'createChannel', {id:'sq-plans', name:'My Plans', description:'Reminders for your plans', importance:4, visibility:1, vibration:true}).catch(function(){}); });
+  return __plSetup; }
+function plSync(force){
+  var c = nativeCap(); if(!c) return;
+  var now = Date.now(); if(!force && now - __plLast < 60000) return; __plLast = now;
+  var t = dateKey(), list = [];
+  plBetween(t, plAddDays(t, 60)).forEach(function(o){ (o.p.rem || []).forEach(function(r){ var at = plAt(o, r); if(at > now + 30000) list.push({o:o, r:r, at:at}); }); });
+  list.sort(function(x, y){ return x.at - y.at; }); list = list.slice(0, PL_MAX);
+  var sig = list.map(function(x){ return x.o.p.id+x.o.k+x.r+x.at+x.o.p.t+x.o.p.ic+(x.o.p.tm || ''); }).join('|');
+  if(sig === __plSig) return; __plSig = sig;
+  try{
+    var ids = []; for(var i = 0; i < PL_MAX; i++) ids.push({id:PL_ID0+i});
+    c.nativePromise('LocalNotifications', 'cancel', {notifications:ids}).catch(function(){}).then(function(){
+      if(!list.length) return;
+      return plNoteSetup(c).then(function(){
+        var head = {'7d':'In one week', '1d':'Tomorrow', 'am':'Today', '1h':'In 1 hour'};
+        return c.nativePromise('LocalNotifications', 'schedule', {notifications:list.map(function(x, i){ var p = x.o.p;
+          return {id:PL_ID0+i, title:plIco(p)+' '+head[x.r]+': '+p.t, body:(p.tm ? 'At '+plTimeStr(p.tm)+' · ' : '')+'From your StarQuest plans 📅', channelId:'sq-plans', schedule:{at:new Date(x.at).toISOString(), allowWhileIdle:true}}; })});
+      });
+    }).catch(function(){});
+  }catch(_){}
+}
+/* old "Got it" marks are cleaned up after a month */
+function plPrune(){ var s = state.planSeen; if(!s) return; var cut = Date.now() - 30*864e5; Object.keys(s).forEach(function(k){ if(s[k] < cut) delete s[k]; }); }
+
 function renderHome(){
   try{ freePackCheck(); }catch(e){}
   var nm = '', act = [], km = {mood:'happy', say:''};
@@ -7618,6 +7827,7 @@ function renderHome(){
   h += safeSec('Free Time', freeWindowHTML);
   h += safeSec('Routine', rtHTML);
   h += safeSec('Affirmation', afHTML);   /* 26.11.186 */
+  h += safeSec('My plans', plHomeHTML);   /* 26.11.194 */
   h += safeSec('Core work', coreBannerHTML);   /* 26.11.180 */
   h += '<div class="sec"><h2>Today\'s Quests</h2><span class="count">'+safeSec('Count', function(){ return doneCount()+' of '+act.length+' done'+(state.restToday ? '' : ' · ⭐ '+pointsEarnedToday()+' of '+pointsMaxToday()+' points'); })+'</span></div><div class="qgrid">';
   if(!act.length) h += '<div class="empty">'+kitHTML('sleep','big')+'<br>No quests today!<br><small>Enjoy your day!</small></div>';
@@ -8330,6 +8540,7 @@ function tick(){
   try{ rtWatch(); }catch(_){}
   try{ nudgeTick(); }catch(_){}
   try{ stNoteSync(); }catch(_){}
+  try{ plSync(); }catch(_){}   /* 26.11.194: plan reminders */
 }
 
 
