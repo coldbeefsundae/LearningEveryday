@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.192', errs = [], shown = false;
+  var V = '26.11.193', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -8739,7 +8739,7 @@ function showParentSection(key, scrollTop){
     h += '<div class="hint">' + (bi && bi.on ? 'Uses the birthday set in Celebrations.' : 'Set her birthday in Celebrations for this to work.') + '</div>';
     h += '<h3 style="margin-top:16px">\ud83c\udf81 Pack opening</h3>';   /* 26.11.190 */
     h += pTog('Use the classic pack opening', 'eClassicPack', !!state.classicPack);
-    h += '<div class="hint">Packs now open the new way: she tears across the top and flips the cards one at a time. Turn this on to go back to the old tap-to-open screen. The test page below uses test cards and doesn\u2019t change her collection.</div><a class="btn small" href="packtest.html?v='+V+'" style="display:inline-block;margin:4px 0 8px;text-decoration:none">\u25b6 Try it with test cards</a>';
+    h += '<div class="hint">Packs now open the new way: she tears across the top and flips the cards one at a time. Turn this on to go back to the old tap-to-open screen. The test page below uses test cards and doesn\u2019t change her collection.</div><a class="btn small" href="packtest.html?v='+encodeURIComponent(appVersion())+'" style="display:inline-block;margin:4px 0 8px;text-decoration:none">\u25b6 Try it with test cards</a>';
     h += '<h3 style="margin-top:16px">\u2728 Card effects</h3>';   /* 26.11.187 */
     h += pTog('Simple card effects', 'eSimpleFx', !!state.simpleFx);
     h += '<div class="hint">Turns off the moving rainbow and gold shimmer, sparkles and the holo layer on cards, and the light no longer drifts by itself in the card view. Cards still tilt and shine under her finger. Try this if cards ever look jumpy or flicker.</div>';
