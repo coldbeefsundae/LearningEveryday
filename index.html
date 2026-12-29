@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.185', errs = [], shown = false;
+  var V = '26.11.186', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -1010,6 +1010,7 @@ body:is(:is([data-skin=hybrid],[data-skin=night]),[data-skin=gallery],[data-skin
 .kfcpg{background:none;border:0;color:inherit;cursor:pointer;padding:8px 0}
 .kbc.sel{outline:3px solid var(--brand,#6c5ce7);background:rgba(108,92,231,.38);color:inherit;border-color:var(--brand,#6c5ce7)}
 .ftpanel{background:linear-gradient(135deg,rgba(255,214,102,.35),rgba(255,160,200,.25));margin:0 0 14px}
+.afpanel{background:linear-gradient(135deg,rgba(140,170,255,.32),rgba(255,214,102,.3));margin:0 0 14px}.afhead{display:flex;gap:10px;align-items:center}.afico{font-size:30px}.afhead b{font-size:19px}.aftxt{font:800 22px/1.35 Georgia,'Times New Roman',serif;margin:10px 4px 12px;text-wrap:balance}.afdone{font-weight:800;opacity:.85}.afbtn{min-height:48px}
 .fthead{display:flex;gap:12px;align-items:center}.ftico{font-size:36px}.fthead b{font-size:20px}
 .ftsub{font-weight:800;margin:12px 0 6px}.ftlist{display:grid;gap:6px}
 .ftt{display:flex;gap:10px;align-items:center;text-align:left;font:700 17px/1.2 system-ui,sans-serif;background:rgba(255,255,255,.7);border:2px solid rgba(0,0,0,.08);border-radius:14px;padding:12px 14px;min-height:48px;cursor:pointer;color:inherit}
@@ -7328,6 +7329,101 @@ document.addEventListener('click', function(e){
 }, true);
 var __rtWas = null;
 function rtWatch(){ var w = rtWhich(); if(__rtWas === null){ __rtWas = w; return; } if(w !== __rtWas){ __rtWas = w; if(tab === 'home' && !$('overlay').classList.contains('show')) renderHome(); } }
+
+/* ---- 26.11.186: Daily affirmation ("Today's Star Words"), right under the routine on the Quests page ----
+   A new one each day, picked from the list without repeats until the whole list has been used.
+   Parent → Affirmations: on/off, optional points, edit the list, add or replace from a .txt file, download. */
+var AF_DEF = ["I finish what I start, even when the fun part is over.", "When a task feels long, I take one more small step.", "My strong mind is a superpower when I use it to finish my work.", "I can do hard things, one piece at a time.", "I stay with my task until it is truly done, not just almost done.", "Being stubborn about finishing is my best kind of stubborn.", "I do my work first, and then my fun feels even better.", "When I want to quit, I count to ten and try again.", "Done well is better than done fast.", "I can be bored and still keep going.", "Every page I finish makes my brain stronger.", "I don't need to love a task to do it well.", "I keep my promises to myself, even the small ones.", "Starting is the hardest part, so I start right away.", "I check my work before I say \"done.\"", "I can focus for one timer at a time.", "Hard work today means more free time tomorrow.", "I am the kind of person who gets things done.", "When I get stuck, I ask for help instead of giving up.", "My future self will thank me for what I do today.", "My parents' rules are there because they love me.", "I can share my opinion and still follow the answer.", "A \"no\" from my parents is not the end of the world.", "I listen the first time, so nobody has to say it twice.", "When my parents guide me, they are sharing what they have learned.", "I can disagree politely, then do what was asked.", "Trust grows when I listen, and more trust means more freedom.", "I make my case once, kindly, and then I let it go.", "Great negotiators know when the deal is done.", "I don't have to win every argument to be a winner.", "Saying \"okay\" without a fight is a strong choice.", "My parents are on my team, even when I don't like their answer.", "I can ask \"why\" because I'm curious, not to argue.", "When I'm asked to stop, I stop, and we can talk about it later.", "Listening to advice makes me wiser, not weaker.", "I show respect with my words, my face, and my voice.", "A calm voice gets heard better than a loud one.", "Following the plan today earns me trust tomorrow.", "I can wait for \"later\" without asking again and again.", "The rules don't change because I push harder, and that's okay.", "I listen with my ears, my eyes, and my whole body.", "I let people finish talking before I answer.", "Good listeners learn twice as much.", "I listen to understand, not just to reply.", "When someone talks to me, I put down what I'm holding and look at them.", "I can say back what I heard to make sure I got it right.", "My friends feel special when I really listen.", "I can hear an idea that's different from mine and stay calm.", "Listening is a gift I can give every day.", "I ask a question to show I was paying attention.", "I listen to my teacher like the answers are treasure.", "Quiet listening is a kind of strength.", "I notice how others feel by listening carefully.", "I wait for my turn to talk, and my turn always comes.", "Interrupting can wait. Listening can't.", "Slow and steady beats rushed and messy.", "I take my time to do it right the first time.", "Neat and careful is my style.", "I breathe, slow down, and try again.", "Small steps every day add up to big things.", "I don't have to be first. I want to be careful.", "When I rush, I slow down my hands and my mind.", "A turtle still crosses the finish line.", "My best work happens when I am patient.", "I can enjoy the journey, not just the finish.", "Each kanji stroke deserves my full attention.", "Patience is a skill I practise every day.", "I don't skip steps, because every step matters.", "A deep breath helps me make good choices.", "Waiting is easier when I find something calm to do.", "I do my routines every day, even on days I don't feel like it.", "Little habits make a big me.", "Practice makes progress.", "Every day I show up, I grow.", "I brush, tidy, and get ready without being reminded.", "Good habits are like seeds, and I water them every day.", "A streak starts with today.", "Missing one day is okay. I come back the next day.", "I do the boring things too, because they keep my days running smoothly.", "My routines help my day feel calm and easy.", "I put things back where they belong.", "Being on time is a way of being kind.", "I build a habit by doing it again and again.", "Today I'll do one thing a little better than yesterday.", "I make my bed, and I make my day.", "Reading every day takes me to new worlds.", "I take care of my things so they can take care of me.", "I get ready for tomorrow before I go to bed.", "I keep going on the days when nobody is watching.", "Being consistent is my secret power.", "I am responsible for my choices.", "When I make a mess, I clean it up.", "I own my mistakes and fix what I can.", "Being responsible means people can count on me.", "I take care of my body with good food, sleep, and play.", "I help at home because I'm part of the team.", "I remember my things and take care of them.", "I don't blame others for my choices.", "I can do my part without being asked.", "Big kids show they're ready by being responsible.", "I think before I act.", "I make choices I'll be proud of tomorrow.", "I treat other people's things with care.", "When I say I'll do something, I do it.", "Being responsible is how I earn more freedom.", "I tell the truth, even when it's hard.", "Honest words build trust.", "Telling the truth is braver than hiding it.", "I'd rather be honest than perfect.", "If I made a mistake, I say so.", "I don't stretch the truth to get my way.", "Honesty lets my heart rest easy at night.", "I am the same person whether someone is watching or not.", "I keep my word, and my word means something.", "Being trusted feels better than getting away with something.", "I say sorry and mean it.", "When I'm not sure, I say \"I don't know\" instead of guessing.", "Fair deals are honest deals.", "I tell the whole story, not just the parts that help me.", "The truth makes my heart feel light.", "My feelings are big, and I am bigger than my feelings.", "I can be upset and still be kind.", "I pause before I push back.", "I can take a break when I feel a storm inside.", "I choose my words carefully, even when I'm angry.", "It's okay to feel frustrated. It's not okay to be unkind.", "I can calm down first, and then talk.", "I am in charge of how I react.", "I can change my mind when I learn something new.", "When I don't get my way, I can still have a good day.", "Being flexible makes me stronger, not weaker.", "I can say \"you're right\" and feel good about it.", "I give my best effort, not my best excuse.", "I can handle disappointment.", "Strong girls know when to push and when to listen.", "I use my determination for good things.", "My voice matters, and so do other people's voices.", "I can be a leader by being a good example.", "I don't need to have the last word.", "Kindness first, then my opinion.", "Mistakes help my brain grow.", "I'm not good at it yet, and that's okay.", "Every expert was once a beginner.", "I learn something new every day.", "I can try again with a fresh start.", "Hard means I'm learning, not that I'm failing.", "I'm proud of my effort, not just my results.", "I am curious, and curiosity helps me learn.", "I can be patient with myself while I learn.", "My brain is like a muscle, and practice makes it stronger.", "I help make my home a happy place.", "I treat others the way I want to be treated.", "I say please and thank you because they matter.", "I can make someone's day better today.", "Helping without being asked is a superpower.", "I can share the spotlight.", "I notice when someone needs help.", "My family is a team, and I'm a great teammate.", "Gentle words work better than loud ones.", "I can be kind even when I don't feel like it.", "I'm a great negotiator, and great negotiators listen first.", "I ask for what I want once, then I trust the answer.", "A good deal is fair for everyone.", "I look for a win-win, not a win-lose.", "I always keep my side of a deal.", "I save my negotiating for the things that really matter.", "Sometimes the best deal is just saying \"okay.\"", "My smart ideas are welcome when I share them kindly.", "If the answer is no, I don't go ask a different grown-up.", "I can accept a compromise and feel proud of it.", "Work first, play later, and the play feels even better.", "When the timer ends, I stop without a fuss.", "Bedtime helps me grow and be my best tomorrow.", "I can turn off the screen and find something fun to do.", "I use my time wisely.", "I get ready on time so mornings feel calm.", "Rest is part of being strong.", "When it's time to switch, I switch.", "I can wait for the fun part.", "I plan my evening so everything fits.", "I am brave, smart, and getting stronger every day.", "I believe in myself, even when things are hard.", "I am proud of who I'm becoming.", "I don't have to be perfect to be amazing.", "I can do anything I keep practising.", "I like the person I see in the mirror.", "I am growing into a responsible, honest person.", "Today is a new chance to be my best.", "I have everything I need to have a good day.", "My choices today make tomorrow brighter.", "I am learning to be the boss of myself in a good way.", "I can be strong and gentle at the same time.", "I'm the kind of friend I'd want to have.", "I shine brightest when I'm kind.", "I can be proud of a small step.", "I trust myself to make good choices.", "I can do it, and I'll do it well.", "I keep trying, because quitting never finishes anything.", "Every quest I finish makes me a little stronger.", "Kit believes in me, and so do I."];
+function afCfg(){ var a = state.af || (state.af = {}); if(a.on === undefined) a.on = true; if(!a.days) a.days = {}; if(!a.used) a.used = []; if(a.pts === undefined) a.pts = 0; return a; }
+function afList(){ var a = afCfg(); return (a.list && a.list.length) ? a.list : AF_DEF; }
+function afToday(){
+  var a = afCfg(), k = dateKey(), d = a.days[k]; if(d && d.t) return d;
+  var L = afList(); if(!L.length) return null;
+  var used = a.used.filter(function(t){ return L.indexOf(t) > -1; }), pool = L.filter(function(t){ return used.indexOf(t) < 0; });
+  if(!pool.length){   /* the whole list has been used: start again, but not with the most recent ones */
+    used = used.slice(-Math.min(30, Math.floor(L.length/2))); pool = L.filter(function(t){ return used.indexOf(t) < 0; }); if(!pool.length){ pool = L.slice(); used = []; } }
+  var t = pool[Math.floor(Math.random()*pool.length)]; used.push(t); a.used = used;
+  var o = a.days[k] = {t:t};
+  var ks = Object.keys(a.days).filter(function(x){ return x !== k; }).sort(); while(ks.length > 119) delete a.days[ks.shift()];
+  try{ save(); }catch(_){}
+  return o;
+}
+function afHTML(){
+  var a = afCfg(); if(!a.on) return '';
+  var d = afToday(); if(!d) return '';
+  var h = '<div class="panel afpanel"><div class="afhead"><span class="afico">🌟</span><b>Today\u2019s Star Words</b></div><div class="aftxt">\u201c'+esc(d.t)+'\u201d</div>';
+  if(d.said) h += '<div class="afdone">\u2705 You said it! Keep these words in your pocket today.</div>';
+  else h += '<button class="btn primary afbtn" data-afsay="1">\ud83d\udcac I said it out loud'+(a.pts ? ' (+'+a.pts+' \u2b50)' : '')+'</button><div class="hint" style="margin-top:6px">Read it out loud, like you really mean it.</div>';
+  return h + '</div>';
+}
+document.addEventListener('click', function(e){
+  var t = e.target.closest && e.target.closest('[data-afsay]'); if(!t) return;
+  e.preventDefault(); e.stopPropagation();
+  var a = afCfg(), d = afToday(); if(!d || d.said) return;
+  d.said = 1; var g = 0;
+  if(a.pts){ try{ g = addPoints(a.pts, 'Star words', true); }catch(_){} }
+  try{ Sound.tap(); }catch(_){}
+  try{ toast('\ud83e\udd8a Kit heard you!' + (g ? ' +' + g + ' \u2b50' : '')); }catch(_){}
+  save(); try{ renderHome(); }catch(_){}
+}, true);
+/* Parent side */
+function afClean(txt){
+  var out = [], seen = {};
+  String(txt || '').split(/\r?\n/).forEach(function(l){
+    l = l.replace(/^\s*(?:[-*\u2022\u00b7]|\d+[.)])\s*/, '').trim().replace(/^["\u201c\u201d']+|["\u201c\u201d']+$/g, '').trim();
+    if(!l || l.charAt(0) === '#') return; l = l.slice(0, 220);
+    var k = l.toLowerCase(); if(seen[k]) return; seen[k] = 1; out.push(l);
+  });
+  return out.slice(0, 3000);
+}
+function afSectionHTML(){
+  var a = afCfg(), L = afList(), td = a.on ? afToday() : null, h = '';
+  h += '<div class="hint" style="margin-bottom:6px">A new affirmation every day, shown right under the routine on her Quests page. It never repeats until the whole list has been used. She taps \u201cI said it out loud\u201d when she has read it.</div>';
+  h += pTog('Daily affirmation on', 'afOn', a.on);
+  h += '<div class="fld"><label>Points for saying it (counts toward the extra-points limit)</label><select id="afPts">' + [0,1,2,3].map(function(n){ return '<option value="'+n+'"'+(a.pts === n ? ' selected' : '')+'>'+(n ? n+' \u2b50' : 'No points')+'</option>'; }).join('') + '</select></div>';
+  if(td) h += '<div class="hint"><b>Today:</b> \u201c'+esc(td.t)+'\u201d'+(td.said ? ' \u2705 said' : '')+'</div><div class="row" style="margin:6px 0 10px"><button class="btn small" data-af="next">\u23ed Pick a different one for today</button></div>';
+  var left = L.filter(function(t){ return (a.used || []).indexOf(t) < 0; }).length;
+  h += '<h3>The list</h3><div class="hint">One affirmation per line. '+L.length+' in the list'+(a.list && a.list.length ? '' : ' (the built-in list)')+', '+left+' not used yet this round. Edits are saved when you leave this page or press Save.</div>';
+  h += '<textarea id="afList" rows="14" style="width:100%;box-sizing:border-box;font:15px/1.45 system-ui,sans-serif;border-radius:12px;padding:10px">'+esc(L.join('\n'))+'</textarea>';
+  h += '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px"><button class="btn small" data-af="add">\ud83d\udcc2 Add from a .txt file</button><button class="btn small" data-af="rep">\ud83d\udcc2 Replace with a .txt file</button><button class="btn small" data-af="dl">\u2b07\ufe0f Download as .txt</button><button class="btn small" data-af="def">\u21ba Restore the built-in list</button></div>';
+  h += '<input type="file" id="afFile" accept=".txt,text/plain" style="display:none">';
+  h += '<div class="hint" style="margin-top:6px">In a .txt file, put one affirmation on each line. Bullets, numbers and quote marks at the start are removed, empty lines and lines starting with # are skipped, and duplicates are dropped.</div>';
+  return h;
+}
+function afApplyList(lines){
+  var a = afCfg();
+  a.list = (lines.length === AF_DEF.length && lines.every(function(t, i){ return t === AF_DEF[i]; })) ? null : lines;
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-af]'); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  var act = b.getAttribute('data-af'), a = afCfg(), st = 0; try{ st = parScroller().scrollTop; }catch(_){}
+  var ta = $('afList'); if(ta) afApplyList(afClean(ta.value));
+  if(act === 'next'){ var k = dateKey(); delete a.days[k]; afToday(); save(); try{ renderHome(); }catch(_){} showParentSection('af', st); }
+  else if(act === 'def'){ a.list = null; save(); showParentSection('af', st); toast('Built-in list restored (' + AF_DEF.length + ')'); }
+  else if(act === 'dl'){
+    var blob = new Blob([afList().join('\n') + '\n'], {type:'text/plain'}), u = URL.createObjectURL(blob), l = document.createElement('a');
+    l.href = u; l.download = 'starquest-affirmations.txt'; document.body.appendChild(l); l.click(); setTimeout(function(){ URL.revokeObjectURL(u); l.remove(); }, 1500);
+  }
+  else if(act === 'add' || act === 'rep'){
+    var f = $('afFile'); if(!f) return;
+    f.value = ''; f.onchange = function(){
+      var file = f.files && f.files[0]; if(!file) return;
+      var rd = new FileReader();
+      rd.onload = function(){
+        var got = afClean(rd.result); if(!got.length){ toast('No affirmations found in that file'); return; }
+        var cur = afList(), next;
+        if(act === 'rep') next = got;
+        else { var low = cur.map(function(t){ return t.toLowerCase(); }); next = cur.concat(got.filter(function(t){ return low.indexOf(t.toLowerCase()) < 0; })); }
+        var added = next.length - (act === 'rep' ? 0 : cur.length);
+        afApplyList(next); save(); showParentSection('af', st);
+        toast(act === 'rep' ? 'List replaced: ' + next.length + ' affirmations' : 'Added ' + added + ' new (' + next.length + ' in total)');
+      };
+      rd.readAsText(file);
+    };
+    f.click();
+  }
+}, true);
 function renderHome(){
   try{ freePackCheck(); }catch(e){}
   var nm = '', act = [], km = {mood:'happy', say:''};
@@ -7337,6 +7433,7 @@ function renderHome(){
   var h = safeSec('Top of page', function(){ return '<div class="hero"><div class="herol">'+gHeroCharm(kitHTML(km.mood,'hero'))+'<div><h1>'+greeting()+(nm ? ', '+esc(nm) : '')+'! <span class="wave">👋</span></h1><p>'+new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+'</p><div class="kitsay">'+km.say+'</div></div></div></div>'; });
   h += safeSec('Free Time', freeWindowHTML);
   h += safeSec('Routine', rtHTML);
+  h += safeSec('Affirmation', afHTML);   /* 26.11.186 */
   h += safeSec('Core work', coreBannerHTML);   /* 26.11.180 */
   h += '<div class="sec"><h2>Today\'s Quests</h2><span class="count">'+safeSec('Count', function(){ return doneCount()+' of '+act.length+' done'+(state.restToday ? '' : ' · ⭐ '+pointsEarnedToday()+' of '+pointsMaxToday()+' points'); })+'</span></div><div class="qgrid">';
   if(!act.length) h += '<div class="empty">'+kitHTML('sleep','big')+'<br>No quests today!<br><small>Enjoy your day!</small></div>';
@@ -8284,7 +8381,7 @@ function parNav(active){
   h += v('today', '🏠', 'Today') + v('quests', '📋', 'Quests') + v('points', '⭐', 'Points &amp; packs') + v('rewards', '🎁', 'Rewards to give', npend || '') + v('insights', '📈', 'Insights');
   h += '<div class="pngrp">Settings</div>';
   h += parNavBtn('🎁', 'Rewards &amp; prices', 'data-act="rweditor"', ea === 'e:rw');
-  h += sc('pts', '⭐', 'Points &amp; bonuses') + sc('packs', '🎴', 'Card packs') + sc('rt', '🪥', 'Routines') + sc('kitlooks', '👗', 'Kit\u2019s wardrobe') + sc('time', '⏱️', 'Time &amp; limits') + sc('learn', '📚', 'Learning &amp; news') + sc('kanji', '🈴', 'Kanji') + sc('write', '\u270f\ufe0f', 'Writing desk') + sc('hunt', '\ud83c\udf81', 'Holiday Hunt') + sc('awards', '🏆', 'Weekly Star Awards') + sc('myth', '🌕', 'Mythicals (testing)');   /* 26.11.103 */   /* 26.11.99: Kanji and Writing get their own windows */
+  h += sc('pts', '⭐', 'Points &amp; bonuses') + sc('packs', '🎴', 'Card packs') + sc('rt', '🪥', 'Routines') + sc('af', '🌟', 'Affirmations') + sc('kitlooks', '👗', 'Kit\u2019s wardrobe') + sc('time', '⏱️', 'Time &amp; limits') + sc('learn', '📚', 'Learning &amp; news') + sc('kanji', '🈴', 'Kanji') + sc('write', '\u270f\ufe0f', 'Writing desk') + sc('hunt', '\ud83c\udf81', 'Holiday Hunt') + sc('awards', '🏆', 'Weekly Star Awards') + sc('myth', '🌕', 'Mythicals (testing)');   /* 26.11.103 */   /* 26.11.99: Kanji and Writing get their own windows */
   h += parNavBtn('🎉', 'Celebrations &amp; alerts', 'data-act="pp4"', ea === 'e:cel');
   h += parNavBtn('💵', 'Allowance money', 'data-bkp="1"', ea === 'e:bk');
   h += parNavBtn('🎯', 'Goal cards', 'data-glparent="1"', ea === 'e:gl');
@@ -8408,7 +8505,7 @@ function showParent(scrollTop){
   $('modal').onclick = parentClick;
   $('modal').onchange = parentOnChange;
 }
-var PAR_SECTIONS = {packs:'🎴 Card packs', pts:'⭐ Points &amp; bonuses', rt:'🪥 Routines', kitlooks:'👗 Kit\u2019s wardrobe &amp; moves', time:'⏱️ Time &amp; limits', learn:'📚 Learning &amp; news', safe:'💾 Backup &amp; log', kanji:'🈴 Kanji', write:'\u270f\ufe0f Writing desk', hunt:'\ud83c\udf81 Holiday Hunt', awards:'🏆 Weekly Star Awards', myth:'🌕 Mythicals (testing)'};   /* 26.11.103: hunt */
+var PAR_SECTIONS = {packs:'🎴 Card packs', pts:'⭐ Points &amp; bonuses', rt:'🪥 Routines', af:'🌟 Affirmations', kitlooks:'👗 Kit\u2019s wardrobe &amp; moves', time:'⏱️ Time &amp; limits', learn:'📚 Learning &amp; news', safe:'💾 Backup &amp; log', kanji:'🈴 Kanji', write:'\u270f\ufe0f Writing desk', hunt:'\ud83c\udf81 Holiday Hunt', awards:'🏆 Weekly Star Awards', myth:'🌕 Mythicals (testing)'};   /* 26.11.103: hunt */
 function showParentSection(key, scrollTop){
   window.__parCtx = true; window.__parEmb = null;
   window.__parSec = key;
@@ -8523,6 +8620,8 @@ function showParentSection(key, scrollTop){
     h += '<div class="fld"><label for="eWGrade">Kit\u2019s spelling words</label><select id="eWGrade"><option value="g3"'+(e.writeGrade !== 'g4' ? ' selected' : '')+'>Grade 3</option><option value="g4"'+(e.writeGrade === 'g4' ? ' selected' : '')+'>Grade 4</option></select></div>';   /* 26.11.97 */
     h += '<div class="fld"><label for="eWSize">Line size</label><select id="eWSize"><option value="s"'+(e.writeSize === 's' ? ' selected' : '')+'>Small</option><option value="m"'+(!e.writeSize || e.writeSize === 'm' ? ' selected' : '')+'>Medium</option><option value="l"'+(e.writeSize === 'l' ? ' selected' : '')+'>Large</option></select></div>';
     h += '<div class="row" style="margin-top:6px"><button class="btn small" data-wdpar="del">\ud83d\uddd1\ufe0f Delete saved writing pages</button></div>';
+  } else if(key === 'af'){   /* 26.11.186 */
+    h += afSectionHTML();
   } else if(key === 'awards'){   /* 26.11.126 */
     var aw = awCfg(), so = aw.show;
     h += '<div class="hint" style="margin-bottom:6px">Every Sunday a short award ceremony looks back at her week (Monday to Sunday). It takes over the screen once, about 30 to 45 seconds, and gives no points or packs. It waits until she is on the Quests page with nothing else open. The \ud83d\udd12 in the corner skips it with your PIN. She can rewatch it in Me \u2192 My Star Awards.</div>';
@@ -8564,6 +8663,7 @@ function applyParentSettings(){
   var tm = function(id, cur){ var el = $(id); return (el && /^\d{2}:\d{2}$/.test(el.value)) ? el.value : cur; };
   var ck = function(id, cur){ var el = $(id); return el ? !!el.checked : cur; };
   var e = state.eco, pinSet = false;
+  if($('afOn')){ var afc = afCfg(); afc.on = ck('afOn', afc.on); if($('afPts')) afc.pts = Math.max(0, Math.min(3, +$('afPts').value || 0)); if($('afList')) afApplyList(afClean($('afList').value)); }   /* 26.11.186 */
   if($('awOn')){ var awc = awCfg(); awc.on = ck('awOn', awc.on); awc.time = tm('awTime', awc.time); awc.note = ck('awNote', awc.note); awc.show = {quests:ck('awSq', true), cards:ck('awSc', true), brain:ck('awSb', true), best:ck('awSm', true), pts:ck('awSp', true), feel:ck('awSf', true)}; if($('awMsg')) awc.msg = $('awMsg').value.slice(0, 140); }   /* 26.11.126 */
   state.deadline = tm('sDeadline', state.deadline);
   e.base = num('eBase', 0, 200, e.base);
