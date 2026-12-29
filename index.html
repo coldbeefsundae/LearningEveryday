@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.194', errs = [], shown = false;
+  var V = '26.11.195', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -7641,7 +7641,14 @@ var PL_ICONS = [['doc','🦷','Dentist / doctor'],['bday','🎂','Birthday'],['p
 var PL_REP = [['','Just once'],['w','Every week'],['2w','Every 2 weeks'],['m','Every month'],['y','Every year']];
 var PL_REM = [['7d','A week before'],['1d','The day before'],['am','That morning'],['1h','1 hour before']];
 var PL_REM_AT = {'7d':[17,0], '1d':[17,0], 'am':[7,30]};   /* "the day before" rings at 5 pm, "that morning" at 7:30 */
-var PLV = {y:0, m:0, sel:'', from:''};
+var PLV = {y:0, m:0, sel:'', from:'', home:false};
+/* 26.11.195: leaving the plan form (Save, Cancel, Skip, Delete) takes the form out of the Back trail. Before, the trail
+   remembered the form with her typed text, so the top-corner button brought it back and the window couldn't be closed. */
+function plLeave(k){
+  MH = MH.filter(function(x){ return (x.html || '').indexOf('class="plform') < 0; });
+  var m = $('modal'); m.innerHTML = ''; m.__sig = '';
+  if(PLV.home){ PLV.home = false; closeModal(); try{ if(tab === 'home') renderHome(); }catch(_){} return; }
+  plOpen(k); }
 function plList(){ if(!Array.isArray(state.plans)) state.plans = []; return state.plans; }
 function plIco(p){ for(var i = 0; i < PL_ICONS.length; i++) if(PL_ICONS[i][0] === p.ic) return PL_ICONS[i][1]; return '⭐'; }
 function plById(id){ var l = plList(); for(var i = 0; i < l.length; i++) if(l[i].id === id) return l[i]; return null; }
@@ -7755,15 +7762,15 @@ document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('[data-pl]'); if(!b) return;
   e.stopPropagation(); e.preventDefault();
   var a = b.getAttribute('data-pl'), k = b.getAttribute('data-k'), f;
-  if(a === 'open'){ plOpen(); return; }
-  if(a === 'day'){ plOpen(k); return; }
-  if(a === 'add'){ if(k) PLV.sel = k; plShowForm(null, k || ''); setTimeout(function(){ try{ $('plT').focus(); }catch(_){} }, 60); return; }
+  if(a === 'open'){ PLV.home = false; plOpen(); return; }
+  if(a === 'day'){ PLV.home = false; plOpen(k); return; }
+  if(a === 'add'){ PLV.home = !!b.closest('.plpanel'); if(k) PLV.sel = k; plShowForm(null, k || ''); setTimeout(function(){ try{ $('plT').focus(); }catch(_){} }, 60); return; }
   if(a === 'seen'){ state.planSeen = state.planSeen || {}; state.planSeen[k] = Date.now(); save(); try{ Sound.tap(); }catch(_){} if(tab === 'home') renderHome(); return; }
   if(a === 'close'){ closeModal(); return; }
   if(a === 'mon'){ PLV.m += +b.getAttribute('data-n'); if(PLV.m < 0){ PLV.m = 11; PLV.y--; } else if(PLV.m > 11){ PLV.m = 0; PLV.y++; } plShowMain(); return; }
   if(a === 'pick'){ PLV.sel = k; plShowMain(); return; }
   if(a === 'edit'){ var p = plById(b.getAttribute('data-id')); if(p){ PLV.sel = k || p.d; plShowForm(p, k); } return; }
-  if(a === 'back'){ plOpen(PLV.sel); return; }
+  if(a === 'back'){ plLeave(PLV.sel); return; }
   if(a === 'ic'){ [].forEach.call(b.parentNode.children, function(x){ x.classList.remove('on'); }); b.classList.add('on');
     /* birthdays come back every year */
     if(b.getAttribute('data-v') === 'bday' && !$('plRep').__touched){ [].forEach.call($('plRep').children, function(x){ x.classList.toggle('on', x.getAttribute('data-v') === 'y'); }); var wk = $('plRem').querySelector('[data-v="7d"]'); if(wk) wk.classList.add('on'); }
@@ -7781,11 +7788,11 @@ document.addEventListener('click', function(e){
     plSaved(); PLV.sel = f.d;
     try{ Sound.chime(); }catch(_){}
     toast(old ? '📅 Plan updated!' : ['📅 Look at you planning ahead!', '📅 Saved! Kit will help you remember.', '📅 Great planning, Star Keeper!'][Math.floor(Math.random()*3)], 3200);
-    plOpen(f.d); return; }
-  if(a === 'skip'){ f = $('modal').querySelector('.plform'); var ps = f && plById(f.getAttribute('data-id')); if(ps){ ps.skip = (ps.skip || []).concat([k]); plSaved(); toast('🚫 Skipped '+plWhen(k)+'.', 2600); } plOpen(k); return; }
+    plLeave(f.d); return; }
+  if(a === 'skip'){ f = $('modal').querySelector('.plform'); var ps = f && plById(f.getAttribute('data-id')); if(ps){ ps.skip = (ps.skip || []).concat([k]); plSaved(); toast('🚫 Skipped '+plWhen(k)+'.', 2600); } plLeave(k); return; }
   if(a === 'del'){ f = $('modal').querySelector('.plform'); var id = f && f.getAttribute('data-id'), pd = plById(id); if(!pd) return;
     if(!confirm('Delete “'+pd.t+'”'+(pd.rep ? ' every time it happens' : '')+'?')) return;
-    state.plans = plList().filter(function(x){ return x.id !== id; }); plSaved(); toast('🗑️ Plan deleted.', 2400); plOpen(PLV.sel); return; }
+    state.plans = plList().filter(function(x){ return x.id !== id; }); plSaved(); toast('🗑️ Plan deleted.', 2400); plLeave(PLV.sel); return; }
 }, true);
 
 /* ---------- Android notifications (the app wrapper), so reminders ring even when StarQuest is closed ---------- */
