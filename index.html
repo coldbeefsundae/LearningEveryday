@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.200', errs = [], shown = false;
+  var V = '26.11.201', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -3498,11 +3498,11 @@ html.sq-simple .tbadge.nw{animation:none}
 #pq-close{right:10px;top:max(2vh,10px);font-size:15px}
 #pq-note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:55;display:none;max-width:min(420px,86vw);background:linear-gradient(160deg,#f4e3c3,#e2c79a);color:#5a3b17;border-radius:14px;padding:22px 24px;font:700 22px/1.35 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;box-shadow:0 20px 50px rgba(0,0,0,.6);text-align:center;white-space:pre-wrap}
 #pq .pq-flash{position:absolute;inset:0;background:#fff;z-index:29;pointer-events:none}
-#pq .pq-bshw{position:absolute;inset:0;border-radius:7.7%/5.5%;overflow:hidden;pointer-events:none;z-index:3}
-#pq .pq-bsh{position:absolute;top:-10%;bottom:-10%;left:0;width:55%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.28) 45%,rgba(255,255,255,.4) 50%,rgba(255,255,255,.28) 55%,transparent);animation:pqbsh 3.2s ease-in-out infinite;will-change:transform}
-#pq .pq-bsh.pq-rb{background:linear-gradient(105deg,transparent,rgba(255,170,220,.22) 35%,rgba(255,255,255,.42) 50%,rgba(160,230,255,.22) 65%,transparent)}
+.pq-bshw{position:absolute;inset:0;border-radius:7.7%/5.5%;overflow:hidden;pointer-events:none;z-index:3}
+.pq-bsh{position:absolute;top:-10%;bottom:-10%;left:0;width:55%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.28) 45%,rgba(255,255,255,.4) 50%,rgba(255,255,255,.28) 55%,transparent);animation:pqbsh 3.2s ease-in-out infinite;will-change:transform}
+.pq-bsh.pq-rb{background:linear-gradient(105deg,transparent,rgba(255,170,220,.22) 35%,rgba(255,255,255,.42) 50%,rgba(160,230,255,.22) 65%,transparent)}
 @keyframes pqbsh{0%{transform:translateX(-120%) skewX(-8deg)}60%,100%{transform:translateX(230%) skewX(-8deg)}}
-html.sq-simple #pq .pq-bsh{animation:none;opacity:0}
+html.sq-simple .pq-bsh{animation:none;opacity:0}
 html.sq-simple #pq-sky i{animation:none}
 /* 26.11.194: My Plans (her own calendar with reminders) */
 .plpanel .plhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -6339,7 +6339,7 @@ function hlDeco(k){
   if(!HL_SP[k]) return '';
   return '<div class="hlx hlx-deco"><span class="hlx-sp'+(k === 'SSSR' ? ' sx' : '')+'">'+HL_SP[k]+'</span></div>';
 }
-/* backHTML(k): with a rarity, the back gets live foil (C/B matte, A foil, S holo, SSR prismatic). Without, the plain back. */
+/* backHTML(k): the card back for a rarity (see 26.11.201 below). Without a rarity, the plain back. */
 /* 26.11.35: the Living Legendary back: black lacquer and gold (same design as the LL previews). Each copy gets its own gradient ids. */
 var LL_UID = 0;
 function llBackHTML(){
@@ -6366,11 +6366,15 @@ function sqbArt(k){
     + '<rect x="3.2" y="3.2" width="93.6" height="133.6" rx="4.6" fill="none" stroke="url(#'+u+')" stroke-width=".55"/>'
     + '<circle cx="50" cy="57.5" r="28.6" fill="none" stroke="url(#'+u+')" stroke-width=".7"/></svg>';
 }
+/* 26.11.201: one safe card back everywhere (card page flip, daily card, pack opening).
+   - No rainbow 'colour dodge' layers: on the tablet they turn into blocky red and green noise when the card tilts.
+     S gets a soft white shine sweeping across, SSR a soft rainbow one.
+   - SSSR keeps its own gold star back again, and LL keeps its own. */
 function backHTML(k){
   if(k === 'LL') return llBackHTML();
-  if(!k) return '<div class="tcgbox"><div class="tcg back sqb"><div class="tcg-in">'+sqbArt()+'</div></div></div>';
-  var t = hlTier(k);
-  return '<div class="tcgbox hb-'+t+'"><div class="tcg back sqb hlf"><div class="tcg-in">'+sqbArt(k)+hlLayers(t, true)+'</div></div></div>';
+  if(k === 'SSSR') return sssrBackHTML();
+  var sh = (k === 'S' || k === 'SSR') ? '<i class="pq-bshw"><i class="pq-bsh'+(k === 'SSR' ? ' pq-rb' : '')+'"></i></i>' : '';
+  return '<div class="tcgbox"><div class="tcg back sqb"><div class="tcg-in">'+sqbArt(k)+'</div></div>'+sh+'</div>';
 }
 /* 26.11.187 smooth cards: Parent switch for simpler card effects, and grid cards pause while scrolled out of view */
 function sqFxApply(){ document.documentElement.classList.toggle('sq-simple', !!(state && state.simpleFx)); }
@@ -9566,11 +9570,7 @@ function packSVG(god){ var u = 'pqp'+(++UID);
   return s + '<rect width="230" height="13" fill="url(#'+u+'z)"/><rect y="309" width="230" height="13" fill="url(#'+u+'z)"/></svg>'; }
 /* 26.11.192: the card back without the rainbow 'colour dodge' layer. On the tablet's graphics chip that layer turns into
    blocky red and green noise when the card is tilted in 3D, scaled and shaken. A plain soft shine sweeps across instead. */
-function pqBack(k){
-  if(k === 'LL') return llBackHTML();
-  var r = rk(k), sh = r >= 3 ? '<i class="pq-bshw"><i class="pq-bsh'+(r >= 4 ? ' pq-rb' : '')+'"></i></i>' : '';
-  return '<div class="tcgbox"><div class="tcg back sqb"><div class="tcg-in">'+sqbArt(k)+'</div></div>'+sh+'</div>';
-}
+function pqBack(k){ return backHTML(k); }   /* 26.11.201: same back as everywhere else, including SSSR's gold one */
 function cardHTML(c, i){
   return '<div class="pq-rays"></div><svg class="pq-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/></svg><div class="pq-glow"></div><div class="pq-csh"></div>'
     + '<div class="pq-card"><div class="pq-f pq-bk">'+pqBack(c.k)+'</div><div class="pq-edge"></div><div class="pq-f pq-fr flip-front">'+faceHTML(c, promoRevealOpts(i))+'<i class="pq-shw"><i class="pq-shine"></i></i></div></div>';
