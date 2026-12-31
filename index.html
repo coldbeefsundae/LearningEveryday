@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.198', errs = [], shown = false;
+  var V = '26.11.200', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -1063,13 +1063,16 @@ body:is(:is([data-skin=hybrid],[data-skin=night]),[data-skin=gallery],[data-skin
 .kwmode{border:2px solid var(--kw-btn-line);background:var(--kw-card);border-radius:999px;padding:9px 14px;font:800 15px system-ui;color:#555;cursor:pointer}
 .kwmode.on{background:#4b3fb5;border-color:#4b3fb5;color:#fff}
 .kwmain{flex:1;min-height:0;display:flex;gap:14px;padding:12px}
-.kwboard{flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
+.kwboard{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
 /* 26.11.95: Kit's Writing Desk */
 /* 26.11.101: Kit's Dressing Room */
 .wdkit.wdbody{width:64px;height:98px}
 .drkit{display:block;width:100%;height:100%}
 .dr .drstage{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 60%,#fff6e6,#f3e4c8)}
 .drbig{height:min(78vh,560px);aspect-ratio:152/232;max-width:100%}
+/* 26.11.200: Kit always fits her space, upright or sideways (was 78% of the screen height, which spilled over the menu when upright) */
+.dr .drstage{container-type:size;min-height:0;min-width:0;overflow:hidden}
+.dr .drbig{height:min(560px,94cqh,calc(94cqw * 232 / 152));width:auto;max-width:none}
 .drgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
 .drsl h4{margin:12px 0 6px;font-size:14px;opacity:.85}
 .drpc{border:2px solid var(--kw-line);background:var(--kw-card);border-radius:14px;padding:6px 4px;cursor:pointer;color:#2b2b44}
@@ -3525,7 +3528,8 @@ html.sq-simple #pq-sky i{animation:none}
 /* 26.11.198: Mythical Workshop: one screen, her creature on a stage the whole time */
 #wsb{position:fixed;inset:0;z-index:calc(var(--z-celebrate) + 2);background:#070a22;color:#eef;display:flex;flex-direction:column;font-weight:700;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
 #wsb input{user-select:text;-webkit-user-select:text}
-#wsb .wsbtop{display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
+#wsb .wsbtop{display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:nowrap;overflow:hidden}
+#wsb .wsbtop b{white-space:nowrap}
 #wsb .wsbtop b{font-size:17px}
 #wsb .wsbtop .sp{flex:1}
 #wsb .wsseal{font-size:13px;padding:5px 10px;border-radius:99px;white-space:nowrap}
@@ -3537,15 +3541,19 @@ html.sq-simple #pq-sky i{animation:none}
 #wsb button.pri{background:linear-gradient(#ffe08a,#f0b43a);color:#3a2400}
 #wsb button[disabled]{opacity:.4}
 #wsb .wsbmain{flex:1;min-height:0;display:flex;flex-direction:column}
-#wsb .wsbmid{display:flex;flex-direction:column;align-items:center;padding:0 8px}
-#wsb .wsbstage{height:min(50vh,calc((100vw - 16px)*1.25));touch-action:none}
-#wsb .wsbside{flex:1;min-height:0;display:flex;flex-direction:column;background:#10143a;border-top:1px solid rgba(255,255,255,.1)}
-@media (min-aspect-ratio:1/1){
-  #wsb .wsbmain{flex-direction:row}
-  #wsb .wsbmid{flex:0 0 auto;justify-content:center;padding:0 12px}
-  #wsb .wsbstage{height:min(calc(100vh - 150px),calc((58vw - 24px)*1.25))}
-  #wsb .wsbside{border-top:0;border-left:1px solid rgba(255,255,255,.1)} }
+#wsb .wsbmid{display:flex;flex-direction:column;align-items:center;padding:4px 8px 0;flex:0 0 auto}
+#wsb .wsbstage{touch-action:none;flex:0 0 auto}
+#wsb .wsbside{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;background:#10143a}
+#wsb.port .wsbside{border-top:1px solid rgba(255,255,255,.1)}
+#wsb.land .wsbmain{flex-direction:row}
+#wsb.land .wsbmid{justify-content:flex-start;padding:4px 12px 0}
+#wsb.land .wsbside{flex-direction:row;border-left:1px solid rgba(255,255,255,.1)}
 #wsb .wsbsteps{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;flex:0 0 auto;touch-action:pan-x}
+#wsb.land .wsbsteps{flex-direction:column;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;padding:10px 6px;width:128px;border-right:1px solid rgba(255,255,255,.08)}
+#wsb.land .wsbsteps button{text-align:left;width:100%}
+#wsb.narrow .wsbt,#wsb.narrow .wsbl{display:none}
+.wsst .wshome{position:absolute;right:3%;top:2.5%;font-size:3.4cqw;padding:.6cqw 2cqw;border-radius:99px;background:rgba(0,0,0,.4);pointer-events:none;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsst .wsdim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(4,6,26,.45) 0%,rgba(4,6,26,.2) 55%,rgba(4,6,26,.05) 100%);pointer-events:none}
 #wsb .wsbsteps button{white-space:nowrap;padding:7px 11px;font-size:14px;flex:0 0 auto}
 #wsb .wsbsteps button span{margin-right:4px}
 #wsb .wsbsteps button.on{background:#ffe08a;color:#3a2400}
@@ -6647,6 +6655,8 @@ function llgSize(x){
   var L = x.lg, d = Math.min(2, window.devicePixelRatio || 1), W = window.innerWidth, H = window.innerHeight;
   L.d = d; L.cv.width = Math.round(W*d); L.cv.height = Math.round(H*d); L.cv.style.width = W + 'px'; L.cv.style.height = H + 'px';
 }
+/* 26.11.200: turning the tablet while a legend is playing keeps the glass layer full-screen */
+window.addEventListener('resize', function(){ try{ if(typeof LLFX !== 'undefined' && LLFX && LLFX.lg && LLFX.lg.cv) llgSize(LLFX); }catch(_){} });
 /* where the picture area sits inside the card (as fractions), and its corner radius; read once while the card is still */
 function llgMeasure(x){
   var L = x.lg, inn = L.inn; if(!inn) return;
@@ -9512,7 +9522,19 @@ function stampSnd(){ tn(140, 0, .25, .2, 'sine', 60); noise(.12, 1200, 300, .1);
 /* ---------- particles on one canvas ---------- */
 var cv = null, cx = null, P = [], DPR = Math.min(2, window.devicePixelRatio || 1), LOOP = 0;
 function fit(){ if(!cv) return; cv.width = innerWidth*DPR; cv.height = innerHeight*DPR; cx.setTransform(DPR,0,0,DPR,0,0); }
-addEventListener('resize', function(){ if(phase) fit(); });
+addEventListener('resize', function(){ if(phase){ fit(); clearTimeout(RLT); RLT = setTimeout(relayout, 200); } });
+/* 26.11.200: turning the tablet mid-opening puts the cards back where they belong for the new shape */
+var RLT = 0, DONE_ORDER = null;
+function place(w, tf){ try{ w.getAnimations().forEach(function(a){ a.cancel(); }); }catch(_){} w.style.transform = tf; }
+function relayout(){ try{ if(!root || !cards.length) return; var mid = (cards.length - 1)/2;
+  if(phase === 'deal'){ layout();
+    cards.forEach(function(c, i){ var w = q('cw'+i); if(!w) return;
+      if(i < next) place(w, 'translate('+slotX(i, LAY.rs)+'px,'+LAY.rty+'px) scale('+LAY.rs+')');
+      else if(i === next && w.classList.contains('pq-up')) place(w, 'translateY('+(LAY.sty - 10)+'px) scale('+(LAY.ss*1.05)+') rotate(0deg)');
+      else place(w, 'translateY('+(LAY.sty + (cards.length-1-i)*-4)+'px) scale('+LAY.ss+') rotate('+((mid-i)*1.6)+'deg)'); }); }
+  if(phase === 'done' && DONE_ORDER){ var sc = rowSc(.7), n = cards.length, bi = n - 1, midS = Math.floor((n - 1)/2);
+    DONE_ORDER.forEach(function(i, k){ var w = q('cw'+i), isBest = i === bi && bestR >= 4; if(w) place(w, 'translate('+slotX(k, sc)+'px,-2%) scale('+(sc*(isBest ? 1.12 : 1))+') rotate('+((k-midS)*3)+'deg)'); }); }
+} catch(_){} }
 function star(x, y, r, rot){ cx.beginPath(); for(var i = 0; i < 8; i++){ var a = rot + i*Math.PI/4, rr = i%2 ? r*.38 : r; cx.lineTo(x+Math.cos(a)*rr, y+Math.sin(a)*rr); } cx.closePath(); cx.fill(); }
 function burst(x, y, n, cols, sp, kind){ if(!cx) return; if(QUIET) n = Math.ceil(n*.4); else if(SIMPLE) n = Math.ceil(n*.5); for(var i = 0; i < n; i++){ var a = Math.random()*Math.PI*2, v = (Math.random()*.7+.3)*sp;
   P.push({x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - (kind === 'conf' ? sp*.45 : 0), life:1, dec:.011+Math.random()*.014, c:cols[i%cols.length], s:kind === 'conf' ? 5+Math.random()*5 : 3+Math.random()*4, k:kind || 'star', r:Math.random()*6, vr:(Math.random()-.5)*.25, g:kind === 'conf' ? .12 : .05}); } loop(); }
@@ -9605,7 +9627,7 @@ function shell(){
   q('note').onclick = function(){ this.style.display = 'none'; };
   ['skip','close','btns','note'].forEach(function(id){ q(id).addEventListener('pointerdown', function(e){ e.stopPropagation(); }); });
 }
-function reset(){
+function reset(){ DONE_ORDER = null;
   RUN++; IVS.forEach(clearInterval); IVS = []; TOS.forEach(clearTimeout); TOS = []; WAITING = null; SPD = 1; AUTO = false; LIFT = 1; drag = null; clearTimeout(idleT); clearTimeout(hold); FF = false;
   tearP = 0; tearDir = 0; next = 0; P.length = 0; bigCount = 0; cards = []; hasLL = false; bestR = 0; COMMITTED = false; duck(false);
 }
@@ -9853,6 +9875,7 @@ async function finish(){ try{
   phase = 'done'; SPD = 1; q('skip').style.display = 'none'; msg.style.opacity = 0; q('sky').classList.toggle('pq-gold', hasLL); duck(false);
   var n = cards.length, bi = n - 1, order = cards.map(function(c, i){ return i; }), midS = Math.floor((n - 1)/2);
   if(bestR >= 4 && n >= 3){ order.splice(bi, 1); order.splice(midS, 0, bi); }   /* best card in the middle */
+  DONE_ORDER = order;
   var sc = rowSc(.7);
   for(var s = 0; s < order.length; s++){ var i = order[s], w = q('cw'+i), isBest = i === bi && bestR >= 4;
     go(w, 'translate('+slotX(s, sc)+'px,-2%) scale('+(sc*(isBest ? 1.12 : 1))+') rotate('+((s-midS)*3)+'deg)', 650, 'cubic-bezier(.3,1.3,.5,1)'); w.style.zIndex = isBest ? 30 : 20 + s;
@@ -16543,6 +16566,9 @@ function htCardsHTML(){
   return h + '</div>';
 }
 /* ---- writing pad ---- */
+/* 26.11.200: turning the tablet resizes the pad (what she has written scales with it) */
+function htPadSize(){ var s = HT || {}, vw = Math.min(window.innerWidth, 700); return Math.max(200, Math.min(330, vw - (s.stage === 'meet' ? 40 : 130), window.innerHeight * .46)); }
+window.addEventListener('resize', function(){ var cv = document.getElementById('htpad'); if(!cv || !HT) return; var z = htPadSize(); cv.style.width = z + 'px'; cv.style.height = z + 'px'; });
 function htBindPad(){
   var s = HT, cv = document.getElementById('htpad'); if(!cv) return;
   var vw = Math.min(window.innerWidth, 700), size = Math.max(200, Math.min(330, vw - (s.stage === 'meet' ? 40 : 130), window.innerHeight * .46));
@@ -20777,12 +20803,13 @@ function mrShelfHTML(big){
    - Secret from the grown-ups: stored scrambled; Parent view only says whether she's opened it.
    - Part 2: sealing (shape or kanji), her finished card, her legend, the awakening.
    ========================================================= */
-var WS_PARTS = {"body-axolotl":["body-axolotl.ccda5f42.webp",0.598],"body-bird":["body-bird.778d72ce.webp",1.047],"body-cat":["body-cat.d9782b09.webp",1.171],"body-cloud":["body-cloud.e261dbbb.webp",0.915],"body-deer":["body-deer.4499ad54.webp",0.859],"body-dragon":["body-dragon.84e29f6b.webp",0.486],"body-fox":["body-fox.c3836208.webp",0.767],"body-rabbit":["body-rabbit.c1182deb.webp",0.684],"body-serpent":["body-serpent.bf9b0db0.webp",0.609],"body-turtle":["body-turtle.9fbc7169.webp",0.7],"body-whale":["body-whale.be2aa82b.webp",0.672],"body-wolf":["body-wolf.d785857b.webp",0.875],"extras-bells":["extras-bells.870cd25e.webp",0.832],"extras-flowers":["extras-flowers.3ffd97e0.webp",0.563],"extras-halo":["extras-halo.16081a16.webp",0.579],"extras-heart":["extras-heart.17b072a1.webp",1.118],"extras-mane":["extras-mane.729a1c18.webp",1.221],"extras-mooncharm":["extras-mooncharm.e6f1d6ef.webp",1.503],"extras-scarf":["extras-scarf.ca78e24e.webp",0.885],"extras-stars":["extras-stars.488465ed.webp",0.544],"head-axolotl":["head-axolotl.cd9f8d90.webp",0.916],"head-cat":["head-cat.cecd05e1.webp",1.152],"head-dragon":["head-dragon.422b05af.webp",1.139],"head-fawn":["head-fawn.c6d24f34.webp",1.194],"head-fox":["head-fox.83c0c2b0.webp",1.208],"head-owl":["head-owl.75bd1568.webp",1.086],"head-phoenix":["head-phoenix.716f8993.webp",1.133],"head-rabbit":["head-rabbit.fa747f5c.webp",1.328],"head-serpent":["head-serpent.16b35866.webp",0.883],"head-turtle":["head-turtle.c04f26bc.webp",0.892],"head-whale":["head-whale.d8dc1038.webp",0.706],"head-wolf":["head-wolf.09584af0.webp",1.127],"horns-antlers":["horns-antlers.9a888639.webp",0.735],"horns-bunnyears":["horns-bunnyears.2f9bf4d0.webp",1.102],"horns-catears":["horns-catears.6d484ff9.webp",0.606],"horns-dragon":["horns-dragon.8d2740bb.webp",0.608],"horns-gills":["horns-gills.02b094f1.webp",0.735],"horns-moon":["horns-moon.1ea7eaf9.webp",0.908],"horns-ram":["horns-ram.ef2cb961.webp",0.668],"horns-unicorn":["horns-unicorn.9fa353d5.webp",1.984],"tails-axolotl":["tails-axolotl.e01186a0.webp",0.582],"tails-cat":["tails-cat.9407b0fe.webp",0.937],"tails-dragon":["tails-dragon.355d3986.webp",1.177],"tails-fox":["tails-fox.43f3a739.webp",0.801],"tails-peacock":["tails-peacock.2a4025eb.webp",0.865],"tails-phoenix":["tails-phoenix.f2c8c5a1.webp",0.815],"tails-puff":["tails-puff.afe59491.webp",0.929],"tails-whale":["tails-whale.f375cde9.webp",0.99],"wings-baby":["wings-baby.0cb5980a.webp",0.614],"wings-bat":["wings-bat.bd94b7db.webp",0.663],"wings-butterfly":["wings-butterfly.eb7ba2e1.webp",0.838],"wings-crystal":["wings-crystal.428a5460.webp",0.985],"wings-fairy":["wings-fairy.295aa60b.webp",0.637],"wings-feather":["wings-feather.27a5493f.webp",0.894],"wings-flame":["wings-flame.72b2fa30.webp",0.933],"wings-ribbon":["wings-ribbon.3204cd90.webp",0.801]};
+var WS_PARTS = {"body-axolotl":["body-axolotl.fed2d6b4.webp",0.62],"body-bird":["body-bird.2757752f.webp",1.045],"body-cat":["body-cat.59ea854e.webp",1.16],"body-cloud":["body-cloud.34af092f.webp",0.919],"body-deer":["body-deer.ed59717d.webp",0.866],"body-dragon":["body-dragon.b3eca6a3.webp",0.511],"body-fox":["body-fox.430407a0.webp",0.78],"body-rabbit":["body-rabbit.bd276c22.webp",1.063],"body-serpent":["body-serpent.d8b95ce4.webp",0.616],"body-turtle":["body-turtle.efaf8861.webp",0.781],"body-whale":["body-whale.d3885f86.webp",0.691],"body-wolf":["body-wolf.ec9dcf79.webp",0.882],"extras-bells":["extras-bells.d4a1f595.webp",0.839],"extras-flowers":["extras-flowers.9a72f24a.webp",0.585],"extras-halo":["extras-halo.042e38d9.webp",0.593],"extras-heart":["extras-heart.3033886b.webp",1.095],"extras-mane":["extras-mane.d5f65628.webp",1.204],"extras-mooncharm":["extras-mooncharm.59cd8d8b.webp",1.488],"extras-scarf":["extras-scarf.8e7f2576.webp",0.894],"extras-stars":["extras-stars.119bcc65.webp",0.563],"head-axolotl":["head-axolotl.ffe6b92e.webp",0.921],"head-cat":["head-cat.81865ecf.webp",1.14],"head-dragon":["head-dragon.6dbe575f.webp",1.127],"head-fawn":["head-fawn.d7a8191a.webp",1.181],"head-fox":["head-fox.ea14a304.webp",1.195],"head-owl":["head-owl.ac8873c7.webp",1.081],"head-phoenix":["head-phoenix.86400c94.webp",1.127],"head-rabbit":["head-rabbit.9e13adbd.webp",1.302],"head-serpent":["head-serpent.d23f5ff2.webp",0.89],"head-turtle":["head-turtle.7cad1402.webp",0.9],"head-whale":["head-whale.17cca664.webp",0.726],"head-wolf":["head-wolf.08e51216.webp",1.123],"horns-antlers":["horns-antlers.28ff089c.webp",0.736],"horns-bunnyears":["horns-bunnyears.b6792eee.webp",1.097],"horns-catears":["horns-catears.a270891b.webp",0.626],"horns-dragon":["horns-dragon.bfff82f6.webp",0.692],"horns-gills":["horns-gills.10594538.webp",0.744],"horns-moon":["horns-moon.993a325d.webp",0.908],"horns-ram":["horns-ram.6847b1c0.webp",0.661],"horns-unicorn":["horns-unicorn.9b5381d5.webp",1.921],"tails-axolotl":["tails-axolotl.4cd9126f.webp",0.602],"tails-cat":["tails-cat.71f66994.webp",0.94],"tails-dragon":["tails-dragon.447ce721.webp",1.171],"tails-fox":["tails-fox.f70c5964.webp",0.795],"tails-peacock":["tails-peacock.ce6905a8.webp",0.867],"tails-phoenix":["tails-phoenix.44d368cf.webp",0.824],"tails-puff":["tails-puff.d1008564.webp",0.932],"tails-whale":["tails-whale.fcf43c70.webp",0.993],"wings-baby":["wings-baby.b2f9508e.webp",1.204],"wings-bat":["wings-bat.73ccd728.webp",1.161],"wings-butterfly":["wings-butterfly.ac054c39.webp",1.523],"wings-crystal":["wings-crystal.35830ed6.webp",1.357],"wings-fairy":["wings-fairy.8c065281.webp",1.247],"wings-feather":["wings-feather.15393ed3.webp",1.341],"wings-flame":["wings-flame.3a535cc1.webp",1.331],"wings-ribbon":["wings-ribbon.949a7ae6.webp",1.018]};
+var WS_NEB = {"fire":"neb-fire.8cc0de04.webp","water":"neb-water.21dd0a4c.webp","wind":"neb-wind.507804af.webp","earth":"neb-earth.065662ee.webp","stars":"neb-stars.b8c172ee.webp","moon":"neb-moon.ad556275.webp","ice":"neb-ice.aa5e109d.webp","forest":"neb-forest.00b7af3b.webp","thunder":"neb-thunder.58ff4b3b.webp","light":"neb-light.aff57762.webp"};
 var WS_PDIR = 'assets/mws/';
 /* ---------- the stage: 4:5, positions are shares of width (x) and height (y) ---------- */
 var WS_AR = 1.25;
 var WS_BASEW = {head:.30, body:.54, wings:.44, tails:.34, horns:.22, extras:.20};
-var WS_EXW = {'extras-mane':.28, 'extras-halo':.24, 'extras-scarf':.22, 'extras-flowers':.24, 'extras-stars':.24};
+var WS_EXW = {'wings-baby':.24, 'wings-fairy':.36, 'extras-mane':.28, 'extras-halo':.24, 'extras-scarf':.22, 'extras-flowers':.24, 'extras-stars':.24};
 /* where things join each body: neck, tail root, wing root (shares of the body picture) */
 var WS_BODY = {
   axolotl:{n:[.9,.32], t:[.06,.5], w:[.48,.12]}, bird:{n:[.74,.16], t:[.12,.62], w:[.46,.32]}, cat:{n:[.7,.18], t:[.18,.84], w:[.46,.32]},
@@ -20791,20 +20818,21 @@ var WS_BODY = {
   turtle:{n:[.92,.35], t:[.05,.5], w:[.5,.15]}, whale:{n:[.92,.42], t:[.05,.35], w:[.5,.18]}, wolf:{n:[.85,.12], t:[.1,.3], w:[.46,.16]}};
 var WS_ZT = {wings:1, tails:2, body:3, mane:4, head:5, horns:6, extras:7};
 function wsType(p){ return p.split('-')[0]; }
-function wsW(p){ return WS_EXW[p] || WS_BASEW[wsType(p)] || .22; }
+function wsW(p){ return (WS_EXW[p] || WS_BASEW[wsType(p)] || .22)*1.1; }   /* pictures have a 5% clear border */
 function wsH(p){ var pr = WS_PARTS[p]; return wsW(p) * (pr ? pr[1] : 1); }   /* in width units */
 /* where each kind of piece snaps, worked out from the body and head she has */
-function wsSlots(build){
+function wsSlots(build, o){
   var body = build.filter(function(q){ return wsType(q.p) === 'body'; })[0], head = build.filter(function(q){ return wsType(q.p) === 'head'; })[0];
-  var bp = body ? body.p : 'body-fox', bk = WS_BODY[bp.split('-')[1]] || WS_BODY.fox, bw = wsW(bp), bh = wsH(bp);
+  /* taking the head or body off doesn't make the other pieces jump: they keep using the last one she had */
+  var bp = body ? body.p : (o && o.gb) || 'body-fox', bk = WS_BODY[bp.split('-')[1]] || WS_BODY.fox, bw = wsW(bp), bh = wsH(bp);
   var bx = .53, by = .6*WS_AR;   /* body centre, width units */
-  function at(a){ return [bx - bw/2 + a[0]*bw, by - bh/2 + a[1]*bh]; }
+  function at(a){ return [bx - bw/2 + (.045 + a[0]*.91)*bw, by - bh/2 + (.045 + a[1]*.91)*bh]; }
   var n = at(bk.n), t = at(bk.t), w = at(bk.w);
-  var hp = head ? head.p : 'head-fox', hw = wsW(hp), hh = wsH(hp);
+  var hp = head ? head.p : (o && o.gh) || 'head-fox', hw = wsW(hp), hh = wsH(hp);
   var hc = [n[0] + hw*.22, n[1] - hh*.32];
   var S = {body:[bx, by], head:hc, tails:null, wings:null, horns:[hc[0] - hw*.04, hc[1] - hh*.42]};
   S.tails = function(p){ return [t[0] - wsW(p)*.2, t[1] - wsH(p)*.02]; };
-  S.wings = function(p){ return [w[0], w[1] - wsH(p)*.36]; };
+  S.wings = function(p){ return [w[0] - wsW(p)*.28, w[1] - wsH(p)*.34]; };   /* one side wing: its root is at the lower right */
   S.extras = function(p){ var k = p.split('-')[1];
     if(k === 'halo' || k === 'stars' || k === 'flowers') return [hc[0] - hw*.04, hc[1] - hh*.5];
     if(k === 'mane') return [n[0] - hw*.05, n[1] - hh*.1];
@@ -20830,11 +20858,11 @@ var WS_CH = [
   ['spark','✨','Spark'], ['parts','🧩','Parts'], ['col','🎨','Colours'], ['home','🏔️','Home'], ['gift','💫','Gift'],
   ['voice','🎵','Voice'], ['stars','⭐','Stars'], ['name','✍️','Name'], ['prom','🤝','Promise']];
 var WS_KIT = {
-  spark:'Every Mythical starts with a spark. Drag an animal onto the stage, or two to blend them. Then pick its element and its feeling.',
-  parts:'Drag star parts onto your creature. Drag a piece on the stage to nudge it. Tap a piece to colour it or take it off.',
-  partsFree:'Drag star parts onto the stage. Drag to move, pinch with two fingers to resize and turn, and tap a piece for more tools.',
+  spark:'Every Mythical starts with a spark. Drag an animal onto the stage, or two to blend them. Then pick its element (watch the sky change) and its feeling.',
+  parts:'Drag star parts onto your creature, or tap one to put it on. Tap it again in the tray to take it off. Drag a piece on the stage to nudge it. Don’t forget how big it is, at the bottom!',
+  partsFree:'Drag star parts onto the stage, or tap one to put it on. Drag to move, pinch with two fingers to resize and turn, and tap a piece for more tools. Don’t forget how big it is, at the bottom!',
   col:'Pick 2 or 3 colours and watch your creature glow in them. Tap a piece on the stage and press 🎨 to give just that piece another colour.',
-  home:'Where does it live? Watch the sky behind it change.',
+  home:'Where does it live when it isn’t with you? This goes into its legend.',
   gift:'What does it do for people? And what’s one funny thing about it?',
   voice:'Pick its voice and make it higher or lower. Tap your creature to hear it call.',
   stars:'Tap the sky behind your creature to place 5 to 9 stars. They join up in the order you place them. This is its constellation.',
@@ -20873,7 +20901,7 @@ function wsEnc(o){ var s = JSON.stringify(o), k = 'kit-star-keeper', r = ''; for
 function wsDec(t){ try{ if(!t || t.indexOf('ws1:') !== 0) return null; var r = decodeURIComponent(escape(atob(t.slice(4)))), k = 'kit-star-keeper', s = ''; for(var i = 0; i < r.length; i++) s += String.fromCharCode(r.charCodeAt(i) ^ k.charCodeAt(i % k.length)); return JSON.parse(s); }catch(_){ return null; } }
 function wsGet(){ if(WS.test){ if(!WS.t) WS.t = wsNew(); return WS.t; } if(!WS.cur){ var d = wsDec(state.mws); WS.cur = d && d.v === 2 ? d : wsNew(); } return WS.cur; }
 function wsPut(){ if(WS.test) return; state.mws = wsEnc(WS.cur || wsNew()); save(); }
-var __wsSaveT = 0; function wsSaveSoon(){ clearTimeout(__wsSaveT); __wsSaveT = setTimeout(wsPut, 400); }
+var __wsSaveT = 0; function wsSaveSoon(){ var o = wsGet(); o.build.forEach(function(q){ var t = wsType(q.p); if(t === 'body') o.gb = q.p; if(t === 'head') o.gh = q.p; }); clearTimeout(__wsSaveT); __wsSaveT = setTimeout(wsPut, 400); }
 function wsAwake(){ try{ return mrAwakeN(); }catch(_){ return 0; } }
 function wsUnlocked(){ var m = mrSt(); return !!(m && m.live && wsAwake() >= 8); }
 /* Kit's star tools (resize, turn, flip, layers, more pieces) come after her 11th Mythical */
@@ -20923,9 +20951,11 @@ function wsPieceHex(p){ var cs = wsGet().ch.col || []; if(p.c === -1) return '';
 
 /* ---------- the stage ---------- */
 function wsStageHTML(big){
-  var o = wsGet(), c = o.ch, S = wsSlots(o.build), h = '', home = wsFind(WS_HOMES, c.home), el = c.spark && wsFind(WS_ELEMENTS, c.spark.el), glow = (c.col && c.col[0]) || (el ? el[3] : '#9fb2ff');
-  h += '<div class="wsbg" style="background:'+(home ? home[3] : 'radial-gradient(ellipse at 50% 45%,#1f2770 0%,#0b1036 55%,#04061a 100%)')+'"></div><div class="wsdust"></div>';
-  if(home) h += '<div class="wshomei" data-noicon>'+home[1]+'</div>';
+  var o = wsGet(), c = o.ch, S = wsSlots(o.build, o), h = '', home = wsFind(WS_HOMES, c.home), el = c.spark && wsFind(WS_ELEMENTS, c.spark.el), glow = (c.col && c.col[0]) || (el ? el[3] : '#9fb2ff');
+  /* the sky is a nebula that matches its element */
+  var nb = el && WS_NEB[el[0]];
+  h += '<div class="wsbg" style="background:'+(nb ? 'url('+WS_PDIR+nb+') center/cover' : 'radial-gradient(ellipse at 50% 45%,#1f2770 0%,#0b1036 55%,#04061a 100%)')+'"></div>'+(nb ? '<div class="wsdim"></div>' : '<div class="wsdust"></div>');
+  if(home) h += '<div class="wshome" data-noicon>'+home[1]+' '+esc(home[2])+'</div>';
   h += '<div class="wsaura" style="background:radial-gradient(circle,'+glow+'55 0%,'+glow+'22 35%,transparent 65%)"></div>';
   if(el && !(HL_RM || (state.ui && state.ui.calm))){ h += '<div class="wsmotes">'; for(var i = 0; i < 9; i++) h += '<i style="left:'+(8 + i*10.5)+'%;animation-delay:'+(-i*1.3)+'s;background:'+el[3]+'"></i>'; h += '</div>'; }
   var st = c.stars || [];
@@ -20947,15 +20977,22 @@ function wsDrawStage(){ var st = $('wsbStage'); if(!st) return; st.innerHTML = w
 function wsOpen(test){
   WS.test = !!test; WS.sel = -1; WS.undo = []; WS.pv = false;
   var o = wsGet(); WS.step = (WS_CH.filter(function(c){ return !wsDone(c[0]); })[0] || WS_CH[0])[0];
-  var el = $('wsb'); if(!el){ el = document.createElement('div'); el.id = 'wsb'; document.body.appendChild(el); }
-  el.innerHTML = '<div class="wsbtop"><b>🔨 Mythical Workshop</b><span id="wsbSeal"></span><span class="sp"></span>'
-    + '<button data-wsb="undo" disabled>↶ Undo</button><button data-wsb="pv">👁 See its card</button><button class="pri" data-wsb="done">'+(WS.test ? '← Back to Parent' : '✓ Done')+'</button></div>'
+  var el = $('wsb'); if(el) el.remove(); el = document.createElement('div'); el.id = 'wsb'; document.body.appendChild(el);
+  el.innerHTML = '<div class="wsbtop"><b><span data-noicon>🔨</span><span class="wsbt"> Mythical Workshop</span></b><span id="wsbSeal"></span><span class="sp"></span>'
+    + '<button data-wsb="undo" disabled>↶<span class="wsbl"> Undo</span></button><button data-wsb="pv">👁<span class="wsbl"> See its card</span></button><button class="pri" data-wsb="done">'+(WS.test ? '← Back to Parent' : '✓ Done')+'</button></div>'
     + (WS.test ? '<div class="wsbtest">🧪 Test creature · never saved · <button data-wsb="trand">🎲 Random creature</button><button data-wsb="tfree"></button><button data-wsb="tshut"></button><button data-wsb="treset">↺ Start again</button></div>' : '')
     + '<div class="wsbmain"><div class="wsbmid"><div class="wsbstage wsst" id="wsbStage"></div><div class="wsbtools" id="wsbTools"></div></div>'
     + '<div class="wsbside"><div class="wsbsteps" id="wsbSteps"></div><div class="wsbpanel" id="wsbPanel"></div></div></div>';
-  wsBindStage(); wsRefresh();
+  wsBindStage(); wsFit(); wsRefresh(); window.addEventListener('resize', wsFitSoon);
   if(!o.seen1){ wsIntro(1); if(!WS.test){ o.seen1 = dateKey(); wsPut(); } }
   else if(wsFree() && !o.seen2){ wsIntro(2); if(!WS.test){ o.seen2 = dateKey(); wsPut(); } } }
+/* size the stage to the space it has, and lay out side-by-side (landscape) or stacked (portrait) */
+var __wsFitR = 0;
+function wsFitSoon(){ cancelAnimationFrame(__wsFitR); __wsFitR = requestAnimationFrame(function(){ wsFit(); setTimeout(wsFit, 250); }); }
+function wsFit(){ var el = $('wsb'), st = $('wsbStage'); if(!el || !st) return; var m = el.querySelector('.wsbmain'), W = m.clientWidth, H = m.clientHeight, land = W > H*1.05, h;
+  el.classList.toggle('land', land); el.classList.toggle('port', !land); el.classList.toggle('narrow', window.innerWidth < 640);
+  h = land ? Math.min(H - 70, (W*.55 - 24)*1.25) : Math.min(H*.56 - 62, (W - 24)*1.25);
+  h = Math.max(180, Math.floor(h)); st.style.height = h+'px'; st.style.width = Math.floor(h/1.25)+'px'; }
 function wsIntro(n){ var el = $('wsb'); if(!el) return; var d = document.createElement('div'); d.className = 'wsintro';
   d.innerHTML = n === 1 ? '<div class="wsock" data-noicon>☾</div><p class="serif">An empty socket is glowing on the astrolabe…</p><p><b>🦊 Kit:</b> “This one has no legend yet. It’s waiting for <i>you</i>, Star Keeper. Build it on the stage, and nobody will see it until it wakes, not even your family.”</p><p class="hint">You can make changes on a full moon and the 3 days after it.</p><button class="pri" data-wsb="intro">✨ Let’s begin</button>'
     : '<div class="wsock" data-noicon>🧰</div><p class="serif">Kit found a box of star tools…</p><p><b>🦊 Kit:</b> “Now you can make pieces bigger or smaller, turn them, flip them, put them in front or behind, and add as many as you like.”</p><button class="pri" data-wsb="intro">Let’s try them</button>';
@@ -20978,13 +21015,13 @@ function wsPanel(){ var p = $('wsbPanel'); if(!p) return; var o = wsGet(), c = o
     h += '<label class="wsl">Feeling</label><div class="wstiles sm">'+WS_FEEL.map(function(x){ return wsTile('spark.fe', x[0], sp.fe === x[0], '<i data-noicon>'+x[1]+'</i>', x[2]); }).join('')+'</div>'; }
   if(s === 'parts'){
     h += '<div class="wstabs">'+WS_TABS.map(function(x){ return '<button data-wsb="tab" data-v="'+x[0]+'" class="'+(WS.tab === x[0] ? 'on' : '')+'">'+x[1]+'</button>'; }).join('')+'</div>';
-    h += '<div class="wstiles parts">'+Object.keys(WS_PARTS).filter(function(k){ return wsType(k) === WS.tab; }).map(function(k){ var on = o.build.some(function(q){ return q.p === k; }); return '<button type="button" class="wstile wsdrag'+(on ? ' on' : '')+'" data-wsb="add" data-v="'+k+'" data-drag="p:'+k+'">'+wsPartImg(k)+'</button>'; }).join('')+'</div>';
+    h += '<div class="wstiles parts">'+Object.keys(WS_PARTS).filter(function(k){ return wsType(k) === WS.tab; }).map(function(k){ var on = o.build.some(function(q){ return q.p === k; }); return '<button type="button" class="wstile wsdrag'+(on ? ' on' : '')+'" data-wsb="tog" data-v="'+k+'" data-drag="p:'+k+'">'+wsPartImg(k)+'</button>'; }).join('')+'</div>';
     if(!wsFree()) h += '<div class="hint">🧰 After your 11th Mythical wakes, Kit will give you star tools to resize, turn and flip pieces and add more of them.</div>';
     h += '<label class="wsl">How big is it?</label><div class="wstiles sm">'+WS_SIZE.map(function(x){ return wsTile('size', x[0], c.size === x[0], '<i data-noicon>'+x[1]+'</i>', x[2]); }).join('')+'</div>'; }
   if(s === 'col'){ var cs = c.col || [];
     h += '<div class="wstiles sw">'+WS_COLS.map(function(x){ var k = cs.indexOf(x[0]); return '<button type="button" class="wssw'+(k > -1 ? ' on' : '')+'" style="background:'+x[0]+'" data-wsb="col" data-v="'+x[0]+'" aria-label="'+esc(x[1])+'">'+(k > -1 ? '<b>'+(k+1)+'</b>' : '')+'</button>'; }).join('')+'</div>';
     h += '<div class="hint">'+(cs.length ? 'Picked: '+cs.map(function(v, i){ return (i === 0 ? 'main colour ' : '')+wsFind(WS_COLS, v)[1]; }).join(', ') : 'Nothing picked yet.')+'</div>'; }
-  if(s === 'home') h += '<div class="wstiles">'+WS_HOMES.map(function(x){ return wsTile('home', x[0], c.home === x[0], '<i class="hb" style="background:'+x[3]+'" data-noicon>'+x[1]+'</i>', x[2]); }).join('')+'</div>';
+  if(s === 'home') h += '<div class="wstiles">'+WS_HOMES.map(function(x){ return wsTile('home', x[0], c.home === x[0], '<i data-noicon>'+x[1]+'</i>', x[2]); }).join('')+'</div>';
   if(s === 'gift'){ var g = c.gift || {};
     h += '<label class="wsl">Its gift</label><div class="wstiles sm">'+WS_GIFTS.map(function(x){ return wsTile('gift.g', x[0], g.g === x[0], '<i data-noicon>'+x[1]+'</i>', x[2]); }).join('')+'</div>';
     h += '<label class="wsl">One funny thing about it</label><div class="wstiles sm">'+WS_WEAK.map(function(x){ return wsTile('gift.w', x[0], g.w === x[0], '<i data-noicon>'+x[1]+'</i>', x[2]); }).join('')+'</div>'; }
@@ -21007,7 +21044,7 @@ function wsPromHTML(p, pi){ var t = WS_PROM[p.i] || WS_PROM[0], bi = 0, h = '';
   var ex = []; t.forEach(function(x){ if(typeof x !== 'string' && ex.indexOf(x[0]) < 0) ex.push(x[0]); });
   return h + '<small>'+ex.map(function(k){ return esc(WS_BL[k][0])+': e.g. '+esc(WS_BL[k][1]); }).join(' · ')+'</small>'; }
 function wsTools(){ var t = $('wsbTools'); if(!t) return; var w = wsWin(), o = wsGet();
-  if(!w.open || WS.step === 'stars'){ t.innerHTML = ''; return; }
+  if(!w.open || (WS.step !== 'parts' && WS.step !== 'col')){ t.innerHTML = ''; return; }
   if(WS.sel < 0 || !o.build[WS.sel]){ t.innerHTML = o.build.length ? '<span class="wsbmsg">Tap a piece on the stage for more.</span>' : ''; return; }
   var cs = o.ch.col || [];
   t.innerHTML = (cs.length ? '<button data-wsb="pcol">🎨 Colour</button>' : '') + (wsFree() ? '<button data-wsb="flip">↔ Flip</button><button data-wsb="small">➖</button><button data-wsb="big">➕</button><button data-wsb="rl">⟲</button><button data-wsb="rr">⟳</button><button data-wsb="fwd">⬆ Front</button><button data-wsb="bwd">⬇ Back</button>' : '<button data-wsb="home0">⌖ Put back in place</button>') + '<button data-wsb="del">🗑️ Take off</button>'; }
@@ -21017,7 +21054,7 @@ function wsSnap(){ var o = wsGet(); WS.undo.push(JSON.stringify({ch:o.ch, build:
 /* a piece dropped at stage point (x, y): snaps into its place, or lands where she dropped it with star tools */
 function wsAddPart(k, at){ var o = wsGet(), b = o.build, ty = wsType(k), free = wsFree();
   if(!free){
-    if(ty === 'extras'){ var same = b.filter(function(q){ return q.p === k; })[0]; if(same) return; var ex = b.filter(function(q){ return wsType(q.p) === 'extras'; }); if(ex.length >= 2) b.splice(b.indexOf(ex[0]), 1); }
+    if(ty === 'extras'){ var same = b.filter(function(q){ return q.p === k; })[0]; if(same){ WS.sel = b.indexOf(same); return; } var ex = b.filter(function(q){ return wsType(q.p) === 'extras'; }); if(ex.length >= 2) b.splice(b.indexOf(ex[0]), 1); }
     else b = o.build = b.filter(function(q){ return wsType(q.p) !== ty; });
     b.push({p:k}); WS.sel = b.length - 1; return; }
   if(b.length >= 16){ toast('That’s a lot of pieces! Take one off to add another.', 2600); return; }
@@ -21049,6 +21086,8 @@ function wsAct(a, v, b){ var o = wsGet(), c = o.ch, w = wsWin(), i = WS.sel, p =
     if(ix > -1) an.splice(ix, 1); else { if(an.length >= 2) an.shift(); an.push(v); }
     wsAnimals(); try{ Sound.tap(); }catch(_){} }
   else if(a === 'add'){ wsAddPart(v, b); try{ Sound.tap(); }catch(_){} }
+  else if(a === 'tog'){ var last = -1; o.build.forEach(function(q, qi){ if(q.p === v) last = qi; });
+    if(last > -1){ if(o.build[last] === p) p = null; o.build.splice(last, 1); } else { wsAddPart(v, null); a = 'add'; } try{ Sound.tap(); }catch(_){} }
   else if(a === 'pick'){ var k = b.split('.'), grp = k[0], fld = k[1];
     if(fld){ c[grp] = c[grp] || {}; c[grp][fld] = v; } else c[grp] = v;
     if(grp === 'voice'){ wsVoice(v, (c.voice && c.voice.p) || 0); wsHop(); } else try{ Sound.tap(); }catch(_){} }
@@ -21066,11 +21105,12 @@ function wsAct(a, v, b){ var o = wsGet(), c = o.ch, w = wsWin(), i = WS.sel, p =
     if(a === 'rl') p.r = (p.r || 0) - 15; if(a === 'rr') p.r = (p.r || 0) + 15;
     if(a === 'fwd' || a === 'bwd'){ var zs = o.build.map(function(q){ return q.z || wsZ(q); }); p.z = a === 'fwd' ? Math.max.apply(null, zs) + 1 : Math.min.apply(null, zs) - 1; }
     if(a === 'home0'){ p.dx = 0; p.dy = 0; }
-    if(a === 'del'){ o.build.splice(i, 1); WS.sel = -1; } }
+    if(a === 'del'){ o.build.splice(i, 1); p = null; } }
   else { WS.undo.pop(); return; }
+  if(a !== 'add') WS.sel = p ? o.build.indexOf(p) : -1;   /* pieces can change order, so find the selected one again */
   wsSaveSoon(); wsRefresh(); }
 function wsHop(){ var c = document.querySelector('#wsbStage .wscre'); if(!c) return; c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); }
-function wsClose(){ wsPut(); var el = $('wsb'); if(el) el.remove(); var was = WS.test; WS.test = false; WS.sel = -1;
+function wsClose(){ wsPut(); window.removeEventListener('resize', wsFitSoon); var el = $('wsb'); if(el) el.remove(); var was = WS.test; WS.test = false; WS.sel = -1;
   if(was){ try{ var pm = parScroller(); showParentSection('myth', pm ? pm.scrollTop : 0); }catch(_){} } }
 function wsBack(){ var x = $('wspv'); if(x){ x.remove(); return; } var it = document.querySelector('#wsb .wsintro'); if(it){ it.remove(); return; } wsClose(); }
 function wsRandom(){ function pick(l){ return l[Math.floor(Math.random()*l.length)][0]; }
@@ -21122,15 +21162,16 @@ function wsBindStage(){ var root = $('wsb'), P = {}, g = null, T = null;
     var st = e.target.closest('#wsbStage'); if(!st) return;
     if(!wsWin().open) return;
     var o = wsGet();
-    if(WS.step === 'stars'){ var pt = wsStagePt(e), sl = o.ch.stars = o.ch.stars || []; if(!pt) return;
+    if(WS.step === 'stars'){ var pt = wsStagePt(e), sl = o.ch.stars = o.ch.stars || []; if(!pt) return; if(pt[1] > .8){ toast('Put the stars higher up, in the sky.', 2000); return; }
       if(sl.length >= 9){ toast('That’s 9 stars! Take one back to move it.', 2400); return; }
       wsSnap(); sl.push([+pt[0].toFixed(3), +pt[1].toFixed(3)]); wsSaveSoon(); try{ wsVoice('chime', sl.length - 5); }catch(_){} wsRefresh(); return; }
     var pe = e.target.closest('.wsp'); P[e.pointerId] = {x:e.clientX, y:e.clientY};
     var ids = Object.keys(P);
     if(ids.length === 1){
       if(!pe){ if(WS.sel !== -1){ WS.sel = -1; wsDrawStage(); } g = null; return; }
-      if(WS.step === 'voice'){ var vv = o.ch.voice || {}; wsVoice(vv.s || 'chime', vv.p || 0); wsHop(); return; }
-      var i = +pe.getAttribute('data-i'), p = o.build[i], xy = wsPos(p, wsSlots(o.build));
+      /* pieces only move in Parts and Colours; anywhere else, tapping the creature makes it call */
+      if(WS.step !== 'parts' && WS.step !== 'col'){ var vv = o.ch.voice || {}; if(vv.s) wsVoice(vv.s, vv.p || 0); wsHop(); return; }
+      var i = +pe.getAttribute('data-i'), p = o.build[i], xy = wsPos(p, wsSlots(o.build, o));
       if(WS.sel !== i){ WS.sel = i; [].forEach.call(st.querySelectorAll('.wsp'), function(c){ c.classList.toggle('sel', c === pe); }); wsTools(); }
       g = {mode:'drag', i:i, x0:e.clientX, y0:e.clientY, ax:xy[0], ay:xy[1], dx:p.dx || 0, dy:p.dy || 0, moved:false};
       try{ st.setPointerCapture(e.pointerId); }catch(_){} }
@@ -21144,12 +21185,12 @@ function wsBindStage(){ var root = $('wsb'), P = {}, g = null, T = null;
       var stg = $('wsbStage'); if(stg) stg.classList.toggle('drop', !!wsStagePt(e)); return; }
     if(!P[e.pointerId]) return; P[e.pointerId] = {x:e.clientX, y:e.clientY}; if(!g) return;
     var o = wsGet(), p = o.build[g.i]; if(!p) return; var st = $('wsbStage'), r = st.getBoundingClientRect();
-    if(g.mode === 'drag'){ var dx = (e.clientX - g.x0)/r.width, dy = (e.clientY - g.y0)/r.height; if(!g.moved && Math.abs(dx) + Math.abs(dy) < .01) return; if(!g.moved){ wsSnap(); g.moved = true; }
+    if(g.mode === 'drag'){ var dx = (e.clientX - g.x0)/r.width, dy = (e.clientY - g.y0)/r.height; if(!g.moved && Math.abs(e.clientX - g.x0) + Math.abs(e.clientY - g.y0) < 14) return;   /* a tap to select shouldn't nudge it */ if(!g.moved){ wsSnap(); g.moved = true; }
       if(wsFree()){ p.free = 1; p.x = Math.max(0, Math.min(1, g.ax + dx)); p.y = Math.max(0, Math.min(1, g.ay + dy)); }
       else { p.dx = Math.max(-.25, Math.min(.25, g.dx + dx)); p.dy = Math.max(-.25, Math.min(.25, g.dy + dy)); } }
     else { var ids = Object.keys(P); if(ids.length < 2) return; var a = P[ids[0]], b = P[ids[1]]; if(!g.moved){ wsSnap(); g.moved = true; }
       p.s = Math.max(.3, Math.min(3, g.s0 * Math.hypot(b.x-a.x, b.y-a.y)/Math.max(10, g.d0))); p.r = Math.round(g.r0 + (Math.atan2(b.y-a.y, b.x-a.x) - g.a0)*180/Math.PI); }
-    var el = st.querySelector('.wsp[data-i="'+g.i+'"]'), xy = wsPos(p, wsSlots(o.build)), w = wsW(p.p)*100, hh = w*WS_PARTS[p.p][1]/WS_AR;
+    var el = st.querySelector('.wsp[data-i="'+g.i+'"]'), xy = wsPos(p, wsSlots(o.build, o)), w = wsW(p.p)*100, hh = w*WS_PARTS[p.p][1]/WS_AR;
     if(el){ el.style.left = (xy[0]*100 - w/2)+'%'; el.style.top = (xy[1]*100 - hh/2)+'%'; el.style.transform = 'rotate('+(p.r || 0)+'deg) scale('+(p.f ? -(p.s || 1) : (p.s || 1))+','+(p.s || 1)+')'; } });
   function up(e){
     if(T && e.pointerId === T.id){ var t = T; T = null; var stg = $('wsbStage'); if(stg) stg.classList.remove('drop');
