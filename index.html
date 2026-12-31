@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function(){
-  var V = '26.11.197', errs = [], shown = false;
+  var V = '26.11.198', errs = [], shown = false;
   window.__SQV = V; window.__SQDATE = '2026-11-16';
   function note(m){ try{ if(errs.length < 8) errs.push(String(m).slice(0, 300)); }catch(e){} }
   window.addEventListener('error', function(ev){
@@ -3522,53 +3522,118 @@ html.sq-simple #pq-sky i{animation:none}
 .plform .plchips{display:flex;flex-wrap:wrap;gap:6px}
 .plform .fchip[disabled]{opacity:.4}
 .plform .pltm{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-/* 26.11.197: Mythical Workshop (part 1) */
-.wsx .wsban{padding:10px 12px;border-radius:14px;font-weight:800;margin:6px 0 10px}
-.wsx .wsban.open{background:linear-gradient(135deg,#fff3c4,#ffe08a);color:#5b3a00}
-.wsx .wsban.shut{background:#1d2150;color:#dfe3ff}
-.wsx .wskit{display:flex;gap:10px;align-items:flex-start;margin:4px 0 10px;font-weight:700}
-.wsx .wskit b.k{font-size:30px;line-height:1}
-.wsx .wsch{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:rgba(127,127,170,.1);margin-top:7px;font-weight:800;cursor:pointer}
-.wsx .wsch .i{font-size:24px}
-.wsx .wsch small{display:block;color:var(--muted);font-weight:700}
-.wsx .wsch .st{margin-left:auto;font-size:18px}
-.wsx .wsch.new{background:linear-gradient(135deg,rgba(255,215,110,.28),rgba(190,140,255,.22));box-shadow:0 0 0 2px rgba(230,180,60,.5) inset}
-.wsx .wsch.lock{opacity:.55}
-.wsx label.wsl{display:block;font-weight:900;margin:14px 0 6px}
-.wsx .wschips{display:flex;flex-wrap:wrap;gap:6px}
-.wsx .wschips .fchip[disabled]{opacity:.45}
-.wsx .wssw{width:44px;height:44px;border-radius:50%;border:3px solid transparent;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}
-.wsx .wssw.on{border-color:#fff;outline:3px solid var(--accent)}
-.wsx input[type=text]{font:inherit;font-size:18px;font-weight:700;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:#222;min-height:46px;width:100%;max-width:360px}
-.wsx .wssky{position:relative;width:100%;max-width:520px;aspect-ratio:4/3;border-radius:16px;background:radial-gradient(ellipse at 50% 40%,#232a78,#0a0d2c 75%);overflow:hidden;touch-action:none;cursor:crosshair}
-.wsx .wssky svg{position:absolute;inset:0;width:100%;height:100%}
-.wsx .wssky i{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,rgba(255,230,160,.8) 45%,transparent 70%);pointer-events:none}
-.wsx .wsprom{padding:10px 12px;border-radius:14px;background:rgba(127,127,170,.1);margin-top:8px;font-weight:700;line-height:2.1}
-.wsx .wsprom input{width:auto;min-width:120px;max-width:200px;font-size:16px;min-height:38px;padding:4px 8px;margin:0 3px}
-.wsx .wsprom small{display:block;color:var(--muted);line-height:1.3}
-.wsx .wsro{pointer-events:none}
-/* build stage (full screen) */
-#wsb{position:fixed;inset:0;z-index:calc(var(--z-celebrate) + 2);background:#070a22;color:#eef;display:flex;flex-direction:column;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none}
-#wsb .wsbtop{display:flex;align-items:center;gap:8px;padding:10px 12px;flex-wrap:wrap}
-#wsb .wsbtop b{font-size:17px;margin-right:auto}
-#wsb button{font:800 15px system-ui;border:0;border-radius:99px;padding:9px 14px;background:#2b3170;color:#fff;cursor:pointer}
+/* 26.11.198: Mythical Workshop: one screen, her creature on a stage the whole time */
+#wsb{position:fixed;inset:0;z-index:calc(var(--z-celebrate) + 2);background:#070a22;color:#eef;display:flex;flex-direction:column;font-weight:700;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
+#wsb input{user-select:text;-webkit-user-select:text}
+#wsb .wsbtop{display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
+#wsb .wsbtop b{font-size:17px}
+#wsb .wsbtop .sp{flex:1}
+#wsb .wsseal{font-size:13px;padding:5px 10px;border-radius:99px;white-space:nowrap}
+#wsb .wsseal.open{background:#ffe08a;color:#4a3000}
+#wsb .wsseal.shut{background:#262b66;color:#dfe3ff}
+#wsb .wsbtest{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px;background:#2a1f55;font-size:13px}
+#wsb .wsbtest button{padding:6px 10px;font-size:13px}
+#wsb button{font:800 15px system-ui;border:0;border-radius:99px;padding:9px 14px;background:#2b3170;color:#fff;cursor:pointer;min-height:40px}
 #wsb button.pri{background:linear-gradient(#ffe08a,#f0b43a);color:#3a2400}
 #wsb button[disabled]{opacity:.4}
-#wsb .wsbmid{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 8px}
-#wsb .wsbstage{position:relative;width:min(94vw,calc(100vh - 290px),720px);aspect-ratio:1;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1f2770 0%,#0b1036 55%,#04061a 100%);box-shadow:0 0 0 2px rgba(255,220,140,.25),0 10px 40px rgba(0,0,0,.6)}
-#wsb .wsbstage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 70% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 60%,#fff,transparent),radial-gradient(1px 1px at 30% 80%,#fff,transparent),radial-gradient(1px 1px at 55% 40%,#cfe0ff,transparent),radial-gradient(1.5px 1.5px at 20% 55%,#ffe7c2,transparent);opacity:.7}
-#wsb .wsp{position:absolute;left:0;top:0;transform-origin:50% 50%;cursor:grab;filter:drop-shadow(0 0 6px rgba(255,190,160,.35))}
-#wsb .wsp img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
-#wsb .wsp.sel{outline:2px dashed rgba(255,224,138,.9);outline-offset:4px;border-radius:6px}
-#wsb .wsbtools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px;min-height:54px}
-#wsb .wsbtray{background:#10143a;border-top:1px solid rgba(255,255,255,.1);padding:8px 8px max(10px,env(safe-area-inset-bottom))}
-#wsb .wsbtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
-#wsb .wsbtabs button{padding:7px 12px;font-size:14px;white-space:nowrap}
-#wsb .wsbtabs button.on{background:#ffe08a;color:#3a2400}
-#wsb .wsbparts{display:flex;gap:8px;overflow-x:auto;padding:4px 2px}
-#wsb .wsbparts button{flex:0 0 auto;width:86px;height:86px;border-radius:14px;padding:6px;background:#1b2160;display:flex;align-items:center;justify-content:center}
-#wsb .wsbparts img{max-width:100%;max-height:100%;pointer-events:none}
-#wsb .wsbmsg{text-align:center;font-size:14px;opacity:.85;padding:0 12px 4px}
+#wsb .wsbmain{flex:1;min-height:0;display:flex;flex-direction:column}
+#wsb .wsbmid{display:flex;flex-direction:column;align-items:center;padding:0 8px}
+#wsb .wsbstage{height:min(50vh,calc((100vw - 16px)*1.25));touch-action:none}
+#wsb .wsbside{flex:1;min-height:0;display:flex;flex-direction:column;background:#10143a;border-top:1px solid rgba(255,255,255,.1)}
+@media (min-aspect-ratio:1/1){
+  #wsb .wsbmain{flex-direction:row}
+  #wsb .wsbmid{flex:0 0 auto;justify-content:center;padding:0 12px}
+  #wsb .wsbstage{height:min(calc(100vh - 150px),calc((58vw - 24px)*1.25))}
+  #wsb .wsbside{border-top:0;border-left:1px solid rgba(255,255,255,.1)} }
+#wsb .wsbsteps{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;flex:0 0 auto;touch-action:pan-x}
+#wsb .wsbsteps button{white-space:nowrap;padding:7px 11px;font-size:14px;flex:0 0 auto}
+#wsb .wsbsteps button span{margin-right:4px}
+#wsb .wsbsteps button.on{background:#ffe08a;color:#3a2400}
+#wsb .wsbpanel{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 18px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#wsb .wsbtools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:6px 0;min-height:52px;align-items:center}
+#wsb .wsbtools button{padding:7px 11px;font-size:14px}
+#wsb .wsbmsg{font-size:13px;opacity:.75}
+#wsb .wskit{display:flex;gap:10px;align-items:flex-start;margin:6px 0 8px;font-size:15px;line-height:1.35}
+#wsb .wskit b.k{font-size:28px;line-height:1}
+#wsb .wsban{padding:9px 12px;border-radius:14px;font-weight:800;margin:6px 0 8px;font-size:14px}
+#wsb .wsban.open{background:linear-gradient(135deg,#fff3c4,#ffe08a);color:#5b3a00}
+#wsb .wsban.shut{background:#262b66;color:#dfe3ff}
+#wsb .wsro{pointer-events:none;opacity:.6}
+#wsb label.wsl{display:block;font-weight:900;margin:12px 0 6px;font-size:14px;color:#ffe08a}
+#wsb .hint{font-size:13px;opacity:.8;margin-top:8px;line-height:1.35}
+#wsb .wstabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+#wsb .wstabs button{padding:6px 11px;font-size:13px;min-height:34px}
+#wsb .wstabs button.on{background:#ffe08a;color:#3a2400}
+#wsb .wstiles{display:flex;flex-wrap:wrap;gap:8px}
+#wsb .wstile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:84px;min-height:84px;padding:6px 4px;border-radius:16px;background:#1b2056;box-shadow:inset 0 0 0 2px rgba(255,255,255,.06);color:#eef;font-size:12px;line-height:1.15;text-align:center}
+#wsb .wstile img{width:62px;height:52px;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+#wsb .wstile i{font-style:normal;font-size:26px;line-height:1.1}
+#wsb .wstile i.hb{width:62px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px}
+#wsb .wstile.on{background:#3a3480;box-shadow:inset 0 0 0 3px #ffe08a}
+#wsb .wstiles.sm .wstile{width:auto;min-width:76px;min-height:64px;padding:6px 10px}
+#wsb .wstiles .wstile.wide{width:100%;min-height:44px;align-items:flex-start;font-size:14px;text-align:left;padding:8px 12px}
+#wsb .wstiles.parts .wstile{width:92px;height:92px}
+#wsb .wstiles.parts .wstile img{width:80px;height:80px}
+#wsb .wsdrag{touch-action:none;cursor:grab}
+#wsb .wssw{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;border:3px solid transparent;box-shadow:0 2px 6px rgba(0,0,0,.35);color:#fff;text-shadow:0 1px 3px #000}
+#wsb .wssw.on{border-color:#fff;outline:3px solid #ffe08a}
+#wsb input[type=text]{font:inherit;font-size:20px;font-weight:800;padding:10px 12px;border-radius:12px;border:2px solid #3a4190;background:#0b0f30;color:#fff;width:100%;max-width:360px}
+#wsb .wsprom{padding:10px 12px;border-radius:14px;background:#1b2056;margin-top:8px;line-height:2.1;font-size:15px}
+#wsb .wsprom input{width:auto;min-width:110px;max-width:190px;font-size:15px;padding:4px 8px;margin:0 3px}
+#wsb .wsprom small{display:block;opacity:.7;line-height:1.3}
+#wsb .wsbtn{padding:7px 12px;font-size:14px}
+/* the stage (also used inside the card preview) */
+.wsst{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#0b1036;box-shadow:0 0 0 2px rgba(255,220,140,.25),0 10px 40px rgba(0,0,0,.6);container-type:inline-size}
+.wsst .wsbg,.wsst .wsdust,.wsst .wsaura,.wsst .wscon,.wsst .wscre,.wsst .wsmotes{position:absolute;inset:0}
+.wsst .wsbg{transition:background .5s}
+.wsst .wsdust{background-image:radial-gradient(1.5px 1.5px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 70% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 40%,#fff,transparent),radial-gradient(1px 1px at 30% 34%,#fff,transparent),radial-gradient(1px 1px at 55% 8%,#cfe0ff,transparent),radial-gradient(1.5px 1.5px at 20% 45%,#ffe7c2,transparent);opacity:.7;pointer-events:none}
+.wsst .wshomei{position:absolute;right:4%;bottom:15%;font-size:17cqw;opacity:.16;pointer-events:none}
+.wsst .wsaura{inset:12% 0 18%;pointer-events:none}
+.wsst .wsmotes{pointer-events:none;overflow:hidden}
+.wsst .wsmotes i{position:absolute;bottom:-4%;width:1.4cqw;height:1.4cqw;border-radius:50%;opacity:.0;box-shadow:0 0 6px currentColor;animation:wsmote 11s linear infinite}
+@keyframes wsmote{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-95cqw);opacity:0}}
+.wsst .wscon{width:100%;height:100%;pointer-events:none}
+.wsst .wsstar{position:absolute;width:4.2cqw;height:4.2cqw;margin:-2.1cqw 0 0 -2.1cqw;border-radius:50%;background:radial-gradient(circle,#fff 0 22%,#ffe7a0 30%,rgba(255,220,140,0) 70%);pointer-events:none}
+.wsst .wsp{position:absolute;transform-origin:50% 50%;cursor:grab;transition:filter .3s}
+.wsst .wsp img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.wsst .wsp.sel{outline:2px dashed rgba(255,224,138,.9);outline-offset:3px;border-radius:6px}
+.wsst .wscre.hop{animation:wshop .5s ease}
+@keyframes wshop{40%{transform:translateY(-3%)}}
+.wsst .wsempty{position:absolute;left:8%;right:8%;top:40%;text-align:center;font-size:5cqw;font-weight:900;color:#ffe08a;opacity:.85;pointer-events:none}
+.wsst .wssize{position:absolute;left:3%;top:2.5%;font-size:3.6cqw;padding:.6cqw 2cqw;border-radius:99px;background:rgba(0,0,0,.35);pointer-events:none}
+.wsst .wsplate{position:absolute;left:0;right:0;bottom:0;padding:2.5cqw 4cqw 3cqw;background:linear-gradient(transparent,rgba(4,6,26,.85) 45%);text-align:center;pointer-events:none}
+.wsst .wsplate b{display:block;font-family:Georgia,serif;font-size:7.5cqw;color:#fff4d6;text-shadow:0 0 10px rgba(255,210,120,.6)}
+.wsst .wsplate .ph{opacity:.4;font-style:italic}
+.wsst .wsplate small{display:block;font-size:3.4cqw;opacity:.85;margin-top:.5cqw}
+#wsb .wsbstage.starmode{cursor:crosshair}
+#wsb .wsbstage.starmode .wsp{pointer-events:none}
+#wsb .wsbstage.drop{box-shadow:0 0 0 4px #ffe08a,0 0 30px rgba(255,224,138,.6)}
+#wsb .wsghost{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;pointer-events:none;z-index:5;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+#wsb .wsghost img{width:100%;height:100%;object-fit:contain}
+/* first visit, star tools, and the card preview */
+#wsb .wsintro,#wsb #wspv{position:absolute;inset:0;z-index:6;background:rgba(5,7,28,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;overflow-y:auto}
+#wsb .wsintro p{max-width:520px;font-size:17px;line-height:1.45;margin:8px 0}
+#wsb .wsintro p.serif{font-family:Georgia,serif;font-size:22px;color:#ffe9b8}
+#wsb .wsock{font-size:64px;color:#ffe08a;text-shadow:0 0 30px #ffd36a;animation:wsglow 2.4s ease-in-out infinite}
+@keyframes wsglow{50%{opacity:.6;transform:scale(1.06)}}
+#wsb .wscardwrap{perspective:1400px}
+#wsb .wscard{position:relative;width:min(78vw,calc((100vh - 170px)*.68),440px);aspect-ratio:5/7.3;transform-style:preserve-3d;transition:transform .7s;cursor:pointer;padding:0;background:none;border-radius:22px}
+#wsb .wscard.back{transform:rotateY(180deg)}
+#wsb .wsface{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:3.2%;background:var(--ring);box-shadow:0 12px 50px rgba(0,0,0,.7),0 0 40px rgba(255,220,140,.25)}
+#wsb .wsin{height:100%;border-radius:16px;background:#0a0d2c;display:flex;flex-direction:column;overflow:hidden}
+#wsb .wsart{border-radius:14px 14px 0 0;box-shadow:none;flex:0 0 auto}
+#wsb .wsart .wsplate{display:none}
+#wsb .wscn{font-family:Georgia,serif;font-size:min(7vw,30px);color:#fff4d6;margin-top:3%;text-align:center}
+#wsb .wscn .ph{opacity:.4;font-style:italic}
+#wsb .wsct{font-size:12px;letter-spacing:.08em;color:#ffe08a;text-align:center;padding:1% 0 3%}
+#wsb .wsbackf{transform:rotateY(180deg);text-align:left}
+#wsb .wsbackf .wsin{padding:8%;overflow-y:auto}
+#wsb .wsbackf h3{font-family:Georgia,serif;font-size:26px;color:#fff4d6;margin:0 0 10px;text-align:center}
+#wsb .wsbackf p{margin:6px 0;font-size:15px;line-height:1.35}
+#wsb .wsbackf p.pr{font-family:Georgia,serif;font-style:italic;color:#ffe9b8}
+#wsb .wsbackf button{padding:2px 10px;min-height:28px;font-size:13px}
+@media (prefers-reduced-motion:reduce){.wsst .wscre.hop,#wsb .wsock{animation:none}#wsb .wscard{transition:none}}
+body[data-calm=on] .wsst .wscre.hop,body[data-calm=on] #wsb .wsock{animation:none}
 </style>
 </head>
 <body data-theme="grape" data-skin="hybrid">
@@ -6909,6 +6974,7 @@ var BACK = {t: 0};
 function backArm(){ try{ if(!(history.state && history.state.sqTop)) history.pushState({sqTop: 1}, ''); }catch(e){} }
 function backStep(){
   try{
+    if($('wsb')){ wsBack(); return 'workshop'; }   /* 26.11.198 */
     if($('aw')){ if(AW && AW.mode !== 'live') awClose(false); return 'awards'; }   /* 26.11.126: the live ceremony cannot be backed out of (parent PIN skips it) */
     var psh = $('pshell');
     if(psh && psh.classList.contains('open')){ psh.classList.remove('open'); return 'drawer'; }
@@ -20700,28 +20766,56 @@ function mrShelfHTML(big){
   return '<div class="mrshelf">'+h+'</div><div class="hint mrcount">🌕 '+n+' of 12 awake</div>';
 }
 /* =========================================================
-   26.11.197: MYTHICAL WORKSHOP (part 1 of 2). Her 12th Mythical is one she creates herself.
-   - Opens after her 8th Mythical awakens. 🧩 Build-a-Mythical appears after her 11th.
-   - Moon Windows: she can only make changes on a full moon and the 3 days after it. The rest of the month it's
-     sealed (she can look, not change). Her first visit, and the first time Build-a-Mythical appears, give her a
-     3-day window if one isn't already open. Parents can give 3 extra days.
-   - It's a secret from the grown-ups: her choices are stored scrambled, and Parent view only shows progress.
-   - Part 2 adds sealing (a shape or kanji), the Awakening Sky, her card, legend, film and the awakening.
+   26.11.198: MYTHICAL WORKSHOP (rebuilt). Her 12th Mythical is one she creates herself, on a stage.
+   - One screen: her creature is always on the stage (top or left), the steps are along the side.
+     Animals and star parts are dragged from the tray onto the stage. Colours tint the pieces,
+     Home changes the sky, Stars are tapped onto the sky behind it, its Name appears on the stage.
+   - Opens after her 8th Mythical. Pieces snap into place (she can nudge them). After her 11th, Kit's
+     star tools unlock: drop anywhere, pinch to resize and turn, flip, layers, more pieces.
+   - 👁 See its card: a preview of her card (front and back) at any time.
+   - Moon Windows: changes only on a full moon and the 3 days after it. No extra days.
+   - Secret from the grown-ups: stored scrambled; Parent view only says whether she's opened it.
+   - Part 2: sealing (shape or kanji), her finished card, her legend, the awakening.
    ========================================================= */
 var WS_PARTS = {"body-axolotl":["body-axolotl.ccda5f42.webp",0.598],"body-bird":["body-bird.778d72ce.webp",1.047],"body-cat":["body-cat.d9782b09.webp",1.171],"body-cloud":["body-cloud.e261dbbb.webp",0.915],"body-deer":["body-deer.4499ad54.webp",0.859],"body-dragon":["body-dragon.84e29f6b.webp",0.486],"body-fox":["body-fox.c3836208.webp",0.767],"body-rabbit":["body-rabbit.c1182deb.webp",0.684],"body-serpent":["body-serpent.bf9b0db0.webp",0.609],"body-turtle":["body-turtle.9fbc7169.webp",0.7],"body-whale":["body-whale.be2aa82b.webp",0.672],"body-wolf":["body-wolf.d785857b.webp",0.875],"extras-bells":["extras-bells.870cd25e.webp",0.832],"extras-flowers":["extras-flowers.3ffd97e0.webp",0.563],"extras-halo":["extras-halo.16081a16.webp",0.579],"extras-heart":["extras-heart.17b072a1.webp",1.118],"extras-mane":["extras-mane.729a1c18.webp",1.221],"extras-mooncharm":["extras-mooncharm.e6f1d6ef.webp",1.503],"extras-scarf":["extras-scarf.ca78e24e.webp",0.885],"extras-stars":["extras-stars.488465ed.webp",0.544],"head-axolotl":["head-axolotl.cd9f8d90.webp",0.916],"head-cat":["head-cat.cecd05e1.webp",1.152],"head-dragon":["head-dragon.422b05af.webp",1.139],"head-fawn":["head-fawn.c6d24f34.webp",1.194],"head-fox":["head-fox.83c0c2b0.webp",1.208],"head-owl":["head-owl.75bd1568.webp",1.086],"head-phoenix":["head-phoenix.716f8993.webp",1.133],"head-rabbit":["head-rabbit.fa747f5c.webp",1.328],"head-serpent":["head-serpent.16b35866.webp",0.883],"head-turtle":["head-turtle.c04f26bc.webp",0.892],"head-whale":["head-whale.d8dc1038.webp",0.706],"head-wolf":["head-wolf.09584af0.webp",1.127],"horns-antlers":["horns-antlers.9a888639.webp",0.735],"horns-bunnyears":["horns-bunnyears.2f9bf4d0.webp",1.102],"horns-catears":["horns-catears.6d484ff9.webp",0.606],"horns-dragon":["horns-dragon.8d2740bb.webp",0.608],"horns-gills":["horns-gills.02b094f1.webp",0.735],"horns-moon":["horns-moon.1ea7eaf9.webp",0.908],"horns-ram":["horns-ram.ef2cb961.webp",0.668],"horns-unicorn":["horns-unicorn.9fa353d5.webp",1.984],"tails-axolotl":["tails-axolotl.e01186a0.webp",0.582],"tails-cat":["tails-cat.9407b0fe.webp",0.937],"tails-dragon":["tails-dragon.355d3986.webp",1.177],"tails-fox":["tails-fox.43f3a739.webp",0.801],"tails-peacock":["tails-peacock.2a4025eb.webp",0.865],"tails-phoenix":["tails-phoenix.f2c8c5a1.webp",0.815],"tails-puff":["tails-puff.afe59491.webp",0.929],"tails-whale":["tails-whale.f375cde9.webp",0.99],"wings-baby":["wings-baby.0cb5980a.webp",0.614],"wings-bat":["wings-bat.bd94b7db.webp",0.663],"wings-butterfly":["wings-butterfly.eb7ba2e1.webp",0.838],"wings-crystal":["wings-crystal.428a5460.webp",0.985],"wings-fairy":["wings-fairy.295aa60b.webp",0.637],"wings-feather":["wings-feather.27a5493f.webp",0.894],"wings-flame":["wings-flame.72b2fa30.webp",0.933],"wings-ribbon":["wings-ribbon.3204cd90.webp",0.801]};
 var WS_PDIR = 'assets/mws/';
-var WS_TABS = [['head','Heads'],['body','Bodies'],['wings','Wings'],['tails','Tails'],['horns','Horns & ears'],['extras','Extras']];
-var WS_BASEW = {head:.30, body:.50, wings:.46, tails:.34, horns:.20, extras:.20};   /* starting width, share of the stage */
-var WS_ANIMALS = [['fox','🦊','Fox'],['dragon','🐉','Dragon'],['whale','🐋','Whale'],['owl','🦉','Owl'],['deer','🦌','Deer'],['cat','🐱','Cat'],['turtle','🐢','Turtle'],['rabbit','🐰','Rabbit'],['wolf','🐺','Wolf'],['butterfly','🦋','Butterfly'],['bird','🐦','Bird'],['serpent','🐍','Serpent'],['axolotl','🩷','Axolotl']];
-var WS_ELEMENTS = [['fire','🔥','Fire'],['water','💧','Water'],['wind','🌬️','Wind'],['earth','🪨','Earth'],['stars','⭐','Stars'],['moon','🌙','Moon'],['ice','❄️','Ice'],['forest','🌿','Forest'],['thunder','⚡','Thunder'],['light','✨','Light']];
-var WS_FEEL = [['brave','🦁','Brave'],['gentle','🕊️','Gentle'],['curious','🔍','Curious'],['playful','🎈','Playful'],['wise','📜','Wise'],['mysterious','🌫️','Mysterious']];
-var WS_SIZE = [['tiny','Tiny (fits in your hand)'],['small','Small (like a cat)'],['medium','Medium (like a pony)'],['big','Big (like an elephant)'],['giant','Giant (as big as a hill)']];
-var WS_FEAT = [['wings','🪽','Wings'],['horns','🦄','Horns'],['tails','🦊','Many tails'],['marks','✨','Glowing markings'],['crystal','💎','Crystal scales'],['flowers','🌸','Flower crown'],['mane','☁️','Cloud mane'],['antlers','🦌','Antlers'],['gills','🩷','Frilly gills'],['halo','😇','A halo']];
-var WS_COLS = [['#ff8fb1','Rose'],['#ff6b6b','Ruby'],['#ffb347','Amber'],['#ffe066','Sun gold'],['#9be37a','Leaf'],['#4fd1c5','Sea glass'],['#6ec6ff','Sky'],['#4c6fff','Sapphire'],['#a78bfa','Lilac'],['#d46cff','Violet'],['#f5f5ff','Moon white'],['#2b2d5c','Midnight']];
-var WS_HOMES = [['skyisle','🏝️','A floating sky island'],['deepsea','🌊','The deep sea'],['volcano','🌋','Inside a sleeping volcano'],['moonwood','🌙','A moonlit forest'],['cloud','☁️','A castle in the clouds'],['shrine','⛩️','A mountain shrine'],['stardesert','🏜️','A desert of stars'],['icecave','🧊','A glowing ice cave'],['garden','🌷','A secret garden'],['library','📚','An endless library']];
-var WS_GIFTS = [['heal','💗','Heals hurts'],['dreams','💤','Guards good dreams'],['rain','🌧️','Brings rain to dry places'],['lost','🔎','Finds lost things'],['brave','🦁','Makes people brave'],['home','🏮','Lights the way home'],['grow','🌱','Makes plants grow'],['talk','💬','Talks to animals'],['calm','🌊','Calms storms'],['laugh','😄','Makes sad people laugh']];
-var WS_WEAK = [['thunder','⚡','Scared of thunder'],['snacks','🍪','Loves snacks too much'],['ticklish','🪶','Very ticklish'],['sleepy','😴','Falls asleep in the sun'],['hiccups','🫧','Gets the hiccups when excited'],['shy','🙈','Shy with new friends'],['sneezes','🤧','Sneezes sparkles'],['lost','🧭','Gets lost easily']];
-var WS_VOICES = [['chime','🔔','Chime'],['hum','🎵','Hum'],['purr','😺','Purr'],['whistle','🌬️','Whistle'],['bell','🛎️','Deep bell'],['crackle','🔥','Crackle'],['song','🎶','Little song']];
+/* ---------- the stage: 4:5, positions are shares of width (x) and height (y) ---------- */
+var WS_AR = 1.25;
+var WS_BASEW = {head:.30, body:.54, wings:.44, tails:.34, horns:.22, extras:.20};
+var WS_EXW = {'extras-mane':.28, 'extras-halo':.24, 'extras-scarf':.22, 'extras-flowers':.24, 'extras-stars':.24};
+/* where things join each body: neck, tail root, wing root (shares of the body picture) */
+var WS_BODY = {
+  axolotl:{n:[.9,.32], t:[.06,.5], w:[.48,.12]}, bird:{n:[.74,.16], t:[.12,.62], w:[.46,.32]}, cat:{n:[.7,.18], t:[.18,.84], w:[.46,.32]},
+  cloud:{n:[.88,.3], t:[.05,.45], w:[.5,.1]}, deer:{n:[.84,.1], t:[.1,.3], w:[.46,.16]}, dragon:{n:[.92,.3], t:[.05,.42], w:[.46,.1]},
+  fox:{n:[.85,.15], t:[.08,.3], w:[.46,.16]}, rabbit:{n:[.8,.3], t:[.1,.7], w:[.46,.3]}, serpent:{n:[.95,.35], t:[.05,.6], w:[.5,.2]},
+  turtle:{n:[.92,.35], t:[.05,.5], w:[.5,.15]}, whale:{n:[.92,.42], t:[.05,.35], w:[.5,.18]}, wolf:{n:[.85,.12], t:[.1,.3], w:[.46,.16]}};
+var WS_ZT = {wings:1, tails:2, body:3, mane:4, head:5, horns:6, extras:7};
+function wsType(p){ return p.split('-')[0]; }
+function wsW(p){ return WS_EXW[p] || WS_BASEW[wsType(p)] || .22; }
+function wsH(p){ var pr = WS_PARTS[p]; return wsW(p) * (pr ? pr[1] : 1); }   /* in width units */
+/* where each kind of piece snaps, worked out from the body and head she has */
+function wsSlots(build){
+  var body = build.filter(function(q){ return wsType(q.p) === 'body'; })[0], head = build.filter(function(q){ return wsType(q.p) === 'head'; })[0];
+  var bp = body ? body.p : 'body-fox', bk = WS_BODY[bp.split('-')[1]] || WS_BODY.fox, bw = wsW(bp), bh = wsH(bp);
+  var bx = .53, by = .6*WS_AR;   /* body centre, width units */
+  function at(a){ return [bx - bw/2 + a[0]*bw, by - bh/2 + a[1]*bh]; }
+  var n = at(bk.n), t = at(bk.t), w = at(bk.w);
+  var hp = head ? head.p : 'head-fox', hw = wsW(hp), hh = wsH(hp);
+  var hc = [n[0] + hw*.22, n[1] - hh*.32];
+  var S = {body:[bx, by], head:hc, tails:null, wings:null, horns:[hc[0] - hw*.04, hc[1] - hh*.42]};
+  S.tails = function(p){ return [t[0] - wsW(p)*.2, t[1] - wsH(p)*.02]; };
+  S.wings = function(p){ return [w[0], w[1] - wsH(p)*.36]; };
+  S.extras = function(p){ var k = p.split('-')[1];
+    if(k === 'halo' || k === 'stars' || k === 'flowers') return [hc[0] - hw*.04, hc[1] - hh*.5];
+    if(k === 'mane') return [n[0] - hw*.05, n[1] - hh*.1];
+    return [n[0] + hw*.02, n[1] + hh*.18]; };
+  return S; }
+function wsPos(p, S){
+  if(p.free) return [p.x, p.y];
+  var ty = wsType(p.p), s = S[ty], c = typeof s === 'function' ? s(p.p) : (s || [.5, .5*WS_AR]);
+  return [c[0]/1 + (p.dx || 0), c[1]/WS_AR + (p.dy || 0)]; }
+function wsZ(p){ var ty = wsType(p.p); return p.p === 'extras-mane' ? WS_ZT.mane : (WS_ZT[ty] || 7); }
+/* ---------- her choices ---------- */
 var WS_SYL = ['Lu','Ka','Ren','Mi','Sol','Ari','Nox','Ely','Tsu','Vela','Kai','Rin','Mo','Shi','Zeph','Ora','Hana','Pip'];
 var WS_PROM = [
   ['I will always protect the ', ['thing'], ' of ', ['place'], '.'],
@@ -20731,45 +20825,70 @@ var WS_PROM = [
   ['I will carry your ', ['thing'], ' across the ', ['place'], '.'],
   ['Together we will be ', ['adj'], ' and ', ['adj'], ' forever.']];
 var WS_BL = {thing:['something','dreams, lanterns, cookies'], place:['a place','the sea, the sky, my room'], feeling:['a feeling','lonely, scared, sad'], adj:['a describing word','brave, sparkly, gentle'], time:['a time','morning, full moon, birthday'], verb:['an action word','dance, fly, sing']};
+/* the steps along the bottom of the Workshop */
 var WS_CH = [
-  ['spark','✨','Spark','What is it made of?'],
-  ['look','🪶','Look','Its size and special features'],
-  ['col','🎨','Colours','The colours it glows'],
-  ['home','🏔️','Home','Where it lives'],
-  ['gift','💫','Gift','What it does for people'],
-  ['voice','🎵','Voice','How it sounds'],
-  ['stars','⭐','Stars','Its constellation'],
-  ['name','✍️','Name','What it’s called'],
-  ['prom','🤝','Promise','Its promise to you'],
-  ['build','🧩','Build-a-Mythical','Put it together from star parts']];
+  ['spark','✨','Spark'], ['parts','🧩','Parts'], ['col','🎨','Colours'], ['home','🏔️','Home'], ['gift','💫','Gift'],
+  ['voice','🎵','Voice'], ['stars','⭐','Stars'], ['name','✍️','Name'], ['prom','🤝','Promise']];
+var WS_KIT = {
+  spark:'Every Mythical starts with a spark. Drag an animal onto the stage, or two to blend them. Then pick its element and its feeling.',
+  parts:'Drag star parts onto your creature. Drag a piece on the stage to nudge it. Tap a piece to colour it or take it off.',
+  partsFree:'Drag star parts onto the stage. Drag to move, pinch with two fingers to resize and turn, and tap a piece for more tools.',
+  col:'Pick 2 or 3 colours and watch your creature glow in them. Tap a piece on the stage and press 🎨 to give just that piece another colour.',
+  home:'Where does it live? Watch the sky behind it change.',
+  gift:'What does it do for people? And what’s one funny thing about it?',
+  voice:'Pick its voice and make it higher or lower. Tap your creature to hear it call.',
+  stars:'Tap the sky behind your creature to place 5 to 9 stars. They join up in the order you place them. This is its constellation.',
+  name:'Only you can name it. Watch its name appear on the stage.',
+  prom:'Pick how its promise starts, then fill in the gaps with your own words. You can make up to 2 promises.'};
+var WS_ANIMALS = [['fox','🦊','Fox','head-fox'],['dragon','🐉','Dragon','head-dragon'],['whale','🐋','Whale','head-whale'],['owl','🦉','Owl','head-owl'],['deer','🦌','Deer','head-fawn'],['cat','🐱','Cat','head-cat'],['turtle','🐢','Turtle','head-turtle'],['rabbit','🐰','Rabbit','head-rabbit'],['wolf','🐺','Wolf','head-wolf'],['butterfly','🦋','Butterfly','wings-butterfly'],['bird','🐦','Bird','head-phoenix'],['serpent','🐍','Serpent','head-serpent'],['axolotl','🩷','Axolotl','head-axolotl']];
+var WS_A2P = {   /* body, head, tail, wings for each animal */
+  fox:['fox','fox','fox'], dragon:['dragon','dragon','dragon','bat'], whale:['whale','whale','whale'], owl:['bird','owl','peacock','feather'], deer:['deer','fawn','puff'],
+  cat:['cat','cat','cat'], turtle:['turtle','turtle','axolotl'], rabbit:['rabbit','rabbit','puff'], wolf:['wolf','wolf','fox'], butterfly:['bird','phoenix','peacock','butterfly'],
+  bird:['bird','phoenix','phoenix','feather'], serpent:['serpent','serpent','dragon'], axolotl:['axolotl','axolotl','axolotl']};
+var WS_ELEMENTS = [['fire','🔥','Fire','#ff7a3d'],['water','💧','Water','#4fb7ff'],['wind','🌬️','Wind','#bfe9ff'],['earth','🪨','Earth','#d9a35f'],['stars','⭐','Stars','#ffe7a0'],['moon','🌙','Moon','#e8e6ff'],['ice','❄️','Ice','#aef0ff'],['forest','🌿','Forest','#7fe08a'],['thunder','⚡','Thunder','#ffe14d'],['light','✨','Light','#fff6c8']];
+var WS_FEEL = [['brave','🦁','Brave'],['gentle','🕊️','Gentle'],['curious','🔍','Curious'],['playful','🎈','Playful'],['wise','📜','Wise'],['mysterious','🌫️','Mysterious']];
+var WS_SIZE = [['tiny','🐭','Tiny (fits in your hand)'],['small','🐱','Small (like a cat)'],['medium','🐴','Medium (like a pony)'],['big','🐘','Big (like an elephant)'],['giant','⛰️','Giant (as big as a hill)']];
+var WS_COLS = [['#ff8fb1','Rose'],['#ff6b6b','Ruby'],['#ffb347','Amber'],['#ffe066','Sun gold'],['#9be37a','Leaf'],['#4fd1c5','Sea glass'],['#6ec6ff','Sky'],['#4c6fff','Sapphire'],['#a78bfa','Lilac'],['#d46cff','Violet'],['#f5f5ff','Moon white'],['#2b2d5c','Midnight']];
+var WS_HOMES = [
+  ['skyisle','🏝️','A floating sky island','linear-gradient(#1d3f8a,#5a6fc0 55%,#f0a7c0)'],
+  ['deepsea','🌊','The deep sea','linear-gradient(#06304f,#041a33 60%,#020a1a)'],
+  ['volcano','🌋','Inside a sleeping volcano','linear-gradient(#2a0d12,#4a1410 55%,#b34416)'],
+  ['moonwood','🌙','A moonlit forest','linear-gradient(#0b1838,#10283a 55%,#0b2a1c)'],
+  ['cloud','☁️','A castle in the clouds','linear-gradient(#3a3f8f,#7f86c9 60%,#d8d3f0)'],
+  ['shrine','⛩️','A mountain shrine','linear-gradient(#24164a,#5a2a5e 55%,#c25b4a)'],
+  ['stardesert','🏜️','A desert of stars','linear-gradient(#0d0f3a,#2d1f5a 55%,#a5743a)'],
+  ['icecave','🧊','A glowing ice cave','linear-gradient(#08304a,#11506e 55%,#7fd3e8)'],
+  ['garden','🌷','A secret garden','linear-gradient(#10203a,#1b3a2c 55%,#6b3a5a)'],
+  ['library','📚','An endless library','linear-gradient(#1a1020,#3a2418 55%,#8a5a26)']];
+var WS_GIFTS = [['heal','💗','Heals hurts'],['dreams','💤','Guards good dreams'],['rain','🌧️','Brings rain to dry places'],['lost','🔎','Finds lost things'],['brave','🦁','Makes people brave'],['home','🏮','Lights the way home'],['grow','🌱','Makes plants grow'],['talk','💬','Talks to animals'],['calm','🌊','Calms storms'],['laugh','😄','Makes sad people laugh']];
+var WS_WEAK = [['thunder','⚡','Scared of thunder'],['snacks','🍪','Loves snacks too much'],['ticklish','🪶','Very ticklish'],['sleepy','😴','Falls asleep in the sun'],['hiccups','🫧','Gets the hiccups when excited'],['shy','🙈','Shy with new friends'],['sneezes','🤧','Sneezes sparkles'],['lost','🧭','Gets lost easily']];
+var WS_VOICES = [['chime','🔔','Chime'],['hum','🎵','Hum'],['purr','😺','Purr'],['whistle','🌬️','Whistle'],['bell','🛎️','Deep bell'],['crackle','🔥','Crackle'],['song','🎶','Little song']];
+var WS_TABS = [['head','Heads'],['body','Bodies'],['wings','Wings'],['tails','Tails'],['horns','Horns & ears'],['extras','Extras']];
+function wsFind(list, v){ return list.filter(function(x){ return x[0] === v; })[0]; }
 
 /* ---------- data (scrambled so it isn't readable in backups) ---------- */
-var WS = {test:false, t:null, tShut:false, cur:null, sel:-1, undo:[], tab:'head'};
-function wsNew(){ return {v:1, ch:{}, done:{}, build:[]}; }
+var WS = {test:false, t:null, tShut:false, tFree:true, cur:null, sel:-1, undo:[], tab:'head', step:'spark', pv:false};
+function wsNew(){ return {v:2, ch:{}, build:[]}; }
 function wsEnc(o){ var s = JSON.stringify(o), k = 'kit-star-keeper', r = ''; for(var i = 0; i < s.length; i++) r += String.fromCharCode(s.charCodeAt(i) ^ k.charCodeAt(i % k.length)); return 'ws1:' + btoa(unescape(encodeURIComponent(r))); }
 function wsDec(t){ try{ if(!t || t.indexOf('ws1:') !== 0) return null; var r = decodeURIComponent(escape(atob(t.slice(4)))), k = 'kit-star-keeper', s = ''; for(var i = 0; i < r.length; i++) s += String.fromCharCode(r.charCodeAt(i) ^ k.charCodeAt(i % k.length)); return JSON.parse(s); }catch(_){ return null; } }
-function wsGet(){ if(WS.test){ if(!WS.t) WS.t = wsNew(); return WS.t; } if(!WS.cur) WS.cur = wsDec(state.mws) || wsNew(); return WS.cur; }
+function wsGet(){ if(WS.test){ if(!WS.t) WS.t = wsNew(); return WS.t; } if(!WS.cur){ var d = wsDec(state.mws); WS.cur = d && d.v === 2 ? d : wsNew(); } return WS.cur; }
 function wsPut(){ if(WS.test) return; state.mws = wsEnc(WS.cur || wsNew()); save(); }
+var __wsSaveT = 0; function wsSaveSoon(){ clearTimeout(__wsSaveT); __wsSaveT = setTimeout(wsPut, 400); }
 function wsAwake(){ try{ return mrAwakeN(); }catch(_){ return 0; } }
 function wsUnlocked(){ var m = mrSt(); return !!(m && m.live && wsAwake() >= 8); }
-function wsBuildOn(){ return WS.test || wsAwake() >= 11; }
-function wsChapters(){ return WS_CH.filter(function(c){ return c[0] !== 'build' || wsBuildOn(); }); }
+/* Kit's star tools (resize, turn, flip, layers, more pieces) come after her 11th Mythical */
+function wsFree(){ return WS.test ? WS.tFree : wsAwake() >= 11; }
 /* the Moon Window: full moon day + 3 days */
 function wsWin(){
   if(WS.test) return WS.tShut ? {open:false, next:mrMoons(addDaysKey(dateKey(), 1), 1)[0]} : {open:true, until:addDaysKey(dateKey(), 3), test:true};
-  var t = dateKey(), fm = mrPrevMoon(t), end = addDaysKey(fm, 3), o = wsGet();
+  var t = dateKey(), fm = mrPrevMoon(t), end = addDaysKey(fm, 3);
   if(t >= fm && t <= end) return {open:true, until:end};
-  if(o.bonus && t <= o.bonus) return {open:true, until:o.bonus, bonus:true};
   return {open:false, next:mrMoons(addDaysKey(t, 1), 1)[0]}; }
 function wsDays(a, b){ return Math.round((parseKey(b) - parseKey(a))/864e5); }
-function wsFirstWindows(){
-  if(WS.test) return; var o = wsGet(), t = dateKey(), w = wsWin(), ch = false;
-  if(!o.seen1){ o.seen1 = t; if(!w.open){ o.bonus = addDaysKey(t, 3); } ch = true; }
-  else if(wsBuildOn() && !o.seen2){ o.seen2 = t; if(!wsWin().open){ o.bonus = addDaysKey(t, 3); } ch = true; }
-  if(ch) wsPut(); }
+function wsHas(ty){ return wsGet().build.some(function(q){ return wsType(q.p) === ty; }); }
 function wsDone(id){ var o = wsGet(), c = o.ch;
   if(id === 'spark') return !!(c.spark && c.spark.an && c.spark.an.length && c.spark.el && c.spark.fe);
-  if(id === 'look') return !!(c.look && c.look.sz);
+  if(id === 'parts') return wsHas('head') && wsHas('body') && !!c.size;
   if(id === 'col') return !!(c.col && c.col.length >= 2);
   if(id === 'home') return !!c.home;
   if(id === 'gift') return !!(c.gift && c.gift.g && c.gift.w);
@@ -20777,70 +20896,208 @@ function wsDone(id){ var o = wsGet(), c = o.ch;
   if(id === 'stars') return !!(c.stars && c.stars.length >= 5);
   if(id === 'name') return !!(c.name && c.name.trim().length >= 2);
   if(id === 'prom') return !!(c.prom && c.prom.length && c.prom.every(function(p){ return p.w.every(function(x){ return x && x.trim(); }); }));
-  if(id === 'build') return !!(o.build && o.build.length >= 2);
   return false; }
 
-/* ---------- screens ---------- */
-function wsOpenModal(h){ try{ MH = MH.filter(function(x){ return (x.html || '').indexOf('class="wsx') < 0; }); }catch(_){} openModal(h); var md = $('modal'); md.onclick = null; md.onchange = null; }
-function wsBanner(){ var w = wsWin(), t = dateKey();
-  if(w.open){ var d = wsDays(t, w.until); return '<div class="wsban open">🌕 The seal is open'+(w.test ? ' (test)' : '')+'. '+(d <= 0 ? 'It closes tonight, so make any last changes now.' : 'It stays open for '+(d+1)+' more days, until '+esc(mrFmt(w.until))+'.')+'</div>'; }
-  var n = wsDays(t, w.next); return '<div class="wsban shut">🔒 The seal is closed. It weakens on the next full moon, '+esc(mrFmt(w.next))+' (in '+n+' day'+(n === 1 ? '' : 's')+'). You can look at everything, but changes wait until then.</div>'; }
-function wsHead(title){ return '<span data-closable></span>'+(WS.test ? '<div class="pcvbanner have">🧪 Test creature · nothing here is saved or touches hers.</div>' : '')+'<div class="wsx"><h2>'+title+'</h2>'; }
-function wsHome(){
-  if(!WS.test){ wsFirstWindows(); }
-  var o = wsGet(), w = wsWin(), list = wsChapters(), nd = 0;
-  list.forEach(function(c){ if(wsDone(c[0])) nd++; });
-  var h = wsHead('🔨 Mythical Workshop') + wsBanner();
-  h += '<div class="wskit"><b class="k">🦊</b><div>'+(nd === 0 ? 'Star Keeper, the sky trusts you to bring the twelfth Mythical to life. Nobody else will see it until it wakes, not even your family. Start wherever you like!' : nd >= list.length ? 'Everything is ready! When you’re happy with it, it will be time to seal it. (Sealing is coming soon.)' : 'Welcome back! '+nd+' of '+list.length+' chapters are done. Take your time and choose carefully.')+'</div></div>';
-  list.forEach(function(c){ var d = wsDone(c[0]), nw = c[0] === 'build' && !o.build.length;
-    h += '<div class="wsch'+(nw ? ' new' : '')+'" data-ws="ch" data-v="'+c[0]+'" role="button" tabindex="0"><span class="i">'+c[1]+'</span><div>'+c[2]+'<small>'+(nw ? 'New! Kit found a box of star parts…' : c[3])+'</small></div><span class="st">'+(d ? '✅' : '○')+'</span></div>'; });
-  h += '<div class="row" style="justify-content:flex-end;margin-top:14px">'+(WS.test ? '<button class="btn small" data-ws="tshut">'+(WS.tShut ? '🌕 Test: open the seal' : '🔒 Test: close the seal')+'</button><button class="btn small" data-ws="treset">↺ New test creature</button><button class="btn" data-ws="tback">← Back to Parent</button>' : '<button class="btn" data-ws="close">Done</button>')+'</div></div>';
-  wsOpenModal(h); }
-function chips(list, cur, key, multi){ cur = multi ? (cur || []) : cur; return '<div class="wschips">'+list.map(function(x){ var on = multi ? cur.indexOf(x[0]) > -1 : cur === x[0];
-  return '<button type="button" class="fchip'+(on ? ' on' : '')+'" data-ws="pick" data-k="'+key+'" data-v="'+x[0]+'">'+(x.length > 2 ? '<span data-noicon>'+x[1]+'</span> '+esc(x[2]) : esc(x[1]))+'</button>'; }).join('')+'</div>'; }
-function wsChapter(id){
-  WS.chid = id; var o = wsGet(), c = o.ch, w = wsWin(), ro = !w.open, ch = WS_CH.filter(function(x){ return x[0] === id; })[0];
-  if(id === 'build'){ wsBuild(); return; }
-  var h = wsHead(ch[1]+' '+ch[2]) + (ro ? wsBanner() : '') + '<div class="'+(ro ? 'wsro' : '')+'">';
-  if(id === 'spark'){ var s = c.spark || {};
-    h += '<div class="wskit"><b class="k">🦊</b><div>Every Mythical starts with a spark. Pick one or two animals to blend, then its element and its feeling.</div></div>';
-    h += '<label class="wsl">Animals (pick 1 or 2)</label>'+chips(WS_ANIMALS, s.an, 'spark.an', true);
-    h += '<label class="wsl">Element</label>'+chips(WS_ELEMENTS, s.el, 'spark.el');
-    h += '<label class="wsl">Feeling</label>'+chips(WS_FEEL, s.fe, 'spark.fe'); }
-  if(id === 'look'){ var l = c.look || {};
-    h += '<label class="wsl">How big is it?</label>'+chips(WS_SIZE, l.sz, 'look.sz');
-    h += '<label class="wsl">Special features (up to 3)</label>'+chips(WS_FEAT, l.ft, 'look.ft', true); }
-  if(id === 'col'){ var cs = c.col || [];
-    h += '<div class="wskit"><b class="k">🦊</b><div>Pick 2 or 3 colours. They become its glow on the card and in its film.</div></div><div class="wschips">';
-    WS_COLS.forEach(function(x){ h += '<button type="button" class="wssw'+(cs.indexOf(x[0]) > -1 ? ' on' : '')+'" style="background:'+x[0]+'" data-ws="col" data-v="'+x[0]+'" aria-label="'+esc(x[1])+'" title="'+esc(x[1])+'"></button>'; });
-    h += '</div><div class="hint" style="margin-top:8px">'+(cs.length ? 'Picked: '+cs.map(function(v){ var f = WS_COLS.filter(function(x){ return x[0] === v; })[0]; return f ? f[1] : ''; }).join(', ') : 'Nothing picked yet.')+'</div>'; }
-  if(id === 'home') h += '<label class="wsl">Where does it live?</label>'+chips(WS_HOMES, c.home, 'home');
-  if(id === 'gift'){ var g = c.gift || {};
-    h += '<label class="wsl">Its gift: what does it do for people?</label>'+chips(WS_GIFTS, g.g, 'gift.g');
-    h += '<label class="wsl">And one funny thing about it</label>'+chips(WS_WEAK, g.w, 'gift.w'); }
-  if(id === 'voice'){ var v = c.voice || {p:0};
-    h += '<label class="wsl">Tap to listen, then pick its voice</label>'+chips(WS_VOICES, v.s, 'voice.s');
-    h += '<label class="wsl">Higher or lower?</label><div class="wschips">'+[-2,-1,0,1,2].map(function(p){ return '<button type="button" class="fchip'+((v.p || 0) === p ? ' on' : '')+'" data-ws="pitch" data-v="'+p+'">'+['Very low','Low','Middle','High','Very high'][p+2]+'</button>'; }).join('')+'</div>'; }
-  if(id === 'stars'){ var st = c.stars || [];
-    h += '<div class="wskit"><b class="k">🦊</b><div>Tap the sky to place 5 to 9 stars. They join up in the order you place them. This will be its constellation.</div></div>';
-    h += '<div class="wssky" data-ws="sky">'+wsSkyInner(st)+'</div>';
-    h += '<div class="row" style="gap:6px;margin-top:8px"><button class="btn small" data-ws="sundo">↶ Take back a star</button><button class="btn small" data-ws="sclear">Clear</button><span class="hint" style="margin:0">'+st.length+' of 9 stars</span></div>'; }
-  if(id === 'name'){
-    h += '<div class="wskit"><b class="k">🦊</b><div>Only you can name it. Type its name below.</div></div>';
-    h += '<label class="wsl" for="wsName">Its name</label><input type="text" id="wsName" maxlength="16" autocomplete="off" autocapitalize="words" value="'+esc(c.name || '')+'" data-ws-in="name">';
+/* ---------- colour: her colours tint the starlight pieces ---------- */
+function wsHSL(hex){ var r = parseInt(hex.substr(1,2),16)/255, g = parseInt(hex.substr(3,2),16)/255, b = parseInt(hex.substr(5,2),16)/255, mx = Math.max(r,g,b), mn = Math.min(r,g,b), l = (mx+mn)/2, h = 0, s = 0, d = mx - mn;
+  if(d){ s = l > .5 ? d/(2-mx-mn) : d/(mx+mn); h = mx === r ? (g-b)/d + (g < b ? 6 : 0) : mx === g ? (b-r)/d + 2 : (r-g)/d + 4; h *= 60; } return [h, s, l, d]; }
+function wsTint(hex){ if(!hex) return ''; var c = wsHSL(hex);
+  if(c[3] < .15) return c[2] > .6 ? 'saturate(.3) brightness(1.12)' : 'grayscale(.5) brightness(.7)';
+  return 'sepia(1) saturate('+(2 + c[3]*2.4).toFixed(2)+') hue-rotate('+Math.round(c[0] - 38)+'deg) brightness('+(.72 + c[2]*.45).toFixed(2)+')'; }
+/* her colour is painted onto each piece once (kept for the session), like the card art: shading stays, sparkles stay bright */
+var WS_TC = {}, __wsTP = {}, __wsRT = 0;
+function wsTintSrc(k, hex){ var key = k+'|'+hex; if(WS_TC[key]) return WS_TC[key]; if(__wsTP[key]) return null; __wsTP[key] = 1;
+  var im = new Image(); im.onload = function(){ try{
+    var cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; var x = cv.getContext('2d'); x.drawImage(im, 0, 0);
+    var d = x.getImageData(0, 0, cv.width, cv.height), a = d.data, t = [1,3,5].map(function(i){ return (parseInt(hex.substr(i,2),16)/255)*.8 + .2; });
+    for(var i = 0; i < a.length; i += 4){ if(!a[i+3]) continue; var g = (a[i] + a[i+1] + a[i+2])/765, hi = g > .85 ? (g - .85)*.9 : 0;
+      a[i] = Math.min(255, (g*1.21*t[0] + hi)*255); a[i+1] = Math.min(255, (g*1.21*t[1] + hi)*255); a[i+2] = Math.min(255, (g*1.21*t[2] + hi)*255); }
+    x.putImageData(d, 0, 0);
+    if(cv.toBlob) cv.toBlob(function(b){ WS_TC[key] = b ? URL.createObjectURL(b) : cv.toDataURL(); wsRetint(); }, 'image/png'); else { WS_TC[key] = cv.toDataURL(); wsRetint(); }
+  }catch(_){ WS_TC[key] = 'f'; wsRetint(); } };
+  im.onerror = function(){ WS_TC[key] = 'f'; };
+  im.src = WS_PDIR + WS_PARTS[k][0]; return null; }
+function wsRetint(){ clearTimeout(__wsRT); __wsRT = setTimeout(function(){ if($('wsbStage')) wsDrawStage(); var pa = document.querySelector('#wspv .wsart'); if(pa) pa.innerHTML = wsStageHTML(true); }, 60); }
+/* p.c: 0 = her main colour, 1 and 2 = her other colours, -1 = plain starlight */
+function wsPieceHex(p){ var cs = wsGet().ch.col || []; if(p.c === -1) return ''; return cs[p.c || 0] || cs[0] || ''; }
+
+/* ---------- the stage ---------- */
+function wsStageHTML(big){
+  var o = wsGet(), c = o.ch, S = wsSlots(o.build), h = '', home = wsFind(WS_HOMES, c.home), el = c.spark && wsFind(WS_ELEMENTS, c.spark.el), glow = (c.col && c.col[0]) || (el ? el[3] : '#9fb2ff');
+  h += '<div class="wsbg" style="background:'+(home ? home[3] : 'radial-gradient(ellipse at 50% 45%,#1f2770 0%,#0b1036 55%,#04061a 100%)')+'"></div><div class="wsdust"></div>';
+  if(home) h += '<div class="wshomei" data-noicon>'+home[1]+'</div>';
+  h += '<div class="wsaura" style="background:radial-gradient(circle,'+glow+'55 0%,'+glow+'22 35%,transparent 65%)"></div>';
+  if(el && !(HL_RM || (state.ui && state.ui.calm))){ h += '<div class="wsmotes">'; for(var i = 0; i < 9; i++) h += '<i style="left:'+(8 + i*10.5)+'%;animation-delay:'+(-i*1.3)+'s;background:'+el[3]+'"></i>'; h += '</div>'; }
+  var st = c.stars || [];
+  if(st.length){ h += '<svg class="wscon" viewBox="0 0 100 125" preserveAspectRatio="none"><polyline fill="none" stroke="rgba(255,230,160,.55)" stroke-width=".45" points="'+st.map(function(p){ return (p[0]*100).toFixed(1)+','+(p[1]*125).toFixed(1); }).join(' ')+'"/></svg>';
+    st.forEach(function(p){ h += '<i class="wsstar" style="left:'+(p[0]*100)+'%;top:'+(p[1]*100)+'%"></i>'; }); }
+  h += '<div class="wscre">';
+  o.build.forEach(function(p, i){ var pr = WS_PARTS[p.p]; if(!pr) return; var xy = wsPos(p, S), w = wsW(p.p)*100, hh = w*pr[1]/WS_AR, hx = wsPieceHex(p);
+    var ts = hx ? wsTintSrc(p.p, hx) : null, src = ts && ts !== 'f' ? ts : WS_PDIR+pr[0], fl = hx ? (ts && ts !== 'f' ? '' : wsTint(hx)+' ')+'drop-shadow(0 0 6px '+hx+'88)' : '';
+    h += '<div class="wsp'+(!big && i === WS.sel ? ' sel' : '')+'" data-i="'+i+'" style="width:'+w+'%;height:'+hh+'%;left:'+(xy[0]*100 - w/2)+'%;top:'+(xy[1]*100 - hh/2)+'%;transform:rotate('+(p.r || 0)+'deg) scale('+(p.f ? -(p.s || 1) : (p.s || 1))+','+(p.s || 1)+');z-index:'+(p.z || wsZ(p))+';'+(fl ? 'filter:'+fl : '')+'"><img src="'+src+'" alt="" draggable="false"></div>'; });
+  h += '</div>';
+  if(!o.build.length && !big) h += '<div class="wsempty">'+(WS.step === 'spark' ? '⬇️ Drag an animal up here to begin' : '⬇️ Drag star parts up here')+'</div>';
+  var sz = wsFind(WS_SIZE, c.size);
+  if(sz) h += '<div class="wssize" data-noicon>'+sz[1]+' '+esc(sz[2].split(' (')[0])+'</div>';
+  h += '<div class="wsplate"><b>'+(c.name ? esc(c.name) : '<span class="ph">its name…</span>')+'</b><small>'+[el ? el[1]+' '+el[2] : '', c.spark && c.spark.fe ? wsFind(WS_FEEL, c.spark.fe)[2] : '', c.gift && c.gift.g ? wsFind(WS_GIFTS, c.gift.g)[2] : ''].filter(Boolean).map(esc).join(' · ')+'</small></div>';
+  return h; }
+function wsDrawStage(){ var st = $('wsbStage'); if(!st) return; st.innerHTML = wsStageHTML(false); st.classList.toggle('starmode', WS.step === 'stars'); wsTools(); }
+
+/* ---------- the Workshop screen ---------- */
+function wsOpen(test){
+  WS.test = !!test; WS.sel = -1; WS.undo = []; WS.pv = false;
+  var o = wsGet(); WS.step = (WS_CH.filter(function(c){ return !wsDone(c[0]); })[0] || WS_CH[0])[0];
+  var el = $('wsb'); if(!el){ el = document.createElement('div'); el.id = 'wsb'; document.body.appendChild(el); }
+  el.innerHTML = '<div class="wsbtop"><b>🔨 Mythical Workshop</b><span id="wsbSeal"></span><span class="sp"></span>'
+    + '<button data-wsb="undo" disabled>↶ Undo</button><button data-wsb="pv">👁 See its card</button><button class="pri" data-wsb="done">'+(WS.test ? '← Back to Parent' : '✓ Done')+'</button></div>'
+    + (WS.test ? '<div class="wsbtest">🧪 Test creature · never saved · <button data-wsb="trand">🎲 Random creature</button><button data-wsb="tfree"></button><button data-wsb="tshut"></button><button data-wsb="treset">↺ Start again</button></div>' : '')
+    + '<div class="wsbmain"><div class="wsbmid"><div class="wsbstage wsst" id="wsbStage"></div><div class="wsbtools" id="wsbTools"></div></div>'
+    + '<div class="wsbside"><div class="wsbsteps" id="wsbSteps"></div><div class="wsbpanel" id="wsbPanel"></div></div></div>';
+  wsBindStage(); wsRefresh();
+  if(!o.seen1){ wsIntro(1); if(!WS.test){ o.seen1 = dateKey(); wsPut(); } }
+  else if(wsFree() && !o.seen2){ wsIntro(2); if(!WS.test){ o.seen2 = dateKey(); wsPut(); } } }
+function wsIntro(n){ var el = $('wsb'); if(!el) return; var d = document.createElement('div'); d.className = 'wsintro';
+  d.innerHTML = n === 1 ? '<div class="wsock" data-noicon>☾</div><p class="serif">An empty socket is glowing on the astrolabe…</p><p><b>🦊 Kit:</b> “This one has no legend yet. It’s waiting for <i>you</i>, Star Keeper. Build it on the stage, and nobody will see it until it wakes, not even your family.”</p><p class="hint">You can make changes on a full moon and the 3 days after it.</p><button class="pri" data-wsb="intro">✨ Let’s begin</button>'
+    : '<div class="wsock" data-noicon>🧰</div><p class="serif">Kit found a box of star tools…</p><p><b>🦊 Kit:</b> “Now you can make pieces bigger or smaller, turn them, flip them, put them in front or behind, and add as many as you like.”</p><button class="pri" data-wsb="intro">Let’s try them</button>';
+  el.appendChild(d); }
+function wsRefresh(){ var el = $('wsb'); if(!el) return; var w = wsWin(), t = dateKey();
+  $('wsbSeal').innerHTML = w.open ? '<span class="wsseal open">🌕 Open'+(wsDays(t, w.until) <= 0 ? ', closes tonight' : ' until '+esc(mrFmt(w.until)))+'</span>' : '<span class="wsseal shut">🔒 Sealed until '+esc(mrFmt(w.next))+'</span>';
+  if(WS.test){ var b = el.querySelector('[data-wsb="tfree"]'); b.textContent = wsFree() ? '🧰 Star tools: on (after Mythical 11)' : '🧰 Star tools: off (before Mythical 11)'; el.querySelector('[data-wsb="tshut"]').textContent = WS.tShut ? '🌕 Open the seal' : '🔒 Close the seal'; }
+  el.querySelector('[data-wsb="undo"]').disabled = !WS.undo.length || !w.open;
+  $('wsbSteps').innerHTML = WS_CH.map(function(c){ return '<button data-wsb="step" data-v="'+c[0]+'" class="'+(WS.step === c[0] ? 'on' : '')+'"><span data-noicon>'+c[1]+'</span>'+c[2]+(wsDone(c[0]) ? ' ✅' : '')+'</button>'; }).join('');
+  wsDrawStage(); wsPanel(); }
+function wsTile(key, v, on, inner, label){ return '<button type="button" class="wstile'+(on ? ' on' : '')+'" data-wsb="pick" data-k="'+key+'" data-v="'+v+'">'+inner+'<span>'+esc(label)+'</span></button>'; }
+function wsPartImg(k){ return WS_PARTS[k] ? '<img src="'+WS_PDIR+WS_PARTS[k][0]+'" alt="" draggable="false">' : ''; }
+function wsPanel(){ var p = $('wsbPanel'); if(!p) return; var o = wsGet(), c = o.ch, s = WS.step, w = wsWin(), h = '';
+  if(!w.open) h += '<div class="wsban shut">🔒 The seal is closed. It weakens on the next full moon, '+esc(mrFmt(w.next))+' (in '+wsDays(dateKey(), w.next)+' days). You can look at everything, but changes wait until then.</div>';
+  else if(wsDays(dateKey(), w.until) <= 0 && !w.test) h += '<div class="wsban open">🌕 The seal closes tonight. Is there anything you still want to change?</div>';
+  h += '<div class="wskit"><b class="k" data-noicon>🦊</b><div>'+(s === 'parts' && wsFree() ? WS_KIT.partsFree : WS_KIT[s])+'</div></div><div class="'+(w.open ? '' : 'wsro')+'">';
+  if(s === 'spark'){ var sp = c.spark || {}, an = sp.an || [];
+    h += '<label class="wsl">Animals: drag up to 2 onto the stage</label><div class="wstiles">'+WS_ANIMALS.map(function(a){ return '<button type="button" class="wstile wsdrag'+(an.indexOf(a[0]) > -1 ? ' on' : '')+'" data-wsb="animal" data-v="'+a[0]+'" data-drag="a:'+a[0]+'">'+wsPartImg(a[3])+'<span>'+esc(a[2])+(an.indexOf(a[0]) > -1 ? ' ✓' : '')+'</span></button>'; }).join('')+'</div>';
+    h += '<label class="wsl">Element</label><div class="wstiles sm">'+WS_ELEMENTS.map(function(x){ return wsTile('spark.el', x[0], sp.el === x[0], '<i data-noicon>'+x[1]+'</i>', x[2]); }).join('')+'</div>';
+    h += '<label class="wsl">Feeling</label><div class="wstiles sm">'+WS_FEEL.map(function(x){ return wsTile('spark.fe', x[0], sp.fe === x[0], '<i data-noicon>'+x[1]+'</i>', x[2]); }).join('')+'</div>'; }
+  if(s === 'parts'){
+    h += '<div class="wstabs">'+WS_TABS.map(function(x){ return '<button data-wsb="tab" data-v="'+x[0]+'" class="'+(WS.tab === x[0] ? 'on' : '')+'">'+x[1]+'</button>'; }).join('')+'</div>';
+    h += '<div class="wstiles parts">'+Object.keys(WS_PARTS).filter(function(k){ return wsType(k) === WS.tab; }).map(function(k){ var on = o.build.some(function(q){ return q.p === k; }); return '<button type="button" class="wstile wsdrag'+(on ? ' on' : '')+'" data-wsb="add" data-v="'+k+'" data-drag="p:'+k+'">'+wsPartImg(k)+'</button>'; }).join('')+'</div>';
+    if(!wsFree()) h += '<div class="hint">🧰 After your 11th Mythical wakes, Kit will give you star tools to resize, turn and flip pieces and add more of them.</div>';
+    h += '<label class="wsl">How big is it?</label><div class="wstiles sm">'+WS_SIZE.map(function(x){ return wsTile('size', x[0], c.size === x[0], '<i data-noicon>'+x[1]+'</i>', x[2]); }).join('')+'</div>'; }
+  if(s === 'col'){ var cs = c.col || [];
+    h += '<div class="wstiles sw">'+WS_COLS.map(function(x){ var k = cs.indexOf(x[0]); return '<button type="button" class="wssw'+(k > -1 ? ' on' : '')+'" style="background:'+x[0]+'" data-wsb="col" data-v="'+x[0]+'" aria-label="'+esc(x[1])+'">'+(k > -1 ? '<b>'+(k+1)+'</b>' : '')+'</button>'; }).join('')+'</div>';
+    h += '<div class="hint">'+(cs.length ? 'Picked: '+cs.map(function(v, i){ return (i === 0 ? 'main colour ' : '')+wsFind(WS_COLS, v)[1]; }).join(', ') : 'Nothing picked yet.')+'</div>'; }
+  if(s === 'home') h += '<div class="wstiles">'+WS_HOMES.map(function(x){ return wsTile('home', x[0], c.home === x[0], '<i class="hb" style="background:'+x[3]+'" data-noicon>'+x[1]+'</i>', x[2]); }).join('')+'</div>';
+  if(s === 'gift'){ var g = c.gift || {};
+    h += '<label class="wsl">Its gift</label><div class="wstiles sm">'+WS_GIFTS.map(function(x){ return wsTile('gift.g', x[0], g.g === x[0], '<i data-noicon>'+x[1]+'</i>', x[2]); }).join('')+'</div>';
+    h += '<label class="wsl">One funny thing about it</label><div class="wstiles sm">'+WS_WEAK.map(function(x){ return wsTile('gift.w', x[0], g.w === x[0], '<i data-noicon>'+x[1]+'</i>', x[2]); }).join('')+'</div>'; }
+  if(s === 'voice'){ var v = c.voice || {p:0};
+    h += '<div class="wstiles sm">'+WS_VOICES.map(function(x){ return wsTile('voice.s', x[0], v.s === x[0], '<i data-noicon>'+x[1]+'</i>', x[2]); }).join('')+'</div>';
+    h += '<label class="wsl">Higher or lower?</label><div class="wstiles sm">'+[-2,-1,0,1,2].map(function(n){ return '<button type="button" class="wstile'+((v.p || 0) === n ? ' on' : '')+'" data-wsb="pitch" data-v="'+n+'"><span>'+['Very low','Low','Middle','High','Very high'][n+2]+'</span></button>'; }).join('')+'</div>'; }
+  if(s === 'stars'){ var n2 = (c.stars || []).length;
+    h += '<div class="row" style="gap:6px;margin-top:8px"><button class="wsbtn" data-wsb="sundo">↶ Take back a star</button><button class="wsbtn" data-wsb="sclear">Clear</button><span class="hint" style="margin:0">'+n2+' of 9 stars</span></div>'; }
+  if(s === 'name'){
+    h += '<input type="text" id="wsName" maxlength="16" autocomplete="off" autocapitalize="words" value="'+esc(c.name || '')+'" data-ws-in="name" placeholder="Type its name" aria-label="Its name">';
     h += '<div class="hint" style="margin-top:10px">Stuck? Some magic sounds to mix: '+WS_SYL.join(' · ')+'</div>'; }
-  if(id === 'prom'){ var pr = c.prom || [];
-    h += '<div class="wskit"><b class="k">🦊</b><div>Pick how its promise starts, then fill in the gaps with your own words. You can make up to 2 promises.</div></div>';
-    pr.forEach(function(p, pi){ h += '<div class="wsprom">'+wsPromHTML(p, pi)+'<div class="row" style="justify-content:flex-end;margin:4px 0 0"><button class="btn small" data-ws="pdel" data-v="'+pi+'">🗑️ Remove</button></div></div>'; });
-    if(pr.length < 2){ h += '<label class="wsl">'+(pr.length ? 'Add a second promise?' : 'Pick a starter')+'</label><div class="wschips">'+WS_PROM.map(function(t, i){ return '<button type="button" class="fchip" data-ws="padd" data-v="'+i+'">'+esc(t.map(function(x){ return typeof x === 'string' ? x : '___'; }).join(''))+'</button>'; }).join('')+'</div>'; } }
-  h += '</div><div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn" data-ws="home">← Chapters</button>'+(wsDone(id) ? '<span class="okline" style="margin:0">✅ Done</span>' : '')+'</div></div>';
-  wsOpenModal(h); }
+  if(s === 'prom'){ var pr = c.prom || [];
+    pr.forEach(function(q, pi){ h += '<div class="wsprom">'+wsPromHTML(q, pi)+'<div class="row" style="justify-content:flex-end;margin:4px 0 0"><button class="wsbtn" data-wsb="pdel" data-v="'+pi+'">🗑️ Remove</button></div></div>'; });
+    if(pr.length < 2) h += '<label class="wsl">'+(pr.length ? 'Add a second promise?' : 'Pick a starter')+'</label><div class="wstiles sm">'+WS_PROM.map(function(t, i){ return '<button type="button" class="wstile wide" data-wsb="padd" data-v="'+i+'"><span>'+esc(t.map(function(x){ return typeof x === 'string' ? x : '___'; }).join(''))+'</span></button>'; }).join('')+'</div>'; }
+  var nx = WS_CH[WS_CH.map(function(x){ return x[0]; }).indexOf(s) + 1];
+  h += '</div>'+(nx ? '<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="wsbtn" data-wsb="step" data-v="'+nx[0]+'">Next: '+nx[1]+' '+nx[2]+' →</button></div>' : '<div class="hint" style="margin-top:14px">When everything has a ✅, sealing comes next. (Coming soon.)</div>');
+  p.innerHTML = h; }
 function wsPromHTML(p, pi){ var t = WS_PROM[p.i] || WS_PROM[0], bi = 0, h = '';
   t.forEach(function(x){ if(typeof x === 'string') h += esc(x); else { var b = WS_BL[x[0]]; h += '<input type="text" maxlength="20" placeholder="'+esc(b[0])+'" value="'+esc(p.w[bi] || '')+'" data-ws-in="prom" data-p="'+pi+'" data-b="'+bi+'" aria-label="'+esc(b[0])+'">'; bi++; } });
   var ex = []; t.forEach(function(x){ if(typeof x !== 'string' && ex.indexOf(x[0]) < 0) ex.push(x[0]); });
   return h + '<small>'+ex.map(function(k){ return esc(WS_BL[k][0])+': e.g. '+esc(WS_BL[k][1]); }).join(' · ')+'</small>'; }
-function wsSkyInner(st){ var s = '<svg viewBox="0 0 100 75" preserveAspectRatio="none"><polyline fill="none" stroke="rgba(255,230,160,.7)" stroke-width=".5" points="'+st.map(function(p){ return (p[0]*100).toFixed(1)+','+(p[1]*75).toFixed(1); }).join(' ')+'"/></svg>';
-  st.forEach(function(p){ s += '<i style="left:'+(p[0]*100)+'%;top:'+(p[1]*100)+'%"></i>'; }); return s; }
+function wsTools(){ var t = $('wsbTools'); if(!t) return; var w = wsWin(), o = wsGet();
+  if(!w.open || WS.step === 'stars'){ t.innerHTML = ''; return; }
+  if(WS.sel < 0 || !o.build[WS.sel]){ t.innerHTML = o.build.length ? '<span class="wsbmsg">Tap a piece on the stage for more.</span>' : ''; return; }
+  var cs = o.ch.col || [];
+  t.innerHTML = (cs.length ? '<button data-wsb="pcol">🎨 Colour</button>' : '') + (wsFree() ? '<button data-wsb="flip">↔ Flip</button><button data-wsb="small">➖</button><button data-wsb="big">➕</button><button data-wsb="rl">⟲</button><button data-wsb="rr">⟳</button><button data-wsb="fwd">⬆ Front</button><button data-wsb="bwd">⬇ Back</button>' : '<button data-wsb="home0">⌖ Put back in place</button>') + '<button data-wsb="del">🗑️ Take off</button>'; }
+
+/* ---------- changing things ---------- */
+function wsSnap(){ var o = wsGet(); WS.undo.push(JSON.stringify({ch:o.ch, build:o.build})); if(WS.undo.length > 40) WS.undo.shift(); var u = document.querySelector('#wsb [data-wsb="undo"]'); if(u) u.disabled = false; }
+/* a piece dropped at stage point (x, y): snaps into its place, or lands where she dropped it with star tools */
+function wsAddPart(k, at){ var o = wsGet(), b = o.build, ty = wsType(k), free = wsFree();
+  if(!free){
+    if(ty === 'extras'){ var same = b.filter(function(q){ return q.p === k; })[0]; if(same) return; var ex = b.filter(function(q){ return wsType(q.p) === 'extras'; }); if(ex.length >= 2) b.splice(b.indexOf(ex[0]), 1); }
+    else b = o.build = b.filter(function(q){ return wsType(q.p) !== ty; });
+    b.push({p:k}); WS.sel = b.length - 1; return; }
+  if(b.length >= 16){ toast('That’s a lot of pieces! Take one off to add another.', 2600); return; }
+  var q = {p:k}; if(at){ q.free = 1; q.x = at[0]; q.y = at[1]; } b.push(q); WS.sel = b.length - 1; }
+/* her animals set the starting body, head, tail (and wings for flyers); pieces she added herself stay */
+function wsAnimals(){ var o = wsGet(), an = (o.ch.spark && o.ch.spark.an) || [];
+  o.build = o.build.filter(function(q){ return !q.a; });
+  if(!an.length) return;
+  var A = WS_A2P[an[0]], B = WS_A2P[an[an.length-1]], want = [['body', 'body-'+A[0]], ['head', 'head-'+B[1]], ['tails', 'tails-'+B[2]]];
+  var wg = A[3] || B[3]; if(wg) want.push(['wings', 'wings-'+wg]);
+  want.forEach(function(x){ if(!wsHas(x[0]) && WS_PARTS[x[1]]) o.build.push({p:x[1], a:1}); }); }
+function wsAct(a, v, b){ var o = wsGet(), c = o.ch, w = wsWin(), i = WS.sel, p = o.build[i];
+  if(a === 'done'){ wsClose(); return; }
+  if(a === 'intro'){ var d = document.querySelector('#wsb .wsintro'); if(d) d.remove(); return; }
+  if(a === 'step'){ WS.step = v; WS.sel = -1; wsRefresh(); var pn = $('wsbPanel'); if(pn) pn.scrollTop = 0; return; }
+  if(a === 'tab'){ WS.tab = v; wsPanel(); return; }
+  if(a === 'pv'){ wsPreview(); return; }
+  if(a === 'pvx'){ var x = $('wspv'); if(x) x.remove(); return; }
+  if(a === 'pvflip'){ var cd = document.querySelector('#wspv .wscard'); if(cd) cd.classList.toggle('back'); return; }
+  if(a === 'pvvoice'){ var vv = c.voice || {}; wsVoice(vv.s || 'chime', vv.p || 0); return; }
+  if(a === 'tfree'){ WS.tFree = !WS.tFree; WS.sel = -1; wsRefresh(); return; }
+  if(a === 'tshut'){ WS.tShut = !WS.tShut; WS.sel = -1; wsRefresh(); return; }
+  if(a === 'treset'){ WS.t = null; WS.undo = []; WS.sel = -1; WS.step = 'spark'; wsRefresh(); return; }
+  if(a === 'trand'){ wsRandom(); WS.undo = []; WS.sel = -1; wsRefresh(); return; }
+  if(!w.open){ toast('🔒 The seal is closed until the next full moon.', 2600); return; }
+  if(a === 'undo'){ if(!WS.undo.length) return; var u = JSON.parse(WS.undo.pop()); o.ch = u.ch; o.build = u.build; WS.sel = -1; wsSaveSoon(); wsRefresh(); return; }
+  wsSnap();
+  if(a === 'animal'){ var sp = c.spark = c.spark || {}, an = sp.an = sp.an || [], ix = an.indexOf(v);
+    if(ix > -1) an.splice(ix, 1); else { if(an.length >= 2) an.shift(); an.push(v); }
+    wsAnimals(); try{ Sound.tap(); }catch(_){} }
+  else if(a === 'add'){ wsAddPart(v, b); try{ Sound.tap(); }catch(_){} }
+  else if(a === 'pick'){ var k = b.split('.'), grp = k[0], fld = k[1];
+    if(fld){ c[grp] = c[grp] || {}; c[grp][fld] = v; } else c[grp] = v;
+    if(grp === 'voice'){ wsVoice(v, (c.voice && c.voice.p) || 0); wsHop(); } else try{ Sound.tap(); }catch(_){} }
+  else if(a === 'pitch'){ c.voice = c.voice || {}; c.voice.p = +v; wsVoice(c.voice.s || 'chime', +v); wsHop(); }
+  else if(a === 'col'){ var cs = c.col = c.col || [], ci = cs.indexOf(v); if(ci > -1) cs.splice(ci, 1); else { if(cs.length >= 3){ WS.undo.pop(); toast('Up to 3 colours. Tap one to un-pick it first.', 2600); return; } cs.push(v); } o.build.forEach(function(q){ if(q.c > 0 && !cs[q.c]) q.c = 0; }); try{ Sound.tap(); }catch(_){} }
+  else if(a === 'sundo'){ (c.stars = c.stars || []).pop(); }
+  else if(a === 'sclear'){ c.stars = []; }
+  else if(a === 'padd'){ c.prom = c.prom || []; if(c.prom.length >= 2) return; var n = WS_PROM[+v].filter(function(x){ return typeof x !== 'string'; }).length; c.prom.push({i:+v, w:new Array(n).fill('')}); }
+  else if(a === 'pdel'){ (c.prom || []).splice(+v, 1); }
+  else if(p){
+    if(a === 'pcol'){ var nc = (c.col || []).length; p.c = p.c === -1 ? 0 : (p.c || 0) + 1 >= nc ? -1 : (p.c || 0) + 1; }
+    if(a === 'flip') p.f = p.f ? 0 : 1;
+    if(a === 'small') p.s = Math.max(.3, +((p.s || 1)/1.12).toFixed(3));
+    if(a === 'big') p.s = Math.min(3, +((p.s || 1)*1.12).toFixed(3));
+    if(a === 'rl') p.r = (p.r || 0) - 15; if(a === 'rr') p.r = (p.r || 0) + 15;
+    if(a === 'fwd' || a === 'bwd'){ var zs = o.build.map(function(q){ return q.z || wsZ(q); }); p.z = a === 'fwd' ? Math.max.apply(null, zs) + 1 : Math.min.apply(null, zs) - 1; }
+    if(a === 'home0'){ p.dx = 0; p.dy = 0; }
+    if(a === 'del'){ o.build.splice(i, 1); WS.sel = -1; } }
+  else { WS.undo.pop(); return; }
+  wsSaveSoon(); wsRefresh(); }
+function wsHop(){ var c = document.querySelector('#wsbStage .wscre'); if(!c) return; c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); }
+function wsClose(){ wsPut(); var el = $('wsb'); if(el) el.remove(); var was = WS.test; WS.test = false; WS.sel = -1;
+  if(was){ try{ var pm = parScroller(); showParentSection('myth', pm ? pm.scrollTop : 0); }catch(_){} } }
+function wsBack(){ var x = $('wspv'); if(x){ x.remove(); return; } var it = document.querySelector('#wsb .wsintro'); if(it){ it.remove(); return; } wsClose(); }
+function wsRandom(){ function pick(l){ return l[Math.floor(Math.random()*l.length)][0]; }
+  var o = WS.t = wsNew(), c = o.ch, a1 = pick(WS_ANIMALS), a2 = pick(WS_ANIMALS);
+  c.spark = {an:a1 === a2 ? [a1] : [a1, a2], el:pick(WS_ELEMENTS), fe:pick(WS_FEEL)}; c.size = pick(WS_SIZE);
+  c.col = [pick(WS_COLS), pick(WS_COLS)].filter(function(v, i, s){ return s.indexOf(v) === i; }); if(c.col.length < 2) c.col.push('#f5f5ff');
+  c.home = pick(WS_HOMES); c.gift = {g:pick(WS_GIFTS), w:pick(WS_WEAK)}; c.voice = {s:pick(WS_VOICES), p:0};
+  c.stars = [[.14,.16],[.27,.08],[.41,.17],[.57,.1],[.72,.19],[.86,.09]]; c.name = ['Lumira','Kairen','Solmi','Velanox','Hanapip'][Math.floor(Math.random()*5)];
+  c.prom = [{i:1, w:['lonely','a lantern']}];
+  wsAnimals(); var hx = ['horns-unicorn','horns-antlers','horns-gills','horns-moon','horns-catears'][Math.floor(Math.random()*5)]; o.build.push({p:hx});
+  o.build.push({p:['extras-flowers','extras-halo','extras-scarf','extras-heart','extras-stars'][Math.floor(Math.random()*5)]}); o.build[0].c = 1; }
+
+/* ---------- 👁 her card, as it will look ---------- */
+function wsPreview(){ var o = wsGet(), c = o.ch, el = $('wsb'); if(!el) return; var x = $('wspv'); if(x) x.remove();
+  var cs = c.col || [], sp = c.spark || {}, E = wsFind(WS_ELEMENTS, sp.el), F = wsFind(WS_FEEL, sp.fe), H = wsFind(WS_HOMES, c.home), G = c.gift && wsFind(WS_GIFTS, c.gift.g), Wk = c.gift && wsFind(WS_WEAK, c.gift.w), V = c.voice && wsFind(WS_VOICES, c.voice.s);
+  var ring = cs.length ? cs.concat([cs[0]]).join(',') : '#ffe08a,#c9a2ff,#8fe3ff,#ffe08a';
+  var back = '<h3>'+(c.name ? esc(c.name) : 'Its name…')+'</h3>'
+    + '<p><b>Home:</b> '+(H ? H[1]+' '+esc(H[2]) : '…')+'</p><p><b>Gift:</b> '+(G ? G[1]+' '+esc(G[2]) : '…')+'</p><p><b>Funny thing:</b> '+(Wk ? Wk[1]+' '+esc(Wk[2]) : '…')+'</p>'
+    + '<p><b>Voice:</b> '+(V ? V[1]+' '+esc(V[2])+' <button data-wsb="pvvoice">▶</button>' : '…')+'</p>'
+    + ((c.prom || []).length ? '<p><b>Its promise to you:</b></p>'+c.prom.map(function(q){ var t = WS_PROM[q.i] || WS_PROM[0], bi = 0; return '<p class="pr">“'+t.map(function(y){ return typeof y === 'string' ? esc(y) : '<u>'+esc(q.w[bi++] || '___')+'</u>'; }).join('')+'”</p>'; }).join('') : '')
+    + '<p class="hint">Its legend is written when you seal it.</p>';
+  var d = document.createElement('div'); d.id = 'wspv';
+  d.innerHTML = '<div class="wscardwrap"><div class="wscard" data-wsb="pvflip" style="--ring:conic-gradient(from 0deg,'+ring+')"><div class="wsface wsfront"><div class="wsin"><div class="wsart wsst">'+wsStageHTML(true)+'</div>'
+    + '<div class="wscn">'+(c.name ? esc(c.name) : '<span class="ph">its name…</span>')+'</div><div class="wsct">MYTHICAL · '+[E ? E[1]+' '+E[2] : '', F ? F[2] : ''].filter(Boolean).map(esc).join(' · ')+'</div></div></div>'
+    + '<div class="wsface wsbackf"><div class="wsin">'+back+'</div></div></div></div>'
+    + '<div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button data-wsb="pvflip">↻ Flip</button><button class="pri" data-wsb="pvx">← Back to the Workshop</button></div><div class="hint" style="text-align:center;color:#c9cdf5">Not sealed yet. This is how it looks so far.</div>';
+  el.appendChild(d); }
 
 /* little synth voices (respect mute and volume) */
 function wsVoice(s, p){ var a; try{ a = audio(); }catch(_){} if(!a || state.mute) return; var o = sfxOut || a.destination, m = Math.pow(2, (p || 0)/5), t0 = a.currentTime;
@@ -20853,132 +21110,80 @@ function wsVoice(s, p){ var a; try{ a = audio(); }catch(_){} if(!a || state.mute
   if(s === 'crackle') for(var j = 0; j < 14; j++) osc('square', 300 + Math.random()*900, Math.random()*.8, .03, .05);
   if(s === 'song') [523,659,784,659,880].forEach(function(f, i){ osc('triangle', f, i*.16, .3, .1); }); }
 
-/* ---------- 🧩 Build-a-Mythical: drag, pinch, flip, colour ---------- */
-var WS_FIL = ['', 'hue-rotate(50deg)', 'hue-rotate(110deg)', 'hue-rotate(170deg)', 'hue-rotate(230deg)', 'hue-rotate(290deg)', 'sepia(.85) saturate(2.4) hue-rotate(-12deg)', 'grayscale(1) brightness(1.15)'];
-function wsType(p){ return p.split('-')[0]; }
-function wsStarter(){ var c = wsGet().ch, an = (c.spark && c.spark.an) || ['fox'], ft = (c.look && c.look.ft) || [], out = [];
-  var bodyFor = {fox:'fox', dragon:'dragon', whale:'whale', owl:'bird', deer:'deer', cat:'cat', turtle:'turtle', rabbit:'rabbit', wolf:'wolf', butterfly:'bird', bird:'bird', serpent:'serpent', axolotl:'axolotl'};
-  var headFor = {fox:'fox', dragon:'dragon', whale:'whale', owl:'owl', deer:'fawn', cat:'cat', turtle:'turtle', rabbit:'rabbit', wolf:'wolf', butterfly:'phoenix', bird:'phoenix', serpent:'serpent', axolotl:'axolotl'};
-  var tailFor = {fox:'fox', dragon:'dragon', whale:'whale', owl:'peacock', deer:'puff', cat:'cat', turtle:'axolotl', rabbit:'puff', wolf:'fox', butterfly:'peacock', bird:'phoenix', serpent:'dragon', axolotl:'axolotl'};
-  var a0 = an[0], a1 = an[1] || an[0];
-  if(ft.indexOf('wings') > -1 || a0 === 'butterfly' || a1 === 'butterfly') out.push({p:'wings-'+((a0 === 'butterfly' || a1 === 'butterfly') ? 'butterfly' : 'feather'), x:.46, y:.36, s:1, r:0, f:0, c:0});
-  out.push({p:'tails-'+tailFor[a1], x:.2, y:.52, s:1, r:0, f:0, c:0});
-  out.push({p:'body-'+bodyFor[a0], x:.45, y:.6, s:1, r:0, f:0, c:0});
-  out.push({p:'head-'+headFor[a1], x:.72, y:.38, s:1, r:0, f:0, c:0});
-  var hx = {horns:'horns-unicorn', antlers:'horns-antlers', gills:'horns-gills', flowers:'extras-flowers', halo:'extras-halo', mane:'extras-mane'};
-  ft.forEach(function(f){ if(hx[f]) out.push({p:hx[f], x:.74, y:f === 'mane' ? .45 : .24, s:.8, r:0, f:0, c:0}); });
-  return out.filter(function(x){ return WS_PARTS[x.p]; }); }
-function wsBuild(){
-  var o = wsGet(), w = wsWin();
-  if(!o.build.length && w.open){ o.build = wsStarter(); wsPut(); }
-  WS.sel = -1; WS.undo = [];
-  var el = $('wsb'); if(!el){ el = document.createElement('div'); el.id = 'wsb'; document.body.appendChild(el); }
-  el.innerHTML = '<div class="wsbtop"><b>🧩 Build-a-Mythical</b>'+(w.open ? '<button data-wsb="undo" disabled>↶ Undo</button>' : '')+'<button class="pri" data-wsb="done">✓ Done</button></div>'
-    + '<div class="wsbmsg">'+(w.open ? (o.build.length && !o.bseen ? 'Kit set out some star parts from your choices. Drag them, pinch to resize and turn, or tap one for more.' : 'Drag pieces to move them. Pinch with two fingers to resize and turn.') : '🔒 The seal is closed. You can look, and change it on the next full moon ('+esc(mrFmt(w.next))+').')+'</div>'
-    + '<div class="wsbmid"><div class="wsbstage" id="wsbStage"></div></div><div class="wsbtools" id="wsbTools"></div>'
-    + (w.open ? '<div class="wsbtray"><div class="wsbtabs" id="wsbTabs"></div><div class="wsbparts" id="wsbParts"></div></div>' : '');
-  if(!o.bseen && !WS.test){ o.bseen = 1; wsPut(); }
-  wsDraw(); if(w.open){ wsTabs(); wsBindStage(); }
-}
-function wsDraw(){ var o = wsGet(), st = $('wsbStage'); if(!st) return; var h = '';
-  o.build.forEach(function(p, i){ var pr = WS_PARTS[p.p]; if(!pr) return; var bw = (WS_BASEW[wsType(p.p)] || .25)*100;
-    h += '<div class="wsp'+(i === WS.sel ? ' sel' : '')+'" data-i="'+i+'" style="width:'+bw+'%;height:'+(bw*pr[1])+'%;left:'+(p.x*100 - bw/2)+'%;top:'+(p.y*100 - bw*pr[1]/2)+'%;transform:rotate('+p.r+'deg) scale('+(p.f ? -p.s : p.s)+','+p.s+');'+(p.c ? 'filter:'+WS_FIL[p.c]+' drop-shadow(0 0 6px rgba(255,190,160,.35));' : '')+'z-index:'+(i+1)+'"><img src="'+WS_PDIR+pr[0]+'" alt="" draggable="false"></div>'; });
-  st.innerHTML = h; wsTools(); }
-function wsTools(){ var t = $('wsbTools'); if(!t) return; var w = wsWin();
-  if(!w.open){ t.innerHTML = ''; return; }
-  if(WS.sel < 0){ t.innerHTML = '<span class="wsbmsg">Tap a piece to flip it, colour it, or move it in front or behind.</span>'; return; }
-  t.innerHTML = '<button data-wsb="flip">↔ Flip</button><button data-wsb="col">🎨 Colour</button><button data-wsb="small">➖</button><button data-wsb="big">➕</button><button data-wsb="rl">⟲</button><button data-wsb="rr">⟳</button><button data-wsb="fwd">⬆ Front</button><button data-wsb="bwd">⬇ Back</button><button data-wsb="del">🗑️</button>'; }
-function wsTabs(){ var t = $('wsbTabs'); t.innerHTML = WS_TABS.map(function(x){ return '<button data-wsb="tab" data-v="'+x[0]+'" class="'+(WS.tab === x[0] ? 'on' : '')+'">'+x[1]+'</button>'; }).join('');
-  var p = $('wsbParts'); p.innerHTML = Object.keys(WS_PARTS).filter(function(k){ return wsType(k) === WS.tab; }).map(function(k){ return '<button data-wsb="add" data-v="'+k+'" aria-label="'+esc(k.split('-')[1])+'"><img src="'+WS_PDIR+WS_PARTS[k][0]+'" alt="" draggable="false"></button>'; }).join(''); }
-function wsSnap(){ WS.undo.push(JSON.stringify(wsGet().build)); if(WS.undo.length > 40) WS.undo.shift(); var u = document.querySelector('#wsb [data-wsb="undo"]'); if(u) u.disabled = false; }
-var __wsSaveT = 0; function wsSaveSoon(){ clearTimeout(__wsSaveT); __wsSaveT = setTimeout(wsPut, 400); }
-function wsBindStage(){ var st = $('wsbStage'), P = {}, g = null;
-  function rect(){ return st.getBoundingClientRect(); }
-  st.addEventListener('pointerdown', function(e){ var pe = e.target.closest('.wsp'); P[e.pointerId] = {x:e.clientX, y:e.clientY};
+/* ---------- touch: drag from the tray onto the stage, move and pinch on the stage, tap the sky for stars ---------- */
+function wsStagePt(e){ var st = $('wsbStage'); if(!st) return null; var r = st.getBoundingClientRect();
+  if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return null;
+  return [(e.clientX - r.left)/r.width, (e.clientY - r.top)/r.height]; }
+function wsBindStage(){ var root = $('wsb'), P = {}, g = null, T = null;
+  root.addEventListener('pointerdown', function(e){
+    if(e.target.closest('.wsintro') || $('wspv')) return;
+    var tile = e.target.closest('[data-drag]');
+    if(tile){ if(!wsWin().open) return; T = {k:tile.getAttribute('data-drag'), el:tile, x0:e.clientX, y0:e.clientY, ghost:null, id:e.pointerId}; return; }
+    var st = e.target.closest('#wsbStage'); if(!st) return;
+    if(!wsWin().open) return;
+    var o = wsGet();
+    if(WS.step === 'stars'){ var pt = wsStagePt(e), sl = o.ch.stars = o.ch.stars || []; if(!pt) return;
+      if(sl.length >= 9){ toast('That’s 9 stars! Take one back to move it.', 2400); return; }
+      wsSnap(); sl.push([+pt[0].toFixed(3), +pt[1].toFixed(3)]); wsSaveSoon(); try{ wsVoice('chime', sl.length - 5); }catch(_){} wsRefresh(); return; }
+    var pe = e.target.closest('.wsp'); P[e.pointerId] = {x:e.clientX, y:e.clientY};
     var ids = Object.keys(P);
-    if(ids.length === 1){ if(!pe){ WS.sel = -1; wsDraw(); g = null; return; }
-      var i = +pe.getAttribute('data-i'); if(WS.sel !== i){ WS.sel = i; [].forEach.call(st.children, function(c){ c.classList.toggle('sel', c === pe); }); wsTools(); }
-      var p = wsGet().build[i]; g = {mode:'drag', i:i, x0:e.clientX, y0:e.clientY, px:p.x, py:p.y, moved:false};
+    if(ids.length === 1){
+      if(!pe){ if(WS.sel !== -1){ WS.sel = -1; wsDrawStage(); } g = null; return; }
+      if(WS.step === 'voice'){ var vv = o.ch.voice || {}; wsVoice(vv.s || 'chime', vv.p || 0); wsHop(); return; }
+      var i = +pe.getAttribute('data-i'), p = o.build[i], xy = wsPos(p, wsSlots(o.build));
+      if(WS.sel !== i){ WS.sel = i; [].forEach.call(st.querySelectorAll('.wsp'), function(c){ c.classList.toggle('sel', c === pe); }); wsTools(); }
+      g = {mode:'drag', i:i, x0:e.clientX, y0:e.clientY, ax:xy[0], ay:xy[1], dx:p.dx || 0, dy:p.dy || 0, moved:false};
       try{ st.setPointerCapture(e.pointerId); }catch(_){} }
-    else if(ids.length === 2 && WS.sel > -1){ var a = P[ids[0]], b = P[ids[1]], p2 = wsGet().build[WS.sel];
-      g = {mode:'pinch', i:WS.sel, d0:Math.hypot(b.x-a.x, b.y-a.y), a0:Math.atan2(b.y-a.y, b.x-a.x), s0:p2.s, r0:p2.r, moved:false}; } });
-  st.addEventListener('pointermove', function(e){ if(!P[e.pointerId]) return; P[e.pointerId] = {x:e.clientX, y:e.clientY}; if(!g) return; var o = wsGet(), p = o.build[g.i]; if(!p) return;
-    if(g.mode === 'drag'){ var r = rect(), dx = (e.clientX - g.x0)/r.width, dy = (e.clientY - g.y0)/r.height; if(!g.moved && Math.abs(dx) + Math.abs(dy) < .01) return; if(!g.moved){ wsSnap(); g.moved = true; }
-      p.x = Math.max(0, Math.min(1, g.px + dx)); p.y = Math.max(0, Math.min(1, g.py + dy)); }
+    else if(ids.length === 2 && WS.sel > -1 && wsFree()){ var a = P[ids[0]], b = P[ids[1]], p2 = o.build[WS.sel];
+      g = {mode:'pinch', i:WS.sel, d0:Math.hypot(b.x-a.x, b.y-a.y), a0:Math.atan2(b.y-a.y, b.x-a.x), s0:p2.s || 1, r0:p2.r || 0, moved:false}; } });
+  root.addEventListener('pointermove', function(e){
+    if(T && e.pointerId === T.id){
+      if(!T.ghost){ if(Math.abs(e.clientX - T.x0) + Math.abs(e.clientY - T.y0) < 10) return;
+        var im = T.el.querySelector('img'); T.ghost = document.createElement('div'); T.ghost.className = 'wsghost'; T.ghost.innerHTML = im ? '<img src="'+im.getAttribute('src')+'" alt="">' : ''; root.appendChild(T.ghost); }
+      T.ghost.style.left = e.clientX+'px'; T.ghost.style.top = e.clientY+'px';
+      var stg = $('wsbStage'); if(stg) stg.classList.toggle('drop', !!wsStagePt(e)); return; }
+    if(!P[e.pointerId]) return; P[e.pointerId] = {x:e.clientX, y:e.clientY}; if(!g) return;
+    var o = wsGet(), p = o.build[g.i]; if(!p) return; var st = $('wsbStage'), r = st.getBoundingClientRect();
+    if(g.mode === 'drag'){ var dx = (e.clientX - g.x0)/r.width, dy = (e.clientY - g.y0)/r.height; if(!g.moved && Math.abs(dx) + Math.abs(dy) < .01) return; if(!g.moved){ wsSnap(); g.moved = true; }
+      if(wsFree()){ p.free = 1; p.x = Math.max(0, Math.min(1, g.ax + dx)); p.y = Math.max(0, Math.min(1, g.ay + dy)); }
+      else { p.dx = Math.max(-.25, Math.min(.25, g.dx + dx)); p.dy = Math.max(-.25, Math.min(.25, g.dy + dy)); } }
     else { var ids = Object.keys(P); if(ids.length < 2) return; var a = P[ids[0]], b = P[ids[1]]; if(!g.moved){ wsSnap(); g.moved = true; }
       p.s = Math.max(.3, Math.min(3, g.s0 * Math.hypot(b.x-a.x, b.y-a.y)/Math.max(10, g.d0))); p.r = Math.round(g.r0 + (Math.atan2(b.y-a.y, b.x-a.x) - g.a0)*180/Math.PI); }
-    var el = st.querySelector('.wsp[data-i="'+g.i+'"]'), pr = WS_PARTS[p.p], bw = (WS_BASEW[wsType(p.p)] || .25)*100;
-    if(el){ el.style.left = (p.x*100 - bw/2)+'%'; el.style.top = (p.y*100 - bw*pr[1]/2)+'%'; el.style.transform = 'rotate('+p.r+'deg) scale('+(p.f ? -p.s : p.s)+','+p.s+')'; } });
-  function up(e){ delete P[e.pointerId]; if(g && g.moved) wsSaveSoon(); if(Object.keys(P).length === 0) g = null; else if(g && g.mode === 'pinch'){ g = null; } }
-  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up); }
-function wsBuildAct(a, v){ var o = wsGet(), b = o.build, i = WS.sel, p = b[i], w = wsWin();
-  if(a === 'done'){ var el = $('wsb'); if(el) el.remove(); wsPut(); wsHome(); return; }
-  if(!w.open) return;
-  if(a === 'tab'){ WS.tab = v; wsTabs(); return; }
-  if(a === 'undo'){ if(!WS.undo.length) return; o.build = JSON.parse(WS.undo.pop()); WS.sel = -1; wsDraw(); wsSaveSoon(); var u = document.querySelector('#wsb [data-wsb="undo"]'); if(u) u.disabled = !WS.undo.length; return; }
-  if(a === 'add'){ if(b.length >= 16){ toast('That’s a lot of parts! Remove one to add another.', 2600); return; } wsSnap(); b.push({p:v, x:.5, y:.5, s:1, r:0, f:0, c:0}); WS.sel = b.length - 1; wsDraw(); wsSaveSoon(); try{ Sound.tap(); }catch(_){} return; }
-  if(!p) return; wsSnap();
-  if(a === 'flip') p.f = p.f ? 0 : 1;
-  if(a === 'col') p.c = ((p.c || 0) + 1) % WS_FIL.length;
-  if(a === 'small') p.s = Math.max(.3, +(p.s/1.12).toFixed(3));
-  if(a === 'big') p.s = Math.min(3, +(p.s*1.12).toFixed(3));
-  if(a === 'rl') p.r -= 15; if(a === 'rr') p.r += 15;
-  if(a === 'fwd' && i < b.length - 1){ b.splice(i, 1); b.splice(i+1, 0, p); WS.sel = i+1; }
-  if(a === 'bwd' && i > 0){ b.splice(i, 1); b.splice(i-1, 0, p); WS.sel = i-1; }
-  if(a === 'del'){ b.splice(i, 1); WS.sel = -1; }
-  wsDraw(); wsSaveSoon(); }
+    var el = st.querySelector('.wsp[data-i="'+g.i+'"]'), xy = wsPos(p, wsSlots(o.build)), w = wsW(p.p)*100, hh = w*WS_PARTS[p.p][1]/WS_AR;
+    if(el){ el.style.left = (xy[0]*100 - w/2)+'%'; el.style.top = (xy[1]*100 - hh/2)+'%'; el.style.transform = 'rotate('+(p.r || 0)+'deg) scale('+(p.f ? -(p.s || 1) : (p.s || 1))+','+(p.s || 1)+')'; } });
+  function up(e){
+    if(T && e.pointerId === T.id){ var t = T; T = null; var stg = $('wsbStage'); if(stg) stg.classList.remove('drop');
+      if(t.ghost){ t.ghost.remove(); var pt = wsStagePt(e); if(!pt) return;
+        var kk = t.k.split(':'); if(kk[0] === 'a'){ var an = (wsGet().ch.spark || {}).an || []; if(an.indexOf(kk[1]) < 0) wsAct('animal', kk[1]); }
+        else wsAct('add', kk[1], wsFree() ? [+pt[0].toFixed(3), +pt[1].toFixed(3)] : null);
+        t.el.__wsNoClick = Date.now(); }
+      return; }
+    delete P[e.pointerId]; if(g && g.moved){ wsSaveSoon(); var u = document.querySelector('#wsb [data-wsb="undo"]'); if(u) u.disabled = false; } if(Object.keys(P).length === 0) g = null; else if(g && g.mode === 'pinch') g = null; }
+  root.addEventListener('pointerup', up); root.addEventListener('pointercancel', function(e){ if(T && e.pointerId === T.id){ if(T.ghost) T.ghost.remove(); T = null; return; } up(e); });
+  root.addEventListener('click', function(e){
+    var b = e.target.closest('[data-wsb]'); if(!b) return; e.stopPropagation(); e.preventDefault(); if(b.disabled) return;
+    if(b.__wsNoClick && Date.now() - b.__wsNoClick < 600) return;   /* it was a drag, not a tap */
+    var a = b.getAttribute('data-wsb'); wsAct(a, b.getAttribute('data-v'), b.getAttribute('data-k')); });
+  root.addEventListener('input', function(e){ var t = e.target, k = t.getAttribute && t.getAttribute('data-ws-in'); if(!k || !wsWin().open) return;
+    var c = wsGet().ch;
+    if(k === 'name'){ c.name = t.value.replace(/[^\p{L}\p{M}' \-]/gu, '').slice(0, 16); var pl = document.querySelector('#wsbStage .wsplate b'); if(pl) pl.innerHTML = c.name ? esc(c.name) : '<span class="ph">its name…</span>';
+      var sb = document.querySelector('#wsbSteps [data-v="name"]'); if(sb) sb.innerHTML = '<span data-noicon>✍️</span>Name'+(wsDone('name') ? ' ✅' : ''); }
+    if(k === 'prom'){ var p = (c.prom || [])[+t.getAttribute('data-p')]; if(p) p.w[+t.getAttribute('data-b')] = t.value.slice(0, 20); }
+    wsSaveSoon(); }); }
 
-/* ---------- taps ---------- */
+/* ---------- entry points: her Mythicals panel and Parent view ---------- */
 document.addEventListener('click', function(e){
-  var bb = e.target.closest && e.target.closest('#wsb [data-wsb]'); if(bb){ e.stopPropagation(); if(bb.disabled) return; wsBuildAct(bb.getAttribute('data-wsb'), bb.getAttribute('data-v')); return; }
-  var b = e.target.closest && e.target.closest('[data-ws]'); if(!b) return;
-  var a = b.getAttribute('data-ws'), v = b.getAttribute('data-v'), o, c;
-  if(a === 'sky') return;   /* handled on pointerdown */
-  e.stopPropagation(); e.preventDefault();
-  if(a === 'open'){ WS.test = false; wsHome(); return; }
-  if(a === 'ptest'){ WS.test = true; WS.tShut = false; wsHome(); return; }
-  if(a === 'pbonus'){ o = wsGet(); o.bonus = addDaysKey(dateKey(), 3); wsPut(); toast('🌙 The seal is open for her until '+mrFmt(o.bonus)+'.', 3200); var pm = parScroller(); showParentSection('myth', pm ? pm.scrollTop : 0); return; }
-  if(a === 'home'){ wsHome(); return; }
-  if(a === 'close'){ closeModal(); return; }
-  if(a === 'tback'){ WS.test = false; showParentSection('myth', 0); return; }
-  if(a === 'tshut'){ WS.tShut = !WS.tShut; wsHome(); return; }
-  if(a === 'treset'){ WS.t = null; wsHome(); return; }
-  if(a === 'ch'){ wsChapter(v); return; }
-  if(!wsWin().open){ toast('🔒 The seal is closed until the next full moon.', 2600); return; }
-  o = wsGet(); c = o.ch;
-  if(a === 'pick'){ var k = b.getAttribute('data-k').split('.'), grp = k[0], fld = k[1], multi = (grp === 'spark' && fld === 'an') || (grp === 'look' && fld === 'ft'), max = grp === 'spark' ? 2 : 3;
-    var tgt = fld ? (c[grp] = c[grp] || {}) : c;
-    var key = fld || grp;
-    if(multi){ var arr = tgt[key] = tgt[key] || [], ix = arr.indexOf(v); if(ix > -1) arr.splice(ix, 1); else { if(arr.length >= max){ toast('You can pick up to '+max+'. Tap one to un-pick it first.', 2600); return; } arr.push(v); } }
-    else tgt[key] = v;
-    if(grp === 'voice') wsVoice(v, (c.voice && c.voice.p) || 0); else try{ Sound.tap(); }catch(_){}
-    wsPut(); wsChapter(WS.chid); return; }
-  if(a === 'pitch'){ c.voice = c.voice || {}; c.voice.p = +v; wsVoice(c.voice.s || 'chime', +v); wsPut(); wsChapter('voice'); return; }
-  if(a === 'col'){ var cs = c.col = c.col || [], ci = cs.indexOf(v); if(ci > -1) cs.splice(ci, 1); else { if(cs.length >= 3){ toast('Up to 3 colours. Tap one to un-pick it first.', 2600); return; } cs.push(v); } try{ Sound.tap(); }catch(_){} wsPut(); wsChapter('col'); return; }
-  if(a === 'sundo'){ (c.stars = c.stars || []).pop(); wsPut(); wsChapter('stars'); return; }
-  if(a === 'sclear'){ c.stars = []; wsPut(); wsChapter('stars'); return; }
-  if(a === 'padd'){ c.prom = c.prom || []; if(c.prom.length >= 2) return; var n = WS_PROM[+v].filter(function(x){ return typeof x !== 'string'; }).length; c.prom.push({i:+v, w:new Array(n).fill('')}); wsPut(); wsChapter('prom'); return; }
-  if(a === 'pdel'){ (c.prom || []).splice(+v, 1); wsPut(); wsChapter('prom'); return; }
-}, true);
-document.addEventListener('pointerdown', function(e){ var s = e.target.closest && e.target.closest('.wsx [data-ws="sky"]'); if(!s) return; if(!wsWin().open){ toast('🔒 The seal is closed until the next full moon.', 2600); return; }
-  var c = wsGet().ch, st = c.stars = c.stars || []; if(st.length >= 9){ toast('That’s 9 stars! Take one back to move it.', 2400); return; }
-  var r = s.getBoundingClientRect(); st.push([+((e.clientX - r.left)/r.width).toFixed(3), +((e.clientY - r.top)/r.height).toFixed(3)]); wsPut();
-  try{ wsVoice('chime', st.length - 5); }catch(_){} s.innerHTML = wsSkyInner(st); var hn = s.parentNode.querySelector('.hint'); if(hn) hn.textContent = st.length+' of 9 stars'; }, true);
-document.addEventListener('input', function(e){ var t = e.target; if(!t.getAttribute || !t.getAttribute('data-ws-in')) return; if(!wsWin().open){ return; }
-  var c = wsGet().ch, k = t.getAttribute('data-ws-in');
-  if(k === 'name') c.name = t.value.replace(/[^\p{L}\p{M}' \-]/gu, '').slice(0, 16);
-  if(k === 'prom'){ var p = (c.prom || [])[+t.getAttribute('data-p')]; if(p) p.w[+t.getAttribute('data-b')] = t.value.slice(0, 20); }
-  wsSaveSoon(); }, true);
-
-/* ---------- her Mythicals panel + Parent view ---------- */
+  var b = e.target.closest && e.target.closest('[data-ws]'); if(!b || b.closest('#wsb')) return;
+  var a = b.getAttribute('data-ws'); e.stopPropagation(); e.preventDefault();
+  if(a === 'open') wsOpen(false);
+  if(a === 'ptest') wsOpen(true); }, true);
 function wsHerBtn(){ if(!wsUnlocked()) return ''; var w = wsWin(); return '<button class="btn'+(w.open ? ' mrglow' : '')+'" data-ws="open" style="margin-left:6px">'+(w.open ? '🔨 Workshop' : '🔒 Workshop')+'</button>'; }
 function wsParentHTML(){
-  var n = wsAwake(), o = wsDec(state.mws) || wsNew(), prev = WS.test; WS.test = false; WS.cur = null;
-  var list = wsChapters(), nd = list.filter(function(c){ return wsDone(c[0]); }).length, w = wsWin(); WS.test = prev;
-  var h = '<h3>🔨 Mythical Workshop (her 12th)</h3><div class="hint">She creates her 12th Mythical herself. It opens after her 8th Mythical wakes, and 🧩 Build-a-Mythical appears after her 11th. She can only make changes in a Moon Window: the full moon and the 3 days after it. Her choices are kept secret, even here.</div>';
-  h += '<div class="okline">'+(n < 8 ? '🌙 Opens after her 8th Mythical ('+n+' of 8 awake).' : nd+' of '+list.length+' chapters done · '+(w.open ? '🌕 seal open until '+esc(mrFmt(w.until)) : '🔒 sealed until '+esc(mrFmt(w.next))))+'</div>';
-  h += '<div class="row" style="flex-wrap:wrap;gap:6px">'+(n >= 8 ? '<button class="btn small" data-ws="pbonus">🌙 Open the seal for her for 3 days</button>' : '')+'<button class="btn small" data-ws="ptest">🧪 Try the Workshop with a test creature</button></div>';
-  h += '<div class="hint">The test creature is separate from hers and is never saved. Use “Test: close the seal” to see what she sees between full moons.</div>';
+  var n = wsAwake(), d = wsDec(state.mws), started = !!(d && d.v === 2 && d.seen1);
+  var h = '<h3>🔨 Mythical Workshop (her 12th)</h3><div class="hint">She builds her 12th Mythical herself on a stage, dragging painted star parts into place, and it updates as she picks its colours, home, stars and name. It opens after her 8th Mythical wakes. After her 11th, Kit gives her star tools (resize, turn, flip, layers). She can only make changes on a full moon and the 3 days after it. What she makes is kept secret, even here.</div>';
+  h += '<div class="okline">'+(n < 8 ? '🌙 Opens after her 8th Mythical ('+n+' of 8 awake).' : started ? '🔨 She has opened the Workshop.' : '🔨 Open for her, not visited yet.')+'</div>';
+  h += '<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small" data-ws="ptest">🧪 Try the Workshop with a test creature</button></div>';
+  h += '<div class="hint">The test creature is separate from hers and is never saved. The test bar lets you fill in a random creature, switch star tools on and off, and close the seal.</div>';
   return h; }
 
 function mrHerPanel(){
